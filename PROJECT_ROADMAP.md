@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**Windows ve Ubuntu CPU kontrolleri geçti · Genel ilerleme %8,60**
+**Eğitime devam ve eşzamansız özellik çıkarımı doğrulandı · Genel ilerleme %39,78**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 0 |
+| Tamamlanan faz | 4 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 16 |
+| Tamamlanan görev | 74 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 169 |
-| Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 3 |
-| Aktif fazlar | F02 |
+| Bekleyen görev | 110 |
+| Engellenmiş görev | 2 |
+| Ön koşulları sağlanmış, sahipsiz görev | 7 |
+| Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek, [F03.08](#f03) yol haritası doğrulamasını CI'a eklemek ve [F23.01](#f23) DN-348 test dosyalarını incelemek.
+**Sıradaki uygulanabilir işler** [F13.05, F13.09, F13.10](#f13) nihai eğitim kipi, küçük grup öğrenme testi ve protokol kilidi. [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Son çalışmalar** `ab4ce5e` GitHub'a gönderildi. [CPU kontrolleri](https://github.com/berkaykyb/car-trace/actions/runs/50901603064) Windows 2022 ve Ubuntu 24.04 üzerinde geçti. [Kurulum adımları](docs/setup.md) iki sistemde aynı kilidi kullanıyor.
+**Son çalışmalar** Kesintili ve kesintisiz [eğitim koşuları](docs/training.md) sentetik veride birebir eşleşti. [Eşzamansız OSNet çıkarımı](docs/models.md#tam-bölüm-için-önbellek) gerçek ağırlıkla dokuz sentetik görüntüde tekil çıkarımla aynı özellikleri üretti.
 
-**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün defter, ağırlıklar ve ham tahminler çalışma alanında bulunmuyor. Kurulum, güvenlik taraması nedeniyle özgün PyTorch 2.8.0 yerine 2.16.0 CPU sürümünü kullanıyor. Bu fark deney kayıtlarına girecek.
+**Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
 ## Nasıl takip edilir?
 
@@ -43,6 +43,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
+| F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -59,6 +60,17 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Ana kapsam teyidi | F01.04, F01.05 | Yerel çalışma | Kullanıcı gece → gece ana deneyini ve iki yönlü dış test sınırını teyit etti. [Ölçüm kararında](docs/decisions/0002-protocol.md) test sızıntısını engelleyen ayrım kayıtlı. | Haricî yükleme politikası. |
 | CPU ortamı | F03.01–F03.05 | `main` | `ab4ce5e`. `uv lock --check`, `ruff format --check`, `ruff check`, `mypy src` ve Windows'ta dört pytest testi geçti. `uv audit --locked` iki hedefte bilinen açık raporlamadı. | PR kontrolünün zorunlu oluşu F03.07 kapsamında. |
 | İki sistemde CI | F03.06 | `main` | `ab4ce5e` için [CPU checks](https://github.com/berkaykyb/car-trace/actions/runs/50901603064) Windows 2022 ve Ubuntu 24.04 üzerinde başarılı. | Yol haritası otomatik doğrulaması F03.08 kapsamında. |
+| NiVe1303 okuyucusu | F05.02–F05.07, F05.09 | `feat/nive1303-feature-pipeline` | İç/dış sentetik ZIP, JPEG ve CRC testleri, kimlik ayrımı, sorgu kapsamı ve CLI dönüş kodu geçti. [Veri sözleşmesi](docs/data.md) | Tam yayıncı arşivi ve veri sayımı. |
+| OSNet faz kabulü | F07.01–F07.07 | `feat/nive1303-feature-pipeline` | Resmî ONNX boyutu ve SHA-384 eşleşti. `verify-encoder` ile CPU FP32, 512 eleman, sonlu norm ve iki tekrarda sıfır fark doğrulandı. [Model notları](docs/models.md) | Önceki deney vektörüyle parite için özgün çıktı gerekiyor. |
+| Kesin arama faz kabulü | F09.01–F09.08 | `feat/nive1303-feature-pipeline` | NumPy sıralaması, bağımsız döngüyle 25 sentetik galeride eşleşti. Aynı kod eleme, temsili fotoğraf, eşit skor ve sorgu etiketi ayrımı sınandı. [Arama sözleşmesi](docs/retrieval.md) | Gerçek galeri ile çalıştırma tam veri kabulünü bekliyor. |
+| Sıra metrikleri | F10.01, F10.03, F10.04 | `feat/nive1303-feature-pipeline` | Tam sıradan Rank-1/5, MRR, CMC, mikro, makro ve kod bazlı özetler hesaplandı. Yerel test paketi ve gerçek ONNX ile sentetik akış çalıştı. | CSV kayıtları, koşu karşılaştırması ve gerçek ölçüm. |
+| Değerlendirme faz kabulü | F10.02, F10.05–F10.09 | `feat/nive1303-feature-pipeline` | CSV turları, manifest bütünlüğü, koşu/protokol/galeri uyumu, eşleşmiş metrikler ve araç kümeli bootstrap test edildi. [Raporlama sözleşmesi](docs/retrieval.md) | NiVe1303 ile gerçek sonuçlar için veri kabulü bekleniyor. |
+| Özellik önbelleği | F08.01–F08.04, F08.06, F08.09 | `feat/nive1303-feature-pipeline` | Önce/sonra sıra, yanlış arşiv ve profil, kesik NPZ, değişen matris, yeniden kullanım ve çıkarımsız doğrulama testleri geçti. [Önbellek sözleşmesi](docs/models.md) | Tam NiVe1303 üretimi ve eşzamansız parite. |
+| A/B temsilleri | F11.01–F11.05 | `feat/nive1303-feature-pipeline` | Birim norm, yalnız fit ortalaması, elle hesaplı merkezleme ve yöntemli galeri kimliği sentetik veride doğrulandı. | Gerçek validation deneyleri. |
+| MLP ve SupCon faz kabulü | F12.01–F12.08 | `feat/nive1303-feature-pipeline` | Parametre sayısı 164.352, 64 × 4 parti maskesi, analitik SupCon, doğrusal ve tekrarsız kontroller, sabit seed ve yalnız MLP güncellemesi doğrulandı. | Gerçek NiVe1303 eğitimi F13 ve sonrasına bağlı. |
+| Geliştirme eğitimi | F13.01–F13.04, F13.06 | `feat/nive1303-feature-pipeline` | Sentetik ZIP ve eğitim önbelleğiyle CLI, AdamW, A/B/C raporu ve tensör checkpoint yüklemesi geçti. [Eğitim rehberi](docs/training.md) | Nihai eğitim kipi, kesintiden devam ve gerçek veri kabulü. |
+| Kesintiden devam | F13.07, F13.08 | `feat/nive1303-feature-pipeline` | Sentetik CLI koşusunda üçüncü adımdan beşinci adıma devam, kesintisiz beş adımla birebir aynı. Değiştirilmiş sıcaklıkla devam isteği reddedildi. [Sürdürme komutu](docs/training.md#kesintiden-devam) | Kilitli nihai eğitim kipi ve gerçek NiVe1303 koşusu. |
+| Eşzamansız çıkarım | F08.05 | `feat/nive1303-feature-pipeline` | Yerel OpenVINO kuyruk testi karışık sırada satır eşleşmesini doğruladı. Resmî ONNX ile dokuz sentetik görüntüde tekil ve eşzamansız çıkarım arasında en büyük fark 0. | Tam veri üzerindeki performans ve cache üretimi. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -72,15 +84,15 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F02](#f02) | Git deposu ve ekip altyapısı | Yok | 7 |
 | [F03](#f03) | Taşınabilir ortam ve kalite kontrolleri | F02.04, CI için ortak depo | 8 |
 | [F04](#f04) | Paket sınırları ve çalışma sözleşmeleri | [F01](#f01), [F03](#f03) | 8 |
-| [F05](#f05) | NiVe1303 edinimi ve veri bütünlüğü | [F04](#f04) | 9 |
+| [F05](#f05) | NiVe1303 edinimi ve veri bütünlüğü | F01.03, F03.06 | 9 |
 | [F06](#f06) | EDA ve sızıntısız geliştirme ayrımı | [F05](#f05) | 8 |
-| [F07](#f07) | Görüntü işleme ve sabit kodlayıcı | [F04](#f04) | 7 |
-| [F08](#f08) | Toplu özellik çıkarımı ve önbellek | [F05](#f05), [F07](#f07) | 9 |
-| [F09](#f09) | Kesin arama ve aday sıralaması | [F04](#f04) | 8 |
+| [F07](#f07) | Görüntü işleme ve sabit kodlayıcı | F03.06 | 7 |
+| [F08](#f08) | Toplu özellik çıkarımı ve önbellek | F05.04, F05.08, F07.06 | 9 |
+| [F09](#f09) | Kesin arama ve aday sıralaması | F03.06, F05.03 | 8 |
 | [F10](#f10) | Değerlendirme ve tahmin kayıtları | [F09](#f09) | 9 |
-| [F11](#f11) | A ve B kontrol yöntemleri | [F06](#f06), [F08](#f08), [F10](#f10) | 7 |
-| [F12](#f12) | Öğrencilerin eğiteceği metrik öğrenme modeli | [F04](#f04) | 8 |
-| [F13](#f13) | Eğitim döngüsü ve checkpoint yönetimi | [F11](#f11), [F12](#f12) | 10 |
+| [F11](#f11) | A ve B kontrol yöntemleri | F09.01, F06.08, F10.09 | 7 |
+| [F12](#f12) | Öğrencilerin eğiteceği metrik öğrenme modeli | F03.06, F05.03 | 8 |
+| [F13](#f13) | Eğitim döngüsü ve checkpoint yönetimi | F11.05, F12.08, F10.09 | 10 |
 | [F14](#f14) | Validation deneyleri, ablasyon ve protokol kilidi | [F13](#f13) | 9 |
 | [F15](#f15) | Tam train eğitimi ve son ölçüm | [F14](#f14) | 8 |
 | [F16](#f16) | Bilimsel çözümleme ve hata incelemesi | [F15](#f15) | 8 |
@@ -97,19 +109,23 @@ flowchart LR
     F02 -.-> F03
     F01 --> F04
     F03 --> F04
-    F04 --> F05
+    F01 -.-> F05
+    F03 -.-> F05
     F05 --> F06
-    F04 --> F07
-    F05 --> F08
-    F07 --> F08
-    F04 --> F09
+    F03 -.-> F07
+    F05 -.-> F08
+    F07 -.-> F08
+    F03 -.-> F09
+    F05 -.-> F09
     F09 --> F10
-    F06 --> F11
-    F08 --> F11
-    F10 --> F11
-    F04 --> F12
-    F11 --> F13
-    F12 --> F13
+    F06 -.-> F11
+    F09 -.-> F11
+    F10 -.-> F11
+    F03 -.-> F12
+    F05 -.-> F12
+    F11 -.-> F13
+    F12 -.-> F13
+    F10 -.-> F13
     F13 --> F14
     F14 --> F15
     F15 --> F16
@@ -263,7 +279,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Yanlış sürüm, eksik kare veya kimlik sızıntısıyla ölçümü önlemek. |
 | Kapsam | Kaynak kaydı, iç ve dış ZIP, katalog, görüntü doğrulama ve kapsama. |
 | Teknik yaklaşım | Yalnız izinli RGB yolları okunur. Arşiv dışına dosya yazılmaz. Kimlik ve kodlar modelden ayrı tutulur. |
-| Ön koşullar | [F04](#f04) |
+| Ön koşullar | F01.03 ve F03.06 aşağıdaki görevlerde uygulanır. |
 | Teknolojiler | Mendeley Data v1, hashlib, zipfile, Pillow, pytest |
 | Dosyalar | `data/raw/`, `src/nive/data.py`, `tests/unit/test_data.py`, `tests/integration/test_archive.py`, `docs/data.md`, `src/nive/cli.py` |
 | Paralel işler | F07, F09 ve F12 ile paralel. Gerçek indirme ile sentetik arşiv testleri ayrılabilir. |
@@ -274,18 +290,18 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F05 / A · Edinim ve güvenli okuma
 
-- [ ] F05.01 — NiVe1303 v1 kaynağını ve atfını kaydet. İç arşivi yerel alana alıp SHA-256 değerini karşılaştır.
-- [ ] F05.02 — İç ZIP ve toplu ZIP için güvenli üye seçimini, boyut sınırlarını ve maske dışlamayı uygula.
-- [ ] F05.03 — Dosya adlarını tam önekle ayrıştır. Göreli anahtar, bölüm ve sayısal kimlik çakışmalarını reddet. *Önce F05.02.*
-- [ ] F05.04 — Grup sırası, iki bağımsız RNG ve dönüşümlü satır atamasıyla katalog oluştur. Sıralı anahtar özetini kaydet. *Önce F05.03.*
+- [ ] F05.01 — [ENGEL] NiVe1303 v1 kaynağını ve atfını kaydet. İç arşivi yerel alana alıp SHA-256 değerini karşılaştır. *Önce F01.03.*
+- [x] F05.02 — İç ZIP ve toplu ZIP için güvenli üye seçimini, boyut sınırlarını ve maske dışlamayı uygula. *Önce F03.06.*
+- [x] F05.03 — Dosya adlarını tam önekle ayrıştır. Göreli anahtar, bölüm ve sayısal kimlik çakışmalarını reddet. *Önce F05.02.*
+- [x] F05.04 — Grup sırası, iki bağımsız RNG ve dönüşümlü satır atamasıyla katalog oluştur. Sıralı anahtar özetini kaydet. *Önce F05.03.*
 
 ### F05 / B · Kabul denetimleri
 
-- [ ] F05.05 — RGB decode, biçim, boyut, CRC ve yinelenen yol kontrollerini bozuk örneklerle sına. *Önce F05.03.*
-- [ ] F05.06 — Eğitim ve test kimlik kesişimi ile query/gallery küme eşitliğini doğrulayan rapor üret. *Önce F05.04.*
-- [ ] F05.07 — Her kodda uygun galeri kimliklerini ve her sorguda farklı kodlu pozitifleri say. Eksiklikte ölçümü durdur. *Önce F05.04.*
-- [ ] F05.08 — Tam arşivde kabul komutunu çalıştır. Bölüm bazında adet ve kimlik raporunu kaynak kaydıyla karşılaştır. *Önce F05.01, F05.05, F05.06, F05.07.*
-- [ ] F05.09 — Veri kabulünü CLI üzerinden erişilebilir kıl. Başarı özeti ve bozuk arşivde sıfır dışı çıkışı iki ayrı çalıştırmayla doğrula. *Önce F05.08.*
+- [x] F05.05 — RGB decode, biçim, boyut, CRC ve yinelenen yol kontrollerini bozuk örneklerle sına. *Önce F05.03.*
+- [x] F05.06 — Eğitim ve test kimlik kesişimi ile query/gallery küme eşitliğini doğrulayan rapor üret. *Önce F05.04.*
+- [x] F05.07 — Her kodda uygun galeri kimliklerini ve her sorguda farklı kodlu pozitifleri say. Eksiklikte ölçümü durdur. *Önce F05.04.*
+- [ ] F05.08 — Tam arşivde kabul komutunu çalıştır. Bölüm bazında adet ve kimlik raporunu kaynak kaydıyla karşılaştır. *Önce F05.01, F05.09.*
+- [x] F05.09 — Veri kabulünü CLI üzerinden erişilebilir kıl. Başarı özeti ve bozuk arşivde sıfır dışı çıkışı iki ayrı çalıştırmayla doğrula. *Önce F05.05, F05.06, F05.07.*
 
 <a id="f06"></a>
 ## F06 · EDA ve sızıntısız geliştirme ayrımı
@@ -326,7 +342,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Referans piksel yolunu ve 512 boyutlu çıkışı güvenilir biçimde kurmak. |
 | Kapsam | ONNX temini, kanal ve ölçek, CPU hassasiyeti ve tek görüntü çıkarımı. |
 | Teknik yaklaşım | Özgün ONNX ve dönüştürülmüş model ayrı girdiler bekler. Haricî ve katalog görüntüsü aynı dönüşümü kullanır. |
-| Ön koşullar | [F04](#f04) |
+| Ön koşullar | F03.06 aşağıdaki görevlerde uygulanır. |
 | Teknolojiler | Open Model Zoo, OpenVINO CPU, Pillow, NumPy |
 | Dosyalar | `artifacts/models/`, `src/nive/encoder.py`, `tests/unit/test_preprocess.py`, `tests/integration/test_encoder.py`, `docs/models.md` |
 | Paralel işler | F05 ile paralel, arşiv beklemeden sentetik renk hedefi kullanılır. |
@@ -337,16 +353,16 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F07 / A · Kaynak ve dönüşüm
 
-- [ ] F07.01 — Model kaydı, lisans, bayt ve SHA-384 kontrolüyle özgün ONNX dosyasını edin.
-- [ ] F07.02 — Pillow RGB, bilinear 208 × 208 ve bitişik FP32 NCHW dönüşümünü tek fonksiyonda tanımla.
-- [ ] F07.03 — Kırmızı, yeşil, mavi ve ara değerli sentetik görüntülerle kanal ve 0–255 ölçeğini doğrula. *Önce F07.02.*
-- [ ] F07.04 — ONNX giriş operatörlerini, şekilleri ve varsa defter girdisini incele. Ek ölçekleme kararını belgeye geçir. *Önce F07.01.*
+- [x] F07.01 — Model kaydı, lisans, bayt ve SHA-384 kontrolüyle özgün ONNX dosyasını edin. *Önce F03.06.*
+- [x] F07.02 — Pillow RGB, bilinear 208 × 208 ve bitişik FP32 NCHW dönüşümünü tek fonksiyonda tanımla. *Önce F03.06.*
+- [x] F07.03 — Kırmızı, yeşil, mavi ve ara değerli sentetik görüntülerle kanal ve 0–255 ölçeğini doğrula. *Önce F07.02.*
+- [x] F07.04 — ONNX giriş operatörlerini, şekilleri ve varsa defter girdisini incele. Ek ölçekleme kararını belgeye geçir. *Önce F07.01.*
 
 ### F07 / B · CPU çıkarımı
 
-- [ ] F07.05 — Modeli CPU için f32 tercihiyle derle. Etkin profil ve sürümü manifestte göster. *Önce F07.01, F07.04.*
-- [ ] F07.06 — Tek kare çıktısında şekil, norm ve sonluluk denetimini uygula. Geçersiz girdiyi anahtarıyla raporla. *Önce F07.03, F07.05.*
-- [ ] F07.07 — Aynı görüntüyü tekrar işle. Ortam içi sapmayı ölç ve varsa özgün vektörle karşılaştır. *Önce F07.06.*
+- [x] F07.05 — Modeli CPU için f32 tercihiyle derle. Etkin profil ve sürümü manifestte göster. *Önce F07.01, F07.04.*
+- [x] F07.06 — Tek kare çıktısında şekil, norm ve sonluluk denetimini uygula. Geçersiz girdiyi anahtarıyla raporla. *Önce F07.03, F07.05.*
+- [x] F07.07 — Aynı görüntüyü tekrar işle. Ortam içi sapmayı ölç ve varsa özgün vektörle karşılaştır. *Önce F07.06.*
 
 <a id="f08"></a>
 ## F08 · Toplu özellik çıkarımı ve önbellek
@@ -356,7 +372,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Omurgayı her deneyde yeniden çalıştırmadan satır eşleşmesini korumak. |
 | Kapsam | Akışlı okuma, eşzamansız yazma, ham FP32 depolama ve geçersizleştirme. |
 | Teknik yaklaşım | Ham özellikler eğitimden bağımsızdır. Test matrisi ayrı saklanır ve model seçimi yoluna bağlanmaz. |
-| Ön koşullar | [F05](#f05), [F07](#f07) |
+| Ön koşullar | F05.04 ve F07.06 önbellek geliştirmesi için yeterli. Gerçek veri üretimi F05.08 kabulüne bağlı. |
 | Teknolojiler | OpenVINO, NumPy NPZ, JSON, hashlib |
 | Dosyalar | `src/nive/cache.py`, `src/nive/encoder.py`, `artifacts/features/`, `tests/integration/test_cache.py`, `src/nive/cli.py` |
 | Paralel işler | F06 ve F12 ile paralel. Çıkarım kuyruğu ile önbellek doğrulayıcısına ayrı sahip ata. |
@@ -367,18 +383,18 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F08 / A · Üretim ve saklama
 
-- [ ] F08.01 — Model, arşiv, profil, dönüşüm sürümü ve sıralı anahtarları içeren cache kimliğini tanımla.
-- [ ] F08.02 — Sınırlı sayıda istekle görüntüleri işle. Çıktıyı ayrılmış row_index konumuna bir kez kopyala.
-- [ ] F08.03 — NPZ içine ham X ve Unicode names yaz. Pickle gerektirmeyen yüklemede şekil ve özet denetle. *Önce F08.01.*
-- [ ] F08.04 — Tek yazıcı, geçici dosya ve en son manifest yayımlama kuralıyla kesintiyi yönet. *Önce F08.03.*
+- [x] F08.01 — Model, arşiv, profil, dönüşüm sürümü ve sıralı anahtarları içeren cache kimliğini tanımla. *Önce F05.04, F07.06.*
+- [x] F08.02 — İlk sürümde her seferinde bir görüntüyü işle. Çıktıyı ayrılmış row_index konumuna bir kez kopyala. *Önce F08.01.*
+- [x] F08.03 — NPZ içine ham X ve Unicode names yaz. Pickle gerektirmeyen yüklemede şekil ve özet denetle. *Önce F08.01.*
+- [x] F08.04 — Tek yazıcı ve geçici dosya kullan. Manifest dahil tamamlanan NPZ'yi atomik olarak yayımla. *Önce F08.03.*
 
 ### F08 / B · Parite ve üretim
 
-- [ ] F08.05 — Ters tamamlanan istekleri senkron sonuçlarla karşılaştır. Eksik ve çift yazılan satırları reddet. *Önce F08.02, F08.04.*
-- [ ] F08.06 — Değişen kaynak özeti ve kesik dosyada yeniden hesaplamayı, aynı girdide önbellek isabetini sına. *Önce F08.04.*
-- [ ] F08.07 — Toplu çıkarımda train için 17.070 × 512 ve test için 14.665 × 512 ham matrisi ayrı üret. *Önce F08.05, F08.06.*
+- [x] F08.05 — Eşzamansız çıkarımı ekle. Karışık sıradaki gerçek istekleri senkron sonuçlarla karşılaştır. Eksik ve çift yazılan satırları reddet. *Önce F08.02, F08.04.*
+- [x] F08.06 — Değişen kaynak özeti ve kesik dosyada önbelleği reddet. Aynı girdide önbellek isabetini sına. *Önce F08.04.*
+- [ ] F08.07 — Toplu çıkarımda train için 17.070 × 512 ve test için 14.665 × 512 ham matrisi ayrı üret. *Önce F05.08, F08.06, F08.09.*
 - [ ] F08.08 — Anahtar eşlemesini katalogla doğrula. Seçili train satırlarını yeniden çıkarıp fark ve kaynak tüketimini raporla. *Önce F08.07.*
-- [ ] F08.09 — Özellik çıkarımı ve önbellek doğrulamasını CLI’a bağla. Salt doğrulamada model çalıştırılmadığını test et. *Önce F08.08.*
+- [x] F08.09 — Özellik çıkarımı ve önbellek doğrulamasını CLI’a bağla. Salt doğrulamada model açılmadığını test et. *Önce F08.02, F08.06.*
 
 <a id="f09"></a>
 ## F09 · Kesin arama ve aday sıralaması
@@ -388,7 +404,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Etiket kullanmadan farklı araçlardan oluşan kararlı bir aday listesi döndürmek. |
 | Kapsam | Galeri indeksi, filtreleme, temsilci seçimi ve tam sıra. |
 | Teknik yaklaşım | Sorgu ile galerinin yöntem, dönüşüm özeti ve boyutunu karşılaştır. Aynı kod filtresi tüm galeriye eşit uygulanır. |
-| Ön koşullar | [F04](#f04) |
+| Ön koşullar | F03.06 ve katalog kaydı F05.03. |
 | Teknolojiler | NumPy, dataclasses, pytest |
 | Dosyalar | `src/nive/retrieval.py`, `tests/unit/test_retrieval.py`, `tests/fixtures/ranking/` |
 | Paralel işler | F05, F07, F12 ile paralel. Diğer geliştirici bağımsız basit sıralayıcı yazabilir. |
@@ -399,17 +415,17 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F09 / A · İndeks ve arama
 
-- [ ] F09.01 — Galeri satırı, yöntem ve dönüşüm kimliğiyle indeks kur. Karışık uzay ve sonlu olmayan vektörleri reddet.
-- [ ] F09.02 — Birim vektörler için tam kosinüs skorunu hesapla. Bilinmeyen kodu yalnız haricî modda filtresiz kabul et. *Önce F09.01.*
-- [ ] F09.03 — Aynı kodu tüm kimliklerden çıkar. Kimlik başına maksimum skoru, eşitlikte ilk satırı tut. *Önce F09.02.*
-- [ ] F09.04 — Ham skor azalan ve sayısal kimlik artan sırala. Tam liste ve k sınırını aynı yoldan döndür. *Önce F09.03.*
+- [x] F09.01 — Galeri satırı, yöntem ve dönüşüm kimliğiyle indeks kur. Karışık uzay ve sonlu olmayan vektörleri reddet. *Önce F03.06, F05.03.*
+- [x] F09.02 — Birim vektörler için tam kosinüs skorunu hesapla. Kodu olmayan sorguyu yalnız haricî modda filtresiz kabul et. *Önce F09.01.*
+- [x] F09.03 — Aynı kodu tüm kimliklerden çıkar. Kimlik başına maksimum skoru, eşitlikte ilk satırı tut. *Önce F09.02.*
+- [x] F09.04 — Ham skor azalan ve sayısal kimlik artan sırala. Tam liste ve k sınırını aynı yoldan döndür. *Önce F09.03.*
 
 ### F09 / B · Sıralama doğrulaması
 
-- [ ] F09.05 — Küçük galeriler için bağımsız ve okunaklı bir referans sıralayıcıyı testlere ekle.
-- [ ] F09.06 — Eşit skor, 2 ve 10 kimlikleri, aynı araçtan çok fotoğraf ve boş sonuç vakalarını karşılaştır. *Önce F09.04, F09.05.*
-- [ ] F09.07 — Sorgu etiketini değiştirerek adayların sabit kaldığını ve elenen kodun dönmediğini doğrula. *Önce F09.04.*
-- [ ] F09.08 — Rastgele küçük galerilerde temsilci anahtarları, sıra ve skorların referansla uyumunu sına. *Önce F09.06, F09.07.*
+- [x] F09.05 — Küçük galeriler için bağımsız ve okunaklı bir referans sıralayıcıyı testlere ekle.
+- [x] F09.06 — Eşit skor, 2 ve 10 kimlikleri, aynı araçtan çok fotoğraf ve boş sonuç vakalarını karşılaştır. *Önce F09.04, F09.05.*
+- [x] F09.07 — Sorgu etiketini değiştirerek adayların sabit kaldığını ve elenen kodun dönmediğini doğrula. *Önce F09.04.*
+- [x] F09.08 — Rastgele küçük galerilerde temsilci anahtarları, sıra ve skorların referansla uyumunu sına. *Önce F09.06, F09.07.*
 
 <a id="f10"></a>
 ## F10 · Değerlendirme ve tahmin kayıtları
@@ -430,18 +446,18 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F10 / A · Metrikler ve kayıtlar
 
-- [ ] F10.01 — Arama tamamlanınca sorgu anahtarını gerçek etiketle eşleştir. Eksik, çift veya karşılıksız sorguda ölçümü durdur.
-- [ ] F10.02 — Tam gerçek sıra ve uygun aday sayısını ranks.csv, ilk beş temsilciyi predictions.csv şemasına yaz. *Önce F10.01.*
-- [ ] F10.03 — Rank-1, Rank-5, tam MRR ve CMC hesaplarını ekle. Yuvarlamayı sunuma bırak. *Önce F10.02.*
-- [ ] F10.04 — Sorgu ve araç ağırlıklı oranlar ile görüntü kodu bazında pay ve paydayı üret. *Önce F10.03.*
+- [x] F10.01 — Arama tamamlanınca sorgu anahtarını gerçek etiketle eşleştir. Eksik, çift veya karşılıksız sorguda ölçümü durdur.
+- [x] F10.02 — Tam gerçek sıra ve uygun aday sayısını ranks.csv, ilk beş temsilciyi predictions.csv şemasına yaz. *Önce F10.01.*
+- [x] F10.03 — Rank-1, Rank-5, tam MRR ve CMC hesaplarını ekle. Yuvarlamayı sunuma bırak. *Önce F10.01.*
+- [x] F10.04 — Sorgu ve araç ağırlıklı oranlar ile görüntü kodu bazında pay ve paydayı üret. *Önce F10.03.*
 
 ### F10 / B · Yöntem karşılaştırması
 
-- [ ] F10.05 — İki koşuyu birebir anahtarla eşleştir. Her k için dört doğru/yanlış geçişini say. *Önce F10.02.*
-- [ ] F10.06 — Kimlik kümeli eşleşmiş bootstrap ekle. Sabit seed ve aynı araçtaki çoklu sorgularla sına. *Önce F10.05.*
-- [ ] F10.07 — metrics.json üret. Tabloyu kaydedilmiş sıralardan bağımsız biçimde yeniden hesapla. *Önce F10.04, F10.05.*
-- [ ] F10.08 — Tüm başarı, tüm hata, karışık sonuç ve sırası beşten büyük gerçek araçlarla metrik testlerini tamamla. *Önce F10.06, F10.07.*
-- [ ] F10.09 — Tahminlerden yeniden raporlama komutunu CLI’a bağla. Yanlış run ve protokol birleşimini reddettiğini sına. *Önce F10.08.*
+- [x] F10.05 — İki koşuyu birebir anahtarla eşleştir. Her k için dört doğru/yanlış geçişini say. *Önce F10.02.*
+- [x] F10.06 — Kimlik kümeli eşleşmiş bootstrap ekle. Sabit seed ve aynı araçtaki çoklu sorgularla sına. *Önce F10.05.*
+- [x] F10.07 — metrics.json üret. Tabloyu kaydedilmiş sıralardan bağımsız biçimde yeniden hesapla. *Önce F10.04, F10.05.*
+- [x] F10.08 — Tüm başarı, tüm hata, karışık sonuç ve sırası beşten büyük gerçek araçlarla metrik testlerini tamamla. *Önce F10.06, F10.07.*
+- [x] F10.09 — Tahminlerden yeniden raporlama komutunu CLI’a bağla. Yanlış run ve protokol birleşimini reddettiğini sına. *Önce F10.08.*
 
 <a id="f11"></a>
 ## F11 · A ve B kontrol yöntemleri
@@ -451,7 +467,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Öğrenme öncesi sağlam ve düşük maliyetli bir kıyas noktası oluşturmak. |
 | Kapsam | Ham özellik normalizasyonu, fit ortalaması ve validation araması. |
 | Teknik yaklaşım | A normalize OSNet, B normalize edilmiş x eksi fit ortalamasının yeniden normalizasyonudur. Yalnız fit görüntüleri ortalamaya katkı verir. |
-| Ön koşullar | [F06](#f06), [F08](#f08), [F10](#f10) |
+| Ön koşullar | Temsil kodu F09.01 sonrası. Gerçek geliştirme koşusu F06.08, eğitim özellikleri ve F10.09'a bağlı. |
 | Teknolojiler | NumPy, PyTorch, pytest |
 | Dosyalar | `src/nive/transforms.py`, `src/nive/cache.py`, `configs/experiments/baselines.yaml`, `tests/unit/test_baselines.py`, `runs/`, `src/nive/cli.py` |
 | Paralel işler | F12 ile dosya sahipliğini netleştirerek paralel ilerleyebilir. F18 yalnız ortak sözleşmeleri tüketir. |
@@ -462,15 +478,15 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F11 / A · Temsil katmanı
 
-- [ ] F11.01 — A için sonluluk ve norm denetimli L2 işlemini referans epsilon ile uygula.
-- [ ] F11.02 — Normalize fit karelerini eşit ağırlıkla ortala. Ortalama ile fit manifest özetini birlikte sakla. *Önce F11.01.*
-- [ ] F11.03 — B dönüşümünü sorgu ve galeride aynı ortalamayla uygula. Sıfıra yakın farkı reddet. *Önce F11.02.*
-- [ ] F11.04 — Yönteme ve ortalama özetine bağlı galeri anahtarlarını ekle. Ortalama değişince A'nın korunmasını sına. *Önce F11.03.*
+- [x] F11.01 — A için sonluluk ve norm denetimli L2 işlemini referans epsilon ile uygula. *Önce F09.01.*
+- [x] F11.02 — Normalize fit karelerini eşit ağırlıkla ortala. Ortalama ile fit manifest özetini birlikte sakla. *Önce F11.01.*
+- [x] F11.03 — B dönüşümünü sorgu ve galeride aynı ortalamayla uygula. Sıfıra yakın farkı reddet. *Önce F11.02.*
+- [x] F11.04 — Yönteme ve ortalama özetine bağlı galeri anahtarlarını ekle. Ortalama değişince A'nın korunmasını sına. *Önce F11.03.*
 
 ### F11 / B · Geliştirme koşuları
 
-- [ ] F11.05 — Fit dışı vektörleri değiştirerek ortalamanın sabit kaldığını doğrula. Elle hesaplı örnekle eşleştir. *Önce F11.03.*
-- [ ] F11.06 — A ve B için aynı validation kümesinde CLI üzerinden ayrı tahmin kayıtları üret. *Önce F11.04, F11.05.*
+- [x] F11.05 — Fit dışı vektörleri değiştirerek ortalamanın sabit kaldığını doğrula. Elle hesaplı örnekle eşleştir. *Önce F11.03.*
+- [ ] F11.06 — A ve B için gerçek NiVe1303 validation kümesinde CLI üzerinden ayrı tahmin kayıtları üret. *Önce F06.08, F10.09, F11.04, F11.05.*
 - [ ] F11.07 — B−A farklarını pay, payda ve geçiş sayılarına kadar hesapla. Karşılaştırma kaydını sakla. *Önce F11.06.*
 
 <a id="f12"></a>
@@ -481,7 +497,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Projeksiyon başlığını, örneklemeyi ve kaybı bağımsız olarak doğrulamak. |
 | Kapsam | MLP, P×K örnekleyici, SupCon ve kontrol varyantları. |
 | Teknik yaklaşım | Dondurulmuş özelliklere gradyan akmaz. Öğrenciler başlık ve kayıp kodundan, örnekleme ve sayısal denetiminden sorumludur. |
-| Ön koşullar | [F04](#f04) |
+| Ön koşullar | F03.06 ve eğitim kataloğu için F05.03. |
 | Teknolojiler | PyTorch CPU, NumPy Generator, pytest |
 | Dosyalar | `src/nive/model.py`, `src/nive/training.py`, `tests/unit/test_{model,sampler,supcon}.py` |
 | Paralel işler | F09 ve veri işlemleriyle paralel. Başlığın tiplerini F11 ile paylaş, merkezlemeyi transforms.py içinde bırak. |
@@ -492,17 +508,17 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F12 / A · Ağ ve örnekleme
 
-- [ ] F12.01 — Bias'sız 512→256, BatchNorm, GELU, bias'sız 256→128 ve L2 başlığını kur. Parametre ve tamponları say.
-- [ ] F12.02 — Doğrusal 128 kontrolü ve merkezlemesiz girdi seçeneğini ekle. Çıkış boyutlarını test et. *Önce F12.01.*
-- [ ] F12.03 — Tekrarsız 64 kimlik ve dönüşümlü kodlardan dörder kare çeken referans örnekleyiciyi kur.
-- [ ] F12.04 — Tekrarlı anahtar oranını ölç. Havuz tükenene dek tekrarsız çekim varyantını ayrı tanımla. *Önce F12.03.*
+- [x] F12.01 — Bias'sız 512→256, BatchNorm, GELU, bias'sız 256→128 ve L2 başlığını kur. Parametre ve tamponları say. *Önce F03.06.*
+- [x] F12.02 — Doğrusal 128 kontrolü ve merkezlemesiz girdi seçeneğini ekle. Çıkış boyutlarını test et. *Önce F12.01.*
+- [x] F12.03 — Tekrarsız 64 kimlik ve dönüşümlü kodlardan dörder kare çeken referans örnekleyiciyi kur. *Önce F05.03.*
+- [x] F12.04 — Tekrarlı anahtar oranını ölç. Havuz tükenene dek tekrarsız çekim varyantını ayrı tanımla. *Önce F12.03.*
 
 ### F12 / B · Kayıp ve sayısal güven
 
-- [ ] F12.05 — Kimlik temelli pozitif maskesini ve köşegeni çıkarılmış paydayı oluştur. Pozitifsiz satırı reddet. *Önce F12.03.*
-- [ ] F12.06 — Sıcaklığı doğrulayan kararlı SupCon hesaplamasını ekle. Maskeli sonsuz değerlerin ortalamaya girmesini önle. *Önce F12.05.*
-- [ ] F12.07 — Eşit logitlerde log(B−1) ve küçük matrislerde döngü sonucunu doğrula. Gradyanların sonlu olduğunu sına. *Önce F12.06.*
-- [ ] F12.08 — Sabit seed ile örnek sırasını yeniden üret. Sentetik geri yayılımda yalnız başlık parametrelerinin güncellendiğini doğrula. *Önce F12.02, F12.04, F12.07.*
+- [x] F12.05 — Kimlik temelli pozitif maskesini ve köşegeni çıkarılmış paydayı oluştur. Pozitifsiz satırı reddet. *Önce F12.03.*
+- [x] F12.06 — Sıcaklığı doğrulayan kararlı SupCon hesaplamasını ekle. Maskeli sonsuz değerlerin ortalamaya girmesini önle. *Önce F12.05.*
+- [x] F12.07 — Eşit logitlerde log(B−1) ve küçük matrislerde döngü sonucunu doğrula. Gradyanların sonlu olduğunu sına. *Önce F12.06.*
+- [x] F12.08 — Sabit seed ile örnek sırasını yeniden üret. Sentetik geri yayılımda yalnız başlık parametrelerinin güncellendiğini doğrula. *Önce F12.02, F12.04, F12.07.*
 
 <a id="f13"></a>
 ## F13 · Eğitim döngüsü ve checkpoint yönetimi
@@ -512,7 +528,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Aynı girdilerle izlenebilir, kesintiden sürdürülebilir eğitim çalıştırmak. |
 | Kapsam | Optimizer, RNG, eğitim kipleri, validation, kayıt ve CLI. |
 | Teknik yaklaşım | Referans 300 güncellemeyi sabit tut. Test yükleyicisini eğitim komutundan ayır. Çıkarım kaydı ve sürdürme durumu farklı amaçlara hizmet eder. |
-| Ön koşullar | [F11](#f11), [F12](#f12) |
+| Ön koşullar | F11.05, F12.08 ve F10.09 geliştirme eğitimini açar. Gerçek koşu için NiVe1303 eğitim önbelleği gerekir. |
 | Teknolojiler | PyTorch AdamW, NumPy, YAML, pytest |
 | Dosyalar | `src/nive/{training,checkpoint,cli}.py`, `configs/experiments/reference.yaml`, `tests/integration/test_training.py`, `runs/`, `src/nive/transforms.py` |
 | Paralel işler | F18 ile paralel. Checkpoint ve eğitim komutları ortak şemayı sabitledikten sonra ayrılabilir. |
@@ -523,17 +539,17 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F13 / A · Güncelleme ve doğrulama
 
-- [ ] F13.01 — NumPy ve PyTorch tohumlarını, iş parçacıklarını, cihazı ve deterministik çalışma ayarlarını kaydet.
-- [ ] F13.02 — Fit manifestini zorunlu kıl. Test anahtarları ve yanlış ortalama özetiyle eğitim başlatılamadığını sına. *Önce F13.01.*
-- [ ] F13.03 — AdamW parametre gruplarını, LR, decay, sıcaklık ve adım sayısını yapılandır. Yalnız başlığı optimize et. *Önce F13.02.*
-- [ ] F13.04 — Her adımda kayıp ve gradyan normunu kaydet. Sonlu olmayan değerde koşuyu geçersiz say. *Önce F13.03.*
+- [x] F13.01 — NumPy ve PyTorch tohumlarını, iş parçacıklarını, cihazı ve deterministik çalışma ayarlarını kaydet. *Önce F10.09, F11.05, F12.08.*
+- [x] F13.02 — Fit manifestini zorunlu kıl. Test anahtarları ve yanlış ortalama özetiyle eğitim başlatılamadığını sına. *Önce F13.01.*
+- [x] F13.03 — AdamW parametre gruplarını, LR, decay, sıcaklık ve adım sayısını yapılandır. Yalnız başlığı optimize et. *Önce F13.02.*
+- [x] F13.04 — Her adımda kayıp ve gradyan normunu kaydet. Sonlu olmayan değerde koşuyu geçersiz say. *Önce F13.03.*
 - [ ] F13.05 — Geliştirmede her 30 adımda doğrulamayı eval kipinde yap. BN tamponlarını ve eğitime dönüşü sına. Nihai eğitimde validation çağrısını kapat. *Önce F13.04.*
 
 ### F13 / B · Kayıt ve devam
 
-- [ ] F13.06 — mean, state_dict, yöntem ve kaynak özetlerini güvenli kaydet. Yanlış mimari ve bozuk kayıtları reddet. *Önce F13.03.*
-- [ ] F13.07 — AdamW, adım ve RNG durumunu ayrı sürdürme dosyasına yaz. Aynı örnekle devam etmeyi sına. *Önce F13.06.*
-- [ ] F13.08 — CLI eğitim komutunu duman koşusuna bağla. Yeniden yükleme ve kesintisiz eğitimle tolerans karşılaştırması yap. *Önce F13.05, F13.07.*
+- [x] F13.06 — mean, state_dict, yöntem ve kaynak özetlerini güvenli kaydet. Yanlış mimari ve bozuk kayıtları reddet. *Önce F13.03.*
+- [x] F13.07 — AdamW, adım ve RNG durumunu ayrı sürdürme dosyasına yaz. Aynı örnekle devam etmeyi sına. *Önce F13.06.*
+- [x] F13.08 — CLI eğitim komutunu duman koşusuna bağla. Yeniden yükleme ve kesintisiz eğitimle tolerans karşılaştırması yap. *Önce F13.04, F13.07.*
 - [ ] F13.09 — Yalnız eğitim verisinde küçük bir grubun öğrenilebildiğini kontrol et. Geliştirme koşusu ile gerçek deneyi ayrı işaretle. *Önce F13.08.*
 - [ ] F13.10 — A/B/C için ortak sorgu ve değerlendirme komutunu ekle. Test bölümünün nihai protokol kilidini gerektirdiğini sentetik veriyle doğrula. *Önce F13.08.*
 

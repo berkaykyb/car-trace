@@ -40,6 +40,17 @@ def _parser() -> argparse.ArgumentParser:
     sample.add_argument("--split", type=Split, choices=list(Split), default=Split.TRAIN)
     sample.add_argument("--limit", type=int, default=8, help="number of rows to extract (1–128)")
     sample.add_argument("--output", type=Path, help="optional new .npz file for this sample")
+    extract = commands.add_parser(
+        "extract-features", help="extract or reuse full partition features"
+    )
+    extract.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    extract.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    extract.add_argument("--partition", choices=("train", "test"), default="train")
+    extract.add_argument("--cache", type=Path, help="feature .npz destination")
+    verify_cache = commands.add_parser("verify-features", help="validate a cache without inference")
+    verify_cache.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    verify_cache.add_argument("--partition", choices=("train", "test"), default="train")
+    verify_cache.add_argument("--cache", type=Path, help="feature .npz source")
     report = commands.add_parser("report-run", help="recompute or compare complete run metrics")
     report.add_argument("directory", type=Path)
     report.add_argument("--protocol", help="require this protocol ID")
@@ -148,6 +159,59 @@ def _report_run(
     return result
 
 
+def _features(
+    archive_path: Path, model_path: Path | None, partition: str, cache_path: Path | None
+) -> dict[str, object]:
+    from collections.abc import Iterator
+
+    from nive.cache import (
+        assemble_features,
+        read_feature_cache,
+        save_feature_cache,
+        select_partition,
+    )
+    from nive.encoder import FloatArray, OsnetEncoder
+
+    path = cache_path or Path("artifacts/features") / f"{partition}.npz"
+    if path.suffix.lower() != ".npz":
+        raise CarTraceError("Feature cache must use the .npz extension")
+    with open_nive_archive(archive_path) as archive:
+        catalog = archive.catalog()
+        validate_catalog(catalog, expected_sizes=NIVE1303_SIZES)
+        records = select_partition(catalog, partition)
+        if model_path is None:
+            cache = read_feature_cache(
+                path, records, archive_sha256=archive.sha256, partition=partition
+            )
+            return {"status": "verified", **cache.manifest}
+        encoder = OsnetEncoder(model_path)
+        if path.exists():
+            cache = read_feature_cache(
+                path,
+                records,
+                archive_sha256=archive.sha256,
+                partition=partition,
+                expected_profile=encoder.profile,
+            )
+            return {"status": "reused", **cache.manifest}
+
+        def encode_rows() -> Iterator[tuple[int, FloatArray]]:
+            for row in records:
+                with archive.read_rgb(row) as image:
+                    yield row.row_index, encoder.encode(image, image_key=row.image_key)
+
+        matrix = assemble_features(records, encode_rows())
+        cache = save_feature_cache(
+            path,
+            matrix,
+            records,
+            archive_sha256=archive.sha256,
+            partition=partition,
+            profile=encoder.profile,
+        )
+        return {"status": "created", **cache.manifest}
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
@@ -157,6 +221,10 @@ def main(argv: list[str] | None = None) -> int:
             result = _verify_encoder(args.model)
         elif args.command == "encode-sample":
             result = _encode_sample(args.archive, args.model, args.split, args.limit, args.output)
+        elif args.command == "extract-features":
+            result = _features(args.archive, args.model, args.partition, args.cache)
+        elif args.command == "verify-features":
+            result = _features(args.archive, None, args.partition, args.cache)
         else:
             result = _report_run(
                 args.directory, args.protocol, args.against, args.bootstrap, args.seed

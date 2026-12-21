@@ -2,23 +2,23 @@
 
 ## Güncel durum
 
-**Sıralama ölçümleri yeniden hesaplanabiliyor · Genel ilerleme %25,27**
+**Özellik önbelleği ve deney raporları doğrulandı · Genel ilerleme %28,49**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 3 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 47 |
+| Tamamlanan görev | 53 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 137 |
+| Bekleyen görev | 131 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 4 |
+| Ön koşulları sağlanmış, sahipsiz görev | 5 |
 | Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F18.01](#f18) yerel demo iskeletini kurmak, [F03.08](#f03) yol haritası denetimini CI'a eklemek, [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek ve [F23.01](#f23) DN-348 dosyalarını incelemek.
+**Sıradaki uygulanabilir işler** [F08.05](#f08) eşzamansız çıkarımın sıralama paritesini sınamak, [F18.01](#f18) yerel demo iskeletini kurmak, [F03.08](#f03) yol haritası denetimini CI'a eklemek, [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek ve [F23.01](#f23) DN-348 dosyalarını incelemek.
 
-**Son çalışmalar** [Sıralama dosyaları ve yeniden raporlama](docs/retrieval.md) sentetik veride doğrulandı. Aday ve referans koşuları aynı sorgularda karşılaştırılabiliyor. NiVe1303 doğrulama ve OSNet akışı [taslak PR](https://github.com/berkaykyb/car-trace/pull/1) üzerinde.
+**Son çalışmalar** [Sıralama dosyaları ve yeniden raporlama](docs/retrieval.md) sentetik veride doğrulandı. [Özellik önbelleği](docs/models.md), resmî OSNet ile üretilen iki sentetik satırı kaydedip aynı değerlerle geri okudu. Geliştirme dalı [taslak PR](https://github.com/berkaykyb/car-trace/pull/1) üzerinde.
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -65,6 +65,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Kesin arama faz kabulü | F09.01–F09.08 | `feat/nive1303-feature-pipeline` | NumPy sıralaması, bağımsız döngüyle 25 sentetik galeride eşleşti. Aynı kod eleme, temsili fotoğraf, eşit skor ve sorgu etiketi ayrımı sınandı. [Arama sözleşmesi](docs/retrieval.md) | Gerçek galeri ile çalıştırma tam veri kabulünü bekliyor. |
 | Sıra metrikleri | F10.01, F10.03, F10.04 | `feat/nive1303-feature-pipeline` | Tam sıradan Rank-1/5, MRR, CMC, mikro, makro ve kod bazlı özetler hesaplandı. Yerel test paketi ve gerçek ONNX ile sentetik akış çalıştı. | CSV kayıtları, koşu karşılaştırması ve gerçek ölçüm. |
 | Değerlendirme faz kabulü | F10.02, F10.05–F10.09 | `feat/nive1303-feature-pipeline` | CSV turları, manifest bütünlüğü, koşu/protokol/galeri uyumu, eşleşmiş metrikler ve araç kümeli bootstrap test edildi. [Raporlama sözleşmesi](docs/retrieval.md) | NiVe1303 ile gerçek sonuçlar için veri kabulü bekleniyor. |
+| Özellik önbelleği | F08.01–F08.04, F08.06, F08.09 | `feat/nive1303-feature-pipeline` | Önce/sonra sıra, yanlış arşiv ve profil, kesik NPZ, değişen matris, yeniden kullanım ve çıkarımsız doğrulama testleri geçti. [Önbellek sözleşmesi](docs/models.md) | Tam NiVe1303 üretimi ve eşzamansız parite. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -81,7 +82,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F05](#f05) | NiVe1303 edinimi ve veri bütünlüğü | F01.03, F03.06 | 9 |
 | [F06](#f06) | EDA ve sızıntısız geliştirme ayrımı | [F05](#f05) | 8 |
 | [F07](#f07) | Görüntü işleme ve sabit kodlayıcı | F03.06 | 7 |
-| [F08](#f08) | Toplu özellik çıkarımı ve önbellek | [F05](#f05), [F07](#f07) | 9 |
+| [F08](#f08) | Toplu özellik çıkarımı ve önbellek | F05.04, F05.08, F07.06 | 9 |
 | [F09](#f09) | Kesin arama ve aday sıralaması | F03.06, F05.03 | 8 |
 | [F10](#f10) | Değerlendirme ve tahmin kayıtları | [F09](#f09) | 9 |
 | [F11](#f11) | A ve B kontrol yöntemleri | [F06](#f06), [F08](#f08), [F10](#f10) | 7 |
@@ -107,8 +108,8 @@ flowchart LR
     F03 -.-> F05
     F05 --> F06
     F03 -.-> F07
-    F05 --> F08
-    F07 --> F08
+    F05 -.-> F08
+    F07 -.-> F08
     F03 -.-> F09
     F05 -.-> F09
     F09 --> F10
@@ -364,7 +365,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Omurgayı her deneyde yeniden çalıştırmadan satır eşleşmesini korumak. |
 | Kapsam | Akışlı okuma, eşzamansız yazma, ham FP32 depolama ve geçersizleştirme. |
 | Teknik yaklaşım | Ham özellikler eğitimden bağımsızdır. Test matrisi ayrı saklanır ve model seçimi yoluna bağlanmaz. |
-| Ön koşullar | [F05](#f05), [F07](#f07) |
+| Ön koşullar | F05.04 ve F07.06 önbellek geliştirmesi için yeterli. Gerçek veri üretimi F05.08 kabulüne bağlı. |
 | Teknolojiler | OpenVINO, NumPy NPZ, JSON, hashlib |
 | Dosyalar | `src/nive/cache.py`, `src/nive/encoder.py`, `artifacts/features/`, `tests/integration/test_cache.py`, `src/nive/cli.py` |
 | Paralel işler | F06 ve F12 ile paralel. Çıkarım kuyruğu ile önbellek doğrulayıcısına ayrı sahip ata. |
@@ -375,18 +376,18 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F08 / A · Üretim ve saklama
 
-- [ ] F08.01 — Model, arşiv, profil, dönüşüm sürümü ve sıralı anahtarları içeren cache kimliğini tanımla.
-- [ ] F08.02 — Sınırlı sayıda istekle görüntüleri işle. Çıktıyı ayrılmış row_index konumuna bir kez kopyala.
-- [ ] F08.03 — NPZ içine ham X ve Unicode names yaz. Pickle gerektirmeyen yüklemede şekil ve özet denetle. *Önce F08.01.*
-- [ ] F08.04 — Tek yazıcı, geçici dosya ve en son manifest yayımlama kuralıyla kesintiyi yönet. *Önce F08.03.*
+- [x] F08.01 — Model, arşiv, profil, dönüşüm sürümü ve sıralı anahtarları içeren cache kimliğini tanımla. *Önce F05.04, F07.06.*
+- [x] F08.02 — İlk sürümde her seferinde bir görüntüyü işle. Çıktıyı ayrılmış row_index konumuna bir kez kopyala. *Önce F08.01.*
+- [x] F08.03 — NPZ içine ham X ve Unicode names yaz. Pickle gerektirmeyen yüklemede şekil ve özet denetle. *Önce F08.01.*
+- [x] F08.04 — Tek yazıcı ve geçici dosya kullan. Manifest dahil tamamlanan NPZ'yi atomik olarak yayımla. *Önce F08.03.*
 
 ### F08 / B · Parite ve üretim
 
-- [ ] F08.05 — Ters tamamlanan istekleri senkron sonuçlarla karşılaştır. Eksik ve çift yazılan satırları reddet. *Önce F08.02, F08.04.*
-- [ ] F08.06 — Değişen kaynak özeti ve kesik dosyada yeniden hesaplamayı, aynı girdide önbellek isabetini sına. *Önce F08.04.*
-- [ ] F08.07 — Toplu çıkarımda train için 17.070 × 512 ve test için 14.665 × 512 ham matrisi ayrı üret. *Önce F08.05, F08.06.*
+- [ ] F08.05 — Eşzamansız çıkarımı ekle. Ters tamamlanan gerçek istekleri senkron sonuçlarla karşılaştır. Eksik ve çift yazılan satırları reddet. *Önce F08.02, F08.04.*
+- [x] F08.06 — Değişen kaynak özeti ve kesik dosyada önbelleği reddet. Aynı girdide önbellek isabetini sına. *Önce F08.04.*
+- [ ] F08.07 — Toplu çıkarımda train için 17.070 × 512 ve test için 14.665 × 512 ham matrisi ayrı üret. *Önce F05.08, F08.06, F08.09.*
 - [ ] F08.08 — Anahtar eşlemesini katalogla doğrula. Seçili train satırlarını yeniden çıkarıp fark ve kaynak tüketimini raporla. *Önce F08.07.*
-- [ ] F08.09 — Özellik çıkarımı ve önbellek doğrulamasını CLI’a bağla. Salt doğrulamada model çalıştırılmadığını test et. *Önce F08.08.*
+- [x] F08.09 — Özellik çıkarımı ve önbellek doğrulamasını CLI’a bağla. Salt doğrulamada model açılmadığını test et. *Önce F08.02, F08.06.*
 
 <a id="f09"></a>
 ## F09 · Kesin arama ve aday sıralaması

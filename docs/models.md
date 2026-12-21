@@ -17,3 +17,17 @@ uv run --locked python -m nive encode-sample --split train --limit 8 --output ar
 ```
 
 NPZ, normalizasyon öncesi `X` matrisi, `names` anahtarları ve JSON manifesti içerir. Örnek çıktı bir önbellek veya başarım sonucu olarak kullanılmaz. Önceki deneyin ham vektörleri bulunamadığı için referansla sayısal parite henüz ölçülmedi.
+
+## Tam bölüm için önbellek
+
+Arşiv doğrulandıktan sonra eğitim ve test özelliklerini ayrı oluştur.
+
+```sh
+uv run --locked python -m nive extract-features --partition train
+uv run --locked python -m nive extract-features --partition test
+uv run --locked python -m nive verify-features --partition train
+```
+
+Varsayılan çıktılar `artifacts/features/train.npz` ve `artifacts/features/test.npz`. İkinci dosya hem sorgu hem galeri satırlarını içerir. Satır anahtarları katalog sırasına bağlı. Manifest, arşivi ve sıralı anahtarları modelin SHA-384 değeri, ön işleme sözleşmesi, FP32 CPU profili ve OpenVINO sürümüyle ilişkilendirir.
+
+`extract-features` uyumlu önbelleği tekrar kullanır. Uyuşmazlıkta mevcut dosya korunur. Yeni koşu için `--cache` ile farklı bir hedef verilebilir. `verify-features` model açmadan arşiv kimliğini, satırları ve önbellek özetini denetler. Gerçek arşiv yerelde bulunmadığı için tam bölüm üretimi bekliyor. Resmî OSNet ile sentetik iki satırın kaydedilip geri okunması doğrulandı.

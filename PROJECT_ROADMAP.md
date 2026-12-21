@@ -2,23 +2,23 @@
 
 ## Güncel durum
 
-**Veri okuyucusu ve OSNet CPU kodlayıcısı yerelde doğrulandı · Genel ilerleme %16,13**
+**Veri, OSNet ve aday sıralaması yerelde doğrulandı · Genel ilerleme %22,04**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 1 |
+| Tamamlanan faz | 2 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 30 |
+| Tamamlanan görev | 41 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 154 |
+| Bekleyen görev | 143 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 3 |
+| Ön koşulları sağlanmış, sahipsiz görev | 4 |
 | Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek, [F03.08](#f03) yol haritası doğrulamasını CI'a eklemek ve [F23.01](#f23) DN-348 test dosyalarını incelemek.
+**Sıradaki uygulanabilir işler** [F10.02](#f10) sorgu sıralarını ve adayları CSV olarak kaydetmek, [F03.08](#f03) yol haritası denetimini CI'a eklemek, [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek ve [F23.01](#f23) DN-348 dosyalarını incelemek.
 
-**Son çalışmalar** [NiVe1303 doğrulama komutu](docs/data.md) sentetik arşivlerle geçti. Resmî [OSNet ağırlığı](docs/models.md) yerelde CPU ile iki kez aynı 512 değerli çıktıyı üretti.
+**Son çalışmalar** [NiVe1303 doğrulama komutu](docs/data.md) sentetik arşivlerle geçti. Resmî [OSNet ağırlığı](docs/models.md) CPU ile 512 değer üretti. [Kesin araç araması ve metrikler](docs/retrieval.md) sentetik veride doğrulandı.
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -62,6 +62,8 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | İki sistemde CI | F03.06 | `main` | `ab4ce5e` için [CPU checks](https://github.com/berkaykyb/car-trace/actions/runs/50901603064) Windows 2022 ve Ubuntu 24.04 üzerinde başarılı. | Yol haritası otomatik doğrulaması F03.08 kapsamında. |
 | NiVe1303 okuyucusu | F05.02–F05.07, F05.09 | `feat/nive1303-feature-pipeline` | İç/dış sentetik ZIP, JPEG ve CRC testleri, kimlik ayrımı, sorgu kapsamı ve CLI dönüş kodu geçti. [Veri sözleşmesi](docs/data.md) | Tam yayıncı arşivi ve veri sayımı. |
 | OSNet faz kabulü | F07.01–F07.07 | `feat/nive1303-feature-pipeline` | Resmî ONNX boyutu ve SHA-384 eşleşti. `verify-encoder` ile CPU FP32, 512 eleman, sonlu norm ve iki tekrarda sıfır fark doğrulandı. [Model notları](docs/models.md) | Önceki deney vektörüyle parite için özgün çıktı gerekiyor. |
+| Kesin arama faz kabulü | F09.01–F09.08 | `feat/nive1303-feature-pipeline` | NumPy sıralaması, bağımsız döngüyle 25 sentetik galeride eşleşti. Aynı kod eleme, temsili fotoğraf, eşit skor ve sorgu etiketi ayrımı sınandı. [Arama sözleşmesi](docs/retrieval.md) | Gerçek galeri ile çalıştırma tam veri kabulünü bekliyor. |
+| Sıra metrikleri | F10.01, F10.03, F10.04 | `feat/nive1303-feature-pipeline` | Tam sıradan Rank-1/5, MRR, CMC, mikro, makro ve kod bazlı özetler hesaplandı. Yerel test paketi ve gerçek ONNX ile sentetik akış çalıştı. | CSV kayıtları, koşu karşılaştırması ve gerçek ölçüm. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -79,7 +81,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F06](#f06) | EDA ve sızıntısız geliştirme ayrımı | [F05](#f05) | 8 |
 | [F07](#f07) | Görüntü işleme ve sabit kodlayıcı | F03.06 | 7 |
 | [F08](#f08) | Toplu özellik çıkarımı ve önbellek | [F05](#f05), [F07](#f07) | 9 |
-| [F09](#f09) | Kesin arama ve aday sıralaması | [F04](#f04) | 8 |
+| [F09](#f09) | Kesin arama ve aday sıralaması | F03.06, F05.03 | 8 |
 | [F10](#f10) | Değerlendirme ve tahmin kayıtları | [F09](#f09) | 9 |
 | [F11](#f11) | A ve B kontrol yöntemleri | [F06](#f06), [F08](#f08), [F10](#f10) | 7 |
 | [F12](#f12) | Öğrencilerin eğiteceği metrik öğrenme modeli | [F04](#f04) | 8 |
@@ -106,7 +108,8 @@ flowchart LR
     F03 -.-> F07
     F05 --> F08
     F07 --> F08
-    F04 --> F09
+    F03 -.-> F09
+    F05 -.-> F09
     F09 --> F10
     F06 --> F11
     F08 --> F11
@@ -392,7 +395,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Etiket kullanmadan farklı araçlardan oluşan kararlı bir aday listesi döndürmek. |
 | Kapsam | Galeri indeksi, filtreleme, temsilci seçimi ve tam sıra. |
 | Teknik yaklaşım | Sorgu ile galerinin yöntem, dönüşüm özeti ve boyutunu karşılaştır. Aynı kod filtresi tüm galeriye eşit uygulanır. |
-| Ön koşullar | [F04](#f04) |
+| Ön koşullar | F03.06 ve katalog kaydı F05.03. |
 | Teknolojiler | NumPy, dataclasses, pytest |
 | Dosyalar | `src/nive/retrieval.py`, `tests/unit/test_retrieval.py`, `tests/fixtures/ranking/` |
 | Paralel işler | F05, F07, F12 ile paralel. Diğer geliştirici bağımsız basit sıralayıcı yazabilir. |
@@ -403,17 +406,17 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F09 / A · İndeks ve arama
 
-- [ ] F09.01 — Galeri satırı, yöntem ve dönüşüm kimliğiyle indeks kur. Karışık uzay ve sonlu olmayan vektörleri reddet.
-- [ ] F09.02 — Birim vektörler için tam kosinüs skorunu hesapla. Bilinmeyen kodu yalnız haricî modda filtresiz kabul et. *Önce F09.01.*
-- [ ] F09.03 — Aynı kodu tüm kimliklerden çıkar. Kimlik başına maksimum skoru, eşitlikte ilk satırı tut. *Önce F09.02.*
-- [ ] F09.04 — Ham skor azalan ve sayısal kimlik artan sırala. Tam liste ve k sınırını aynı yoldan döndür. *Önce F09.03.*
+- [x] F09.01 — Galeri satırı, yöntem ve dönüşüm kimliğiyle indeks kur. Karışık uzay ve sonlu olmayan vektörleri reddet. *Önce F03.06, F05.03.*
+- [x] F09.02 — Birim vektörler için tam kosinüs skorunu hesapla. Kodu olmayan sorguyu yalnız haricî modda filtresiz kabul et. *Önce F09.01.*
+- [x] F09.03 — Aynı kodu tüm kimliklerden çıkar. Kimlik başına maksimum skoru, eşitlikte ilk satırı tut. *Önce F09.02.*
+- [x] F09.04 — Ham skor azalan ve sayısal kimlik artan sırala. Tam liste ve k sınırını aynı yoldan döndür. *Önce F09.03.*
 
 ### F09 / B · Sıralama doğrulaması
 
-- [ ] F09.05 — Küçük galeriler için bağımsız ve okunaklı bir referans sıralayıcıyı testlere ekle.
-- [ ] F09.06 — Eşit skor, 2 ve 10 kimlikleri, aynı araçtan çok fotoğraf ve boş sonuç vakalarını karşılaştır. *Önce F09.04, F09.05.*
-- [ ] F09.07 — Sorgu etiketini değiştirerek adayların sabit kaldığını ve elenen kodun dönmediğini doğrula. *Önce F09.04.*
-- [ ] F09.08 — Rastgele küçük galerilerde temsilci anahtarları, sıra ve skorların referansla uyumunu sına. *Önce F09.06, F09.07.*
+- [x] F09.05 — Küçük galeriler için bağımsız ve okunaklı bir referans sıralayıcıyı testlere ekle.
+- [x] F09.06 — Eşit skor, 2 ve 10 kimlikleri, aynı araçtan çok fotoğraf ve boş sonuç vakalarını karşılaştır. *Önce F09.04, F09.05.*
+- [x] F09.07 — Sorgu etiketini değiştirerek adayların sabit kaldığını ve elenen kodun dönmediğini doğrula. *Önce F09.04.*
+- [x] F09.08 — Rastgele küçük galerilerde temsilci anahtarları, sıra ve skorların referansla uyumunu sına. *Önce F09.06, F09.07.*
 
 <a id="f10"></a>
 ## F10 · Değerlendirme ve tahmin kayıtları
@@ -434,10 +437,10 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F10 / A · Metrikler ve kayıtlar
 
-- [ ] F10.01 — Arama tamamlanınca sorgu anahtarını gerçek etiketle eşleştir. Eksik, çift veya karşılıksız sorguda ölçümü durdur.
+- [x] F10.01 — Arama tamamlanınca sorgu anahtarını gerçek etiketle eşleştir. Eksik, çift veya karşılıksız sorguda ölçümü durdur.
 - [ ] F10.02 — Tam gerçek sıra ve uygun aday sayısını ranks.csv, ilk beş temsilciyi predictions.csv şemasına yaz. *Önce F10.01.*
-- [ ] F10.03 — Rank-1, Rank-5, tam MRR ve CMC hesaplarını ekle. Yuvarlamayı sunuma bırak. *Önce F10.02.*
-- [ ] F10.04 — Sorgu ve araç ağırlıklı oranlar ile görüntü kodu bazında pay ve paydayı üret. *Önce F10.03.*
+- [x] F10.03 — Rank-1, Rank-5, tam MRR ve CMC hesaplarını ekle. Yuvarlamayı sunuma bırak. *Önce F10.01.*
+- [x] F10.04 — Sorgu ve araç ağırlıklı oranlar ile görüntü kodu bazında pay ve paydayı üret. *Önce F10.03.*
 
 ### F10 / B · Yöntem karşılaştırması
 

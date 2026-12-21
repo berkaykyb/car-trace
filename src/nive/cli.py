@@ -57,6 +57,29 @@ def _parser() -> argparse.ArgumentParser:
     report.add_argument("--against", type=Path, help="reference run for a paired comparison")
     report.add_argument("--bootstrap", type=int, default=2000, help="vehicle-level resample count")
     report.add_argument("--seed", type=int, default=42, help="bootstrap RNG seed")
+    for command, help_text in (
+        ("run-baselines", "run A and B on identity-disjoint development queries"),
+        ("train-dev", "train and validate the projection on official train features"),
+    ):
+        development = commands.add_parser(command, help=help_text)
+        development.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+        development.add_argument("--cache", type=Path, default=Path("artifacts/features/train.npz"))
+        development.add_argument("--output", type=Path, required=True)
+        development.add_argument("--validation-ids", type=int, default=140)
+        development.add_argument("--split-seed", type=int, default=42)
+        if command == "train-dev":
+            development.add_argument("--steps", type=int, default=300)
+            development.add_argument("--identities", type=int, default=64)
+            development.add_argument("--frames", type=int, default=4)
+            development.add_argument("--seed", type=int, default=42)
+            development.add_argument("--threads", type=int, default=2)
+            development.add_argument("--validation-every", type=int, default=30)
+            development.add_argument("--learning-rate", type=float, default=0.001)
+            development.add_argument("--weight-decay", type=float, default=0.001)
+            development.add_argument("--temperature", type=float, default=0.07)
+            development.add_argument("--linear", action="store_true")
+            development.add_argument("--no-center", action="store_true")
+            development.add_argument("--avoid-repeat", action="store_true")
     return parser
 
 
@@ -212,6 +235,45 @@ def _features(
         return {"status": "created", **cache.manifest}
 
 
+def _run_development(args: argparse.Namespace) -> dict[str, object]:
+    from nive.cache import read_feature_cache, select_partition
+    from nive.development import run_development
+    from nive.training import TrainingConfig
+
+    config = None
+    if args.command == "train-dev":
+        config = TrainingConfig(
+            steps=args.steps,
+            identities=args.identities,
+            frames=args.frames,
+            seed=args.seed,
+            learning_rate=args.learning_rate,
+            weight_decay=args.weight_decay,
+            temperature=args.temperature,
+            threads=args.threads,
+            linear=args.linear,
+            center_inputs=not args.no_center,
+            avoid_repeat=args.avoid_repeat,
+        )
+    with open_nive_archive(args.archive) as archive:
+        catalog = archive.catalog()
+        validate_catalog(catalog, expected_sizes=NIVE1303_SIZES)
+        train_rows = select_partition(catalog, "train")
+        cache = read_feature_cache(
+            args.cache, train_rows, archive_sha256=archive.sha256, partition="train"
+        )
+    return run_development(
+        args.output,
+        cache.features,
+        train_rows,
+        feature_id=str(cache.manifest["features_sha256"]),
+        validation_ids=args.validation_ids,
+        split_seed=args.split_seed,
+        config=config,
+        validation_every=args.validation_every if config is not None else 30,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
@@ -225,10 +287,12 @@ def main(argv: list[str] | None = None) -> int:
             result = _features(args.archive, args.model, args.partition, args.cache)
         elif args.command == "verify-features":
             result = _features(args.archive, None, args.partition, args.cache)
-        else:
+        elif args.command == "report-run":
             result = _report_run(
                 args.directory, args.protocol, args.against, args.bootstrap, args.seed
             )
+        else:
+            result = _run_development(args)
     except (CarTraceError, OSError) as exc:
         print(f"car-trace: {exc}", file=sys.stderr)
         return 1

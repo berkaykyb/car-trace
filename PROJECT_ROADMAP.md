@@ -2,23 +2,23 @@
 
 ## Güncel durum
 
-**Özellik önbelleği ve deney raporları doğrulandı · Genel ilerleme %28,49**
+**A/B/C geliştirme akışı sentetik arşivle doğrulandı · Genel ilerleme %38,17**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 3 |
+| Tamamlanan faz | 4 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 53 |
+| Tamamlanan görev | 71 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 131 |
+| Bekleyen görev | 113 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 5 |
+| Ön koşulları sağlanmış, sahipsiz görev | 7 |
 | Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F08.05](#f08) eşzamansız çıkarımın sıralama paritesini sınamak, [F18.01](#f18) yerel demo iskeletini kurmak, [F03.08](#f03) yol haritası denetimini CI'a eklemek, [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek ve [F23.01](#f23) DN-348 dosyalarını incelemek.
+**Sıradaki uygulanabilir işler** [F13.05 ve F13.07](#f13) nihai eğitim kipi ve kesintiden devamı tamamlamak, [F08.05](#f08) eşzamansız çıkarımı sınamak, [F18.01](#f18) yerel demo iskeletini kurmak, [F03.08](#f03) yol haritası denetimini CI'a eklemek, [F01.06](#f01) haricî fotoğraf koşulunu kaydetmek ve [F23.01](#f23) DN-348 dosyalarını incelemek.
 
-**Son çalışmalar** [Sıralama dosyaları ve yeniden raporlama](docs/retrieval.md) sentetik veride doğrulandı. [Özellik önbelleği](docs/models.md), resmî OSNet ile üretilen iki sentetik satırı kaydedip aynı değerlerle geri okudu. Geliştirme dalı [taslak PR](https://github.com/berkaykyb/car-trace/pull/1) üzerinde.
+**Son çalışmalar** [A/B/C geliştirme komutları](docs/training.md) kimlik bazlı ayrım, MLP eğitim döngüsü ve karşılaştırılabilir raporları üretiyor. Sentetik arşivle CLI'dan eğitime kadar çalıştırıldı. Geliştirme dalı [taslak PR](https://github.com/berkaykyb/car-trace/pull/1) üzerinde.
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -66,6 +66,9 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Sıra metrikleri | F10.01, F10.03, F10.04 | `feat/nive1303-feature-pipeline` | Tam sıradan Rank-1/5, MRR, CMC, mikro, makro ve kod bazlı özetler hesaplandı. Yerel test paketi ve gerçek ONNX ile sentetik akış çalıştı. | CSV kayıtları, koşu karşılaştırması ve gerçek ölçüm. |
 | Değerlendirme faz kabulü | F10.02, F10.05–F10.09 | `feat/nive1303-feature-pipeline` | CSV turları, manifest bütünlüğü, koşu/protokol/galeri uyumu, eşleşmiş metrikler ve araç kümeli bootstrap test edildi. [Raporlama sözleşmesi](docs/retrieval.md) | NiVe1303 ile gerçek sonuçlar için veri kabulü bekleniyor. |
 | Özellik önbelleği | F08.01–F08.04, F08.06, F08.09 | `feat/nive1303-feature-pipeline` | Önce/sonra sıra, yanlış arşiv ve profil, kesik NPZ, değişen matris, yeniden kullanım ve çıkarımsız doğrulama testleri geçti. [Önbellek sözleşmesi](docs/models.md) | Tam NiVe1303 üretimi ve eşzamansız parite. |
+| A/B temsilleri | F11.01–F11.05 | `feat/nive1303-feature-pipeline` | Birim norm, yalnız fit ortalaması, elle hesaplı merkezleme ve yöntemli galeri kimliği sentetik veride doğrulandı. | Gerçek validation deneyleri. |
+| MLP ve SupCon faz kabulü | F12.01–F12.08 | `feat/nive1303-feature-pipeline` | Parametre sayısı 164.352, 64 × 4 parti maskesi, analitik SupCon, doğrusal ve tekrarsız kontroller, sabit seed ve yalnız MLP güncellemesi doğrulandı. | Gerçek NiVe1303 eğitimi F13 ve sonrasına bağlı. |
+| Geliştirme eğitimi | F13.01–F13.04, F13.06 | `feat/nive1303-feature-pipeline` | Sentetik ZIP ve eğitim önbelleğiyle CLI, AdamW, A/B/C raporu ve tensör checkpoint yüklemesi geçti. [Eğitim rehberi](docs/training.md) | Nihai eğitim kipi, kesintiden devam ve gerçek veri kabulü. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -85,9 +88,9 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F08](#f08) | Toplu özellik çıkarımı ve önbellek | F05.04, F05.08, F07.06 | 9 |
 | [F09](#f09) | Kesin arama ve aday sıralaması | F03.06, F05.03 | 8 |
 | [F10](#f10) | Değerlendirme ve tahmin kayıtları | [F09](#f09) | 9 |
-| [F11](#f11) | A ve B kontrol yöntemleri | [F06](#f06), [F08](#f08), [F10](#f10) | 7 |
-| [F12](#f12) | Öğrencilerin eğiteceği metrik öğrenme modeli | [F04](#f04) | 8 |
-| [F13](#f13) | Eğitim döngüsü ve checkpoint yönetimi | [F11](#f11), [F12](#f12) | 10 |
+| [F11](#f11) | A ve B kontrol yöntemleri | F09.01, F06.08, F10.09 | 7 |
+| [F12](#f12) | Öğrencilerin eğiteceği metrik öğrenme modeli | F03.06, F05.03 | 8 |
+| [F13](#f13) | Eğitim döngüsü ve checkpoint yönetimi | F11.05, F12.08, F10.09 | 10 |
 | [F14](#f14) | Validation deneyleri, ablasyon ve protokol kilidi | [F13](#f13) | 9 |
 | [F15](#f15) | Tam train eğitimi ve son ölçüm | [F14](#f14) | 8 |
 | [F16](#f16) | Bilimsel çözümleme ve hata incelemesi | [F15](#f15) | 8 |
@@ -113,12 +116,14 @@ flowchart LR
     F03 -.-> F09
     F05 -.-> F09
     F09 --> F10
-    F06 --> F11
-    F08 --> F11
-    F10 --> F11
-    F04 --> F12
-    F11 --> F13
-    F12 --> F13
+    F06 -.-> F11
+    F09 -.-> F11
+    F10 -.-> F11
+    F03 -.-> F12
+    F05 -.-> F12
+    F11 -.-> F13
+    F12 -.-> F13
+    F10 -.-> F13
     F13 --> F14
     F14 --> F15
     F15 --> F16
@@ -460,7 +465,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Öğrenme öncesi sağlam ve düşük maliyetli bir kıyas noktası oluşturmak. |
 | Kapsam | Ham özellik normalizasyonu, fit ortalaması ve validation araması. |
 | Teknik yaklaşım | A normalize OSNet, B normalize edilmiş x eksi fit ortalamasının yeniden normalizasyonudur. Yalnız fit görüntüleri ortalamaya katkı verir. |
-| Ön koşullar | [F06](#f06), [F08](#f08), [F10](#f10) |
+| Ön koşullar | Temsil kodu F09.01 sonrası. Gerçek geliştirme koşusu F06.08, eğitim özellikleri ve F10.09'a bağlı. |
 | Teknolojiler | NumPy, PyTorch, pytest |
 | Dosyalar | `src/nive/transforms.py`, `src/nive/cache.py`, `configs/experiments/baselines.yaml`, `tests/unit/test_baselines.py`, `runs/`, `src/nive/cli.py` |
 | Paralel işler | F12 ile dosya sahipliğini netleştirerek paralel ilerleyebilir. F18 yalnız ortak sözleşmeleri tüketir. |
@@ -471,15 +476,15 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F11 / A · Temsil katmanı
 
-- [ ] F11.01 — A için sonluluk ve norm denetimli L2 işlemini referans epsilon ile uygula.
-- [ ] F11.02 — Normalize fit karelerini eşit ağırlıkla ortala. Ortalama ile fit manifest özetini birlikte sakla. *Önce F11.01.*
-- [ ] F11.03 — B dönüşümünü sorgu ve galeride aynı ortalamayla uygula. Sıfıra yakın farkı reddet. *Önce F11.02.*
-- [ ] F11.04 — Yönteme ve ortalama özetine bağlı galeri anahtarlarını ekle. Ortalama değişince A'nın korunmasını sına. *Önce F11.03.*
+- [x] F11.01 — A için sonluluk ve norm denetimli L2 işlemini referans epsilon ile uygula. *Önce F09.01.*
+- [x] F11.02 — Normalize fit karelerini eşit ağırlıkla ortala. Ortalama ile fit manifest özetini birlikte sakla. *Önce F11.01.*
+- [x] F11.03 — B dönüşümünü sorgu ve galeride aynı ortalamayla uygula. Sıfıra yakın farkı reddet. *Önce F11.02.*
+- [x] F11.04 — Yönteme ve ortalama özetine bağlı galeri anahtarlarını ekle. Ortalama değişince A'nın korunmasını sına. *Önce F11.03.*
 
 ### F11 / B · Geliştirme koşuları
 
-- [ ] F11.05 — Fit dışı vektörleri değiştirerek ortalamanın sabit kaldığını doğrula. Elle hesaplı örnekle eşleştir. *Önce F11.03.*
-- [ ] F11.06 — A ve B için aynı validation kümesinde CLI üzerinden ayrı tahmin kayıtları üret. *Önce F11.04, F11.05.*
+- [x] F11.05 — Fit dışı vektörleri değiştirerek ortalamanın sabit kaldığını doğrula. Elle hesaplı örnekle eşleştir. *Önce F11.03.*
+- [ ] F11.06 — A ve B için gerçek NiVe1303 validation kümesinde CLI üzerinden ayrı tahmin kayıtları üret. *Önce F06.08, F10.09, F11.04, F11.05.*
 - [ ] F11.07 — B−A farklarını pay, payda ve geçiş sayılarına kadar hesapla. Karşılaştırma kaydını sakla. *Önce F11.06.*
 
 <a id="f12"></a>
@@ -490,7 +495,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Projeksiyon başlığını, örneklemeyi ve kaybı bağımsız olarak doğrulamak. |
 | Kapsam | MLP, P×K örnekleyici, SupCon ve kontrol varyantları. |
 | Teknik yaklaşım | Dondurulmuş özelliklere gradyan akmaz. Öğrenciler başlık ve kayıp kodundan, örnekleme ve sayısal denetiminden sorumludur. |
-| Ön koşullar | [F04](#f04) |
+| Ön koşullar | F03.06 ve eğitim kataloğu için F05.03. |
 | Teknolojiler | PyTorch CPU, NumPy Generator, pytest |
 | Dosyalar | `src/nive/model.py`, `src/nive/training.py`, `tests/unit/test_{model,sampler,supcon}.py` |
 | Paralel işler | F09 ve veri işlemleriyle paralel. Başlığın tiplerini F11 ile paylaş, merkezlemeyi transforms.py içinde bırak. |
@@ -501,17 +506,17 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F12 / A · Ağ ve örnekleme
 
-- [ ] F12.01 — Bias'sız 512→256, BatchNorm, GELU, bias'sız 256→128 ve L2 başlığını kur. Parametre ve tamponları say.
-- [ ] F12.02 — Doğrusal 128 kontrolü ve merkezlemesiz girdi seçeneğini ekle. Çıkış boyutlarını test et. *Önce F12.01.*
-- [ ] F12.03 — Tekrarsız 64 kimlik ve dönüşümlü kodlardan dörder kare çeken referans örnekleyiciyi kur.
-- [ ] F12.04 — Tekrarlı anahtar oranını ölç. Havuz tükenene dek tekrarsız çekim varyantını ayrı tanımla. *Önce F12.03.*
+- [x] F12.01 — Bias'sız 512→256, BatchNorm, GELU, bias'sız 256→128 ve L2 başlığını kur. Parametre ve tamponları say. *Önce F03.06.*
+- [x] F12.02 — Doğrusal 128 kontrolü ve merkezlemesiz girdi seçeneğini ekle. Çıkış boyutlarını test et. *Önce F12.01.*
+- [x] F12.03 — Tekrarsız 64 kimlik ve dönüşümlü kodlardan dörder kare çeken referans örnekleyiciyi kur. *Önce F05.03.*
+- [x] F12.04 — Tekrarlı anahtar oranını ölç. Havuz tükenene dek tekrarsız çekim varyantını ayrı tanımla. *Önce F12.03.*
 
 ### F12 / B · Kayıp ve sayısal güven
 
-- [ ] F12.05 — Kimlik temelli pozitif maskesini ve köşegeni çıkarılmış paydayı oluştur. Pozitifsiz satırı reddet. *Önce F12.03.*
-- [ ] F12.06 — Sıcaklığı doğrulayan kararlı SupCon hesaplamasını ekle. Maskeli sonsuz değerlerin ortalamaya girmesini önle. *Önce F12.05.*
-- [ ] F12.07 — Eşit logitlerde log(B−1) ve küçük matrislerde döngü sonucunu doğrula. Gradyanların sonlu olduğunu sına. *Önce F12.06.*
-- [ ] F12.08 — Sabit seed ile örnek sırasını yeniden üret. Sentetik geri yayılımda yalnız başlık parametrelerinin güncellendiğini doğrula. *Önce F12.02, F12.04, F12.07.*
+- [x] F12.05 — Kimlik temelli pozitif maskesini ve köşegeni çıkarılmış paydayı oluştur. Pozitifsiz satırı reddet. *Önce F12.03.*
+- [x] F12.06 — Sıcaklığı doğrulayan kararlı SupCon hesaplamasını ekle. Maskeli sonsuz değerlerin ortalamaya girmesini önle. *Önce F12.05.*
+- [x] F12.07 — Eşit logitlerde log(B−1) ve küçük matrislerde döngü sonucunu doğrula. Gradyanların sonlu olduğunu sına. *Önce F12.06.*
+- [x] F12.08 — Sabit seed ile örnek sırasını yeniden üret. Sentetik geri yayılımda yalnız başlık parametrelerinin güncellendiğini doğrula. *Önce F12.02, F12.04, F12.07.*
 
 <a id="f13"></a>
 ## F13 · Eğitim döngüsü ve checkpoint yönetimi
@@ -521,7 +526,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Aynı girdilerle izlenebilir, kesintiden sürdürülebilir eğitim çalıştırmak. |
 | Kapsam | Optimizer, RNG, eğitim kipleri, validation, kayıt ve CLI. |
 | Teknik yaklaşım | Referans 300 güncellemeyi sabit tut. Test yükleyicisini eğitim komutundan ayır. Çıkarım kaydı ve sürdürme durumu farklı amaçlara hizmet eder. |
-| Ön koşullar | [F11](#f11), [F12](#f12) |
+| Ön koşullar | F11.05, F12.08 ve F10.09 geliştirme eğitimini açar. Gerçek koşu için NiVe1303 eğitim önbelleği gerekir. |
 | Teknolojiler | PyTorch AdamW, NumPy, YAML, pytest |
 | Dosyalar | `src/nive/{training,checkpoint,cli}.py`, `configs/experiments/reference.yaml`, `tests/integration/test_training.py`, `runs/`, `src/nive/transforms.py` |
 | Paralel işler | F18 ile paralel. Checkpoint ve eğitim komutları ortak şemayı sabitledikten sonra ayrılabilir. |
@@ -532,15 +537,15 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F13 / A · Güncelleme ve doğrulama
 
-- [ ] F13.01 — NumPy ve PyTorch tohumlarını, iş parçacıklarını, cihazı ve deterministik çalışma ayarlarını kaydet.
-- [ ] F13.02 — Fit manifestini zorunlu kıl. Test anahtarları ve yanlış ortalama özetiyle eğitim başlatılamadığını sına. *Önce F13.01.*
-- [ ] F13.03 — AdamW parametre gruplarını, LR, decay, sıcaklık ve adım sayısını yapılandır. Yalnız başlığı optimize et. *Önce F13.02.*
-- [ ] F13.04 — Her adımda kayıp ve gradyan normunu kaydet. Sonlu olmayan değerde koşuyu geçersiz say. *Önce F13.03.*
+- [x] F13.01 — NumPy ve PyTorch tohumlarını, iş parçacıklarını, cihazı ve deterministik çalışma ayarlarını kaydet. *Önce F10.09, F11.05, F12.08.*
+- [x] F13.02 — Fit manifestini zorunlu kıl. Test anahtarları ve yanlış ortalama özetiyle eğitim başlatılamadığını sına. *Önce F13.01.*
+- [x] F13.03 — AdamW parametre gruplarını, LR, decay, sıcaklık ve adım sayısını yapılandır. Yalnız başlığı optimize et. *Önce F13.02.*
+- [x] F13.04 — Her adımda kayıp ve gradyan normunu kaydet. Sonlu olmayan değerde koşuyu geçersiz say. *Önce F13.03.*
 - [ ] F13.05 — Geliştirmede her 30 adımda doğrulamayı eval kipinde yap. BN tamponlarını ve eğitime dönüşü sına. Nihai eğitimde validation çağrısını kapat. *Önce F13.04.*
 
 ### F13 / B · Kayıt ve devam
 
-- [ ] F13.06 — mean, state_dict, yöntem ve kaynak özetlerini güvenli kaydet. Yanlış mimari ve bozuk kayıtları reddet. *Önce F13.03.*
+- [x] F13.06 — mean, state_dict, yöntem ve kaynak özetlerini güvenli kaydet. Yanlış mimari ve bozuk kayıtları reddet. *Önce F13.03.*
 - [ ] F13.07 — AdamW, adım ve RNG durumunu ayrı sürdürme dosyasına yaz. Aynı örnekle devam etmeyi sına. *Önce F13.06.*
 - [ ] F13.08 — CLI eğitim komutunu duman koşusuna bağla. Yeniden yükleme ve kesintisiz eğitimle tolerans karşılaştırması yap. *Önce F13.05, F13.07.*
 - [ ] F13.09 — Yalnız eğitim verisinde küçük bir grubun öğrenilebildiğini kontrol et. Geliştirme koşusu ile gerçek deneyi ayrı işaretle. *Önce F13.08.*

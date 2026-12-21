@@ -1,0 +1,57 @@
+# Veri, ağırlıklar ve deney çıktıları
+/data/
+/artifacts/
+/runs/
+/checkpoints/
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npy
+*.npz
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Yerel çalışma ortamı ve geçici dosyalar
+/.venv/
+/venv/
+/.uv-cache/
+/.cache/
+/uploads/
+/tmp/
+/temp/
+/gradio_cached_examples/
+flagged/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+/build/
+/dist/
+*.egg-info/
+*.log
+
+# Yerel ayarlar ve sırlar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+/secrets/
+/credentials.json
+
+# Editör ve işletim sistemi
+/.vscode/
+/.idea/
+/.vs/
+.DS_Store
+Thumbs.db

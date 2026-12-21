@@ -1,0 +1,138 @@
+"""Commands for validating NiVe1303 and running a small OSNet smoke test."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+
+from nive.data import (
+    CATALOG_ORDER,
+    NIVE1303_SIZES,
+    Split,
+    catalog_sha256,
+    open_nive_archive,
+    validate_catalog,
+)
+from nive.errors import CarTraceError
+
+DEFAULT_ARCHIVE = Path("data/raw/NiVe1303.zip")
+DEFAULT_MODEL = Path("artifacts/models/osnet_ain_x1_0_vehicle_reid.onnx")
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="python -m nive", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    verify = commands.add_parser("validate-data", help="verify the official NiVe1303 archive")
+    verify.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    verify.add_argument("--decode", action="store_true", help="check every JPEG and its CRC")
+    probe = commands.add_parser("verify-encoder", help="verify the ONNX and repeat a CPU inference")
+    probe.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    sample = commands.add_parser("encode-sample", help="extract a small set of raw OSNet features")
+    sample.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    sample.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    sample.add_argument("--split", type=Split, choices=list(Split), default=Split.TRAIN)
+    sample.add_argument("--limit", type=int, default=8, help="number of rows to extract (1–128)")
+    sample.add_argument("--output", type=Path, help="optional new .npz file for this sample")
+    return parser
+
+
+def _validate_data(path: Path, *, decode: bool) -> dict[str, object]:
+    with open_nive_archive(path) as archive:
+        rows = archive.catalog()
+        report = validate_catalog(rows, expected_sizes=NIVE1303_SIZES)
+        if decode:
+            for row in rows:
+                with archive.read_rgb(row):
+                    pass
+        return {
+            "archive_sha256": archive.sha256,
+            "catalog_sha256": catalog_sha256(rows),
+            "catalog_order": CATALOG_ORDER,
+            "decoded_images": len(rows) if decode else 0,
+            **asdict(report),
+        }
+
+
+def _verify_encoder(model_path: Path) -> dict[str, object]:
+    from PIL import Image
+
+    from nive.encoder import OsnetEncoder
+
+    encoder = OsnetEncoder(model_path)
+    with Image.new("RGB", (256, 256), (17, 53, 91)) as probe:
+        first = encoder.encode(probe, image_key="synthetic-rgb")
+        repeat = encoder.encode(probe, image_key="synthetic-rgb")
+    difference = float(np.max(np.abs(first - repeat)))
+    if not np.allclose(first, repeat, atol=1e-6, rtol=1e-5):
+        raise CarTraceError("Repeated CPU features are outside the probe tolerance")
+    return {
+        "image": "synthetic RGB probe",
+        "shape": list(first.shape),
+        "norm": float(np.linalg.norm(first.astype(np.float64))),
+        "repeat_max_abs_difference": difference,
+        "encoder": asdict(encoder.profile),
+    }
+
+
+def _encode_sample(
+    archive_path: Path, model_path: Path, split: Split, limit: int, output: Path | None
+) -> dict[str, object]:
+    from nive.encoder import OsnetEncoder
+
+    if not 1 <= limit <= 128:
+        raise CarTraceError("Sample limit must be between 1 and 128")
+    if output is not None and (output.suffix.lower() != ".npz" or output.exists()):
+        raise CarTraceError("Output must be a new .npz file")
+
+    with open_nive_archive(archive_path) as archive:
+        catalog = archive.catalog()
+        validate_catalog(catalog, expected_sizes=NIVE1303_SIZES)
+        selected = [row for row in catalog if row.split is split][:limit]
+        encoder = OsnetEncoder(model_path)
+        features = []
+        for row in selected:
+            with archive.read_rgb(row) as image:
+                features.append(encoder.encode(image, image_key=row.image_key))
+        vectors = np.stack(features)
+        norms = np.linalg.norm(vectors.astype(np.float64), axis=1)
+        result: dict[str, object] = {
+            "archive_sha256": archive.sha256,
+            "catalog_sha256": catalog_sha256(catalog),
+            "catalog_order": CATALOG_ORDER,
+            "split": split.value,
+            "shape": list(vectors.shape),
+            "minimum_norm": float(norms.min()),
+            "encoder": asdict(encoder.profile),
+        }
+        if output is not None:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with output.open("xb") as destination:
+                np.savez(
+                    destination,
+                    X=vectors,
+                    names=np.array([row.image_key for row in selected], dtype=np.str_),
+                    manifest=np.str_(json.dumps(result, sort_keys=True)),
+                )
+        return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    try:
+        if args.command == "validate-data":
+            result = _validate_data(args.archive, decode=args.decode)
+        elif args.command == "verify-encoder":
+            result = _verify_encoder(args.model)
+        else:
+            result = _encode_sample(args.archive, args.model, args.split, args.limit, args.output)
+    except (CarTraceError, OSError) as exc:
+        print(f"car-trace: {exc}", file=sys.stderr)
+        return 1
+
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0

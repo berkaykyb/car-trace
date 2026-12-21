@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**Windows ve Ubuntu CPU kontrolleri geçti · Genel ilerleme %8,60**
+**Veri okuyucusu ve OSNet CPU kodlayıcısı yerelde doğrulandı · Genel ilerleme %16,13**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 0 |
+| Tamamlanan faz | 1 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 16 |
+| Tamamlanan görev | 30 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 169 |
-| Engellenmiş görev | 1 |
+| Bekleyen görev | 154 |
+| Engellenmiş görev | 2 |
 | Ön koşulları sağlanmış, sahipsiz görev | 3 |
-| Aktif fazlar | F02 |
+| Aktif fazlar | F02, F05 |
 
 **Sıradaki uygulanabilir işler** [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek, [F03.08](#f03) yol haritası doğrulamasını CI'a eklemek ve [F23.01](#f23) DN-348 test dosyalarını incelemek.
 
-**Son çalışmalar** `ab4ce5e` GitHub'a gönderildi. [CPU kontrolleri](https://github.com/berkaykyb/car-trace/actions/runs/50901603064) Windows 2022 ve Ubuntu 24.04 üzerinde geçti. [Kurulum adımları](docs/setup.md) iki sistemde aynı kilidi kullanıyor.
+**Son çalışmalar** [NiVe1303 doğrulama komutu](docs/data.md) sentetik arşivlerle geçti. Resmî [OSNet ağırlığı](docs/models.md) yerelde CPU ile iki kez aynı 512 değerli çıktıyı üretti.
 
-**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün defter, ağırlıklar ve ham tahminler çalışma alanında bulunmuyor. Kurulum, güvenlik taraması nedeniyle özgün PyTorch 2.8.0 yerine 2.16.0 CPU sürümünü kullanıyor. Bu fark deney kayıtlarına girecek.
+**Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
 ## Nasıl takip edilir?
 
@@ -43,6 +43,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
+| F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -59,6 +60,8 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Ana kapsam teyidi | F01.04, F01.05 | Yerel çalışma | Kullanıcı gece → gece ana deneyini ve iki yönlü dış test sınırını teyit etti. [Ölçüm kararında](docs/decisions/0002-protocol.md) test sızıntısını engelleyen ayrım kayıtlı. | Haricî yükleme politikası. |
 | CPU ortamı | F03.01–F03.05 | `main` | `ab4ce5e`. `uv lock --check`, `ruff format --check`, `ruff check`, `mypy src` ve Windows'ta dört pytest testi geçti. `uv audit --locked` iki hedefte bilinen açık raporlamadı. | PR kontrolünün zorunlu oluşu F03.07 kapsamında. |
 | İki sistemde CI | F03.06 | `main` | `ab4ce5e` için [CPU checks](https://github.com/berkaykyb/car-trace/actions/runs/50901603064) Windows 2022 ve Ubuntu 24.04 üzerinde başarılı. | Yol haritası otomatik doğrulaması F03.08 kapsamında. |
+| NiVe1303 okuyucusu | F05.02–F05.07, F05.09 | `feat/nive1303-feature-pipeline` | İç/dış sentetik ZIP, JPEG ve CRC testleri, kimlik ayrımı, sorgu kapsamı ve CLI dönüş kodu geçti. [Veri sözleşmesi](docs/data.md) | Tam yayıncı arşivi ve veri sayımı. |
+| OSNet faz kabulü | F07.01–F07.07 | `feat/nive1303-feature-pipeline` | Resmî ONNX boyutu ve SHA-384 eşleşti. `verify-encoder` ile CPU FP32, 512 eleman, sonlu norm ve iki tekrarda sıfır fark doğrulandı. [Model notları](docs/models.md) | Önceki deney vektörüyle parite için özgün çıktı gerekiyor. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -72,9 +75,9 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F02](#f02) | Git deposu ve ekip altyapısı | Yok | 7 |
 | [F03](#f03) | Taşınabilir ortam ve kalite kontrolleri | F02.04, CI için ortak depo | 8 |
 | [F04](#f04) | Paket sınırları ve çalışma sözleşmeleri | [F01](#f01), [F03](#f03) | 8 |
-| [F05](#f05) | NiVe1303 edinimi ve veri bütünlüğü | [F04](#f04) | 9 |
+| [F05](#f05) | NiVe1303 edinimi ve veri bütünlüğü | F01.03, F03.06 | 9 |
 | [F06](#f06) | EDA ve sızıntısız geliştirme ayrımı | [F05](#f05) | 8 |
-| [F07](#f07) | Görüntü işleme ve sabit kodlayıcı | [F04](#f04) | 7 |
+| [F07](#f07) | Görüntü işleme ve sabit kodlayıcı | F03.06 | 7 |
 | [F08](#f08) | Toplu özellik çıkarımı ve önbellek | [F05](#f05), [F07](#f07) | 9 |
 | [F09](#f09) | Kesin arama ve aday sıralaması | [F04](#f04) | 8 |
 | [F10](#f10) | Değerlendirme ve tahmin kayıtları | [F09](#f09) | 9 |
@@ -97,9 +100,10 @@ flowchart LR
     F02 -.-> F03
     F01 --> F04
     F03 --> F04
-    F04 --> F05
+    F01 -.-> F05
+    F03 -.-> F05
     F05 --> F06
-    F04 --> F07
+    F03 -.-> F07
     F05 --> F08
     F07 --> F08
     F04 --> F09
@@ -263,7 +267,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Yanlış sürüm, eksik kare veya kimlik sızıntısıyla ölçümü önlemek. |
 | Kapsam | Kaynak kaydı, iç ve dış ZIP, katalog, görüntü doğrulama ve kapsama. |
 | Teknik yaklaşım | Yalnız izinli RGB yolları okunur. Arşiv dışına dosya yazılmaz. Kimlik ve kodlar modelden ayrı tutulur. |
-| Ön koşullar | [F04](#f04) |
+| Ön koşullar | F01.03 ve F03.06 aşağıdaki görevlerde uygulanır. |
 | Teknolojiler | Mendeley Data v1, hashlib, zipfile, Pillow, pytest |
 | Dosyalar | `data/raw/`, `src/nive/data.py`, `tests/unit/test_data.py`, `tests/integration/test_archive.py`, `docs/data.md`, `src/nive/cli.py` |
 | Paralel işler | F07, F09 ve F12 ile paralel. Gerçek indirme ile sentetik arşiv testleri ayrılabilir. |
@@ -274,18 +278,18 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F05 / A · Edinim ve güvenli okuma
 
-- [ ] F05.01 — NiVe1303 v1 kaynağını ve atfını kaydet. İç arşivi yerel alana alıp SHA-256 değerini karşılaştır.
-- [ ] F05.02 — İç ZIP ve toplu ZIP için güvenli üye seçimini, boyut sınırlarını ve maske dışlamayı uygula.
-- [ ] F05.03 — Dosya adlarını tam önekle ayrıştır. Göreli anahtar, bölüm ve sayısal kimlik çakışmalarını reddet. *Önce F05.02.*
-- [ ] F05.04 — Grup sırası, iki bağımsız RNG ve dönüşümlü satır atamasıyla katalog oluştur. Sıralı anahtar özetini kaydet. *Önce F05.03.*
+- [ ] F05.01 — [ENGEL] NiVe1303 v1 kaynağını ve atfını kaydet. İç arşivi yerel alana alıp SHA-256 değerini karşılaştır. *Önce F01.03.*
+- [x] F05.02 — İç ZIP ve toplu ZIP için güvenli üye seçimini, boyut sınırlarını ve maske dışlamayı uygula. *Önce F03.06.*
+- [x] F05.03 — Dosya adlarını tam önekle ayrıştır. Göreli anahtar, bölüm ve sayısal kimlik çakışmalarını reddet. *Önce F05.02.*
+- [x] F05.04 — Grup sırası, iki bağımsız RNG ve dönüşümlü satır atamasıyla katalog oluştur. Sıralı anahtar özetini kaydet. *Önce F05.03.*
 
 ### F05 / B · Kabul denetimleri
 
-- [ ] F05.05 — RGB decode, biçim, boyut, CRC ve yinelenen yol kontrollerini bozuk örneklerle sına. *Önce F05.03.*
-- [ ] F05.06 — Eğitim ve test kimlik kesişimi ile query/gallery küme eşitliğini doğrulayan rapor üret. *Önce F05.04.*
-- [ ] F05.07 — Her kodda uygun galeri kimliklerini ve her sorguda farklı kodlu pozitifleri say. Eksiklikte ölçümü durdur. *Önce F05.04.*
-- [ ] F05.08 — Tam arşivde kabul komutunu çalıştır. Bölüm bazında adet ve kimlik raporunu kaynak kaydıyla karşılaştır. *Önce F05.01, F05.05, F05.06, F05.07.*
-- [ ] F05.09 — Veri kabulünü CLI üzerinden erişilebilir kıl. Başarı özeti ve bozuk arşivde sıfır dışı çıkışı iki ayrı çalıştırmayla doğrula. *Önce F05.08.*
+- [x] F05.05 — RGB decode, biçim, boyut, CRC ve yinelenen yol kontrollerini bozuk örneklerle sına. *Önce F05.03.*
+- [x] F05.06 — Eğitim ve test kimlik kesişimi ile query/gallery küme eşitliğini doğrulayan rapor üret. *Önce F05.04.*
+- [x] F05.07 — Her kodda uygun galeri kimliklerini ve her sorguda farklı kodlu pozitifleri say. Eksiklikte ölçümü durdur. *Önce F05.04.*
+- [ ] F05.08 — Tam arşivde kabul komutunu çalıştır. Bölüm bazında adet ve kimlik raporunu kaynak kaydıyla karşılaştır. *Önce F05.01, F05.09.*
+- [x] F05.09 — Veri kabulünü CLI üzerinden erişilebilir kıl. Başarı özeti ve bozuk arşivde sıfır dışı çıkışı iki ayrı çalıştırmayla doğrula. *Önce F05.05, F05.06, F05.07.*
 
 <a id="f06"></a>
 ## F06 · EDA ve sızıntısız geliştirme ayrımı
@@ -326,7 +330,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Referans piksel yolunu ve 512 boyutlu çıkışı güvenilir biçimde kurmak. |
 | Kapsam | ONNX temini, kanal ve ölçek, CPU hassasiyeti ve tek görüntü çıkarımı. |
 | Teknik yaklaşım | Özgün ONNX ve dönüştürülmüş model ayrı girdiler bekler. Haricî ve katalog görüntüsü aynı dönüşümü kullanır. |
-| Ön koşullar | [F04](#f04) |
+| Ön koşullar | F03.06 aşağıdaki görevlerde uygulanır. |
 | Teknolojiler | Open Model Zoo, OpenVINO CPU, Pillow, NumPy |
 | Dosyalar | `artifacts/models/`, `src/nive/encoder.py`, `tests/unit/test_preprocess.py`, `tests/integration/test_encoder.py`, `docs/models.md` |
 | Paralel işler | F05 ile paralel, arşiv beklemeden sentetik renk hedefi kullanılır. |
@@ -337,16 +341,16 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F07 / A · Kaynak ve dönüşüm
 
-- [ ] F07.01 — Model kaydı, lisans, bayt ve SHA-384 kontrolüyle özgün ONNX dosyasını edin.
-- [ ] F07.02 — Pillow RGB, bilinear 208 × 208 ve bitişik FP32 NCHW dönüşümünü tek fonksiyonda tanımla.
-- [ ] F07.03 — Kırmızı, yeşil, mavi ve ara değerli sentetik görüntülerle kanal ve 0–255 ölçeğini doğrula. *Önce F07.02.*
-- [ ] F07.04 — ONNX giriş operatörlerini, şekilleri ve varsa defter girdisini incele. Ek ölçekleme kararını belgeye geçir. *Önce F07.01.*
+- [x] F07.01 — Model kaydı, lisans, bayt ve SHA-384 kontrolüyle özgün ONNX dosyasını edin. *Önce F03.06.*
+- [x] F07.02 — Pillow RGB, bilinear 208 × 208 ve bitişik FP32 NCHW dönüşümünü tek fonksiyonda tanımla. *Önce F03.06.*
+- [x] F07.03 — Kırmızı, yeşil, mavi ve ara değerli sentetik görüntülerle kanal ve 0–255 ölçeğini doğrula. *Önce F07.02.*
+- [x] F07.04 — ONNX giriş operatörlerini, şekilleri ve varsa defter girdisini incele. Ek ölçekleme kararını belgeye geçir. *Önce F07.01.*
 
 ### F07 / B · CPU çıkarımı
 
-- [ ] F07.05 — Modeli CPU için f32 tercihiyle derle. Etkin profil ve sürümü manifestte göster. *Önce F07.01, F07.04.*
-- [ ] F07.06 — Tek kare çıktısında şekil, norm ve sonluluk denetimini uygula. Geçersiz girdiyi anahtarıyla raporla. *Önce F07.03, F07.05.*
-- [ ] F07.07 — Aynı görüntüyü tekrar işle. Ortam içi sapmayı ölç ve varsa özgün vektörle karşılaştır. *Önce F07.06.*
+- [x] F07.05 — Modeli CPU için f32 tercihiyle derle. Etkin profil ve sürümü manifestte göster. *Önce F07.01, F07.04.*
+- [x] F07.06 — Tek kare çıktısında şekil, norm ve sonluluk denetimini uygula. Geçersiz girdiyi anahtarıyla raporla. *Önce F07.03, F07.05.*
+- [x] F07.07 — Aynı görüntüyü tekrar işle. Ortam içi sapmayı ölç ve varsa özgün vektörle karşılaştır. *Önce F07.06.*
 
 <a id="f08"></a>
 ## F08 · Toplu özellik çıkarımı ve önbellek

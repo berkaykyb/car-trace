@@ -47,6 +47,7 @@ def _parser() -> argparse.ArgumentParser:
     extract.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     extract.add_argument("--partition", choices=("train", "test"), default="train")
     extract.add_argument("--cache", type=Path, help="feature .npz destination")
+    extract.add_argument("--requests", type=int, default=4, help="concurrent CPU requests (1–16)")
     verify_cache = commands.add_parser("verify-features", help="validate a cache without inference")
     verify_cache.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
     verify_cache.add_argument("--partition", choices=("train", "test"), default="train")
@@ -111,14 +112,19 @@ def _verify_encoder(model_path: Path) -> dict[str, object]:
     with Image.new("RGB", (256, 256), (17, 53, 91)) as probe:
         first = encoder.encode(probe, image_key="synthetic-rgb")
         repeat = encoder.encode(probe, image_key="synthetic-rgb")
+        asynchronous = dict(encoder.encode_many([(0, "synthetic-rgb", probe)], requests=2))[0]
     difference = float(np.max(np.abs(first - repeat)))
+    async_difference = float(np.max(np.abs(first - asynchronous)))
     if not np.allclose(first, repeat, atol=1e-6, rtol=1e-5):
         raise CarTraceError("Repeated CPU features are outside the probe tolerance")
+    if not np.allclose(first, asynchronous, atol=1e-6, rtol=1e-5):
+        raise CarTraceError("Concurrent CPU features are outside the probe tolerance")
     return {
         "image": "synthetic RGB probe",
         "shape": list(first.shape),
         "norm": float(np.linalg.norm(first.astype(np.float64))),
         "repeat_max_abs_difference": difference,
+        "async_max_abs_difference": async_difference,
         "encoder": asdict(encoder.profile),
     }
 
@@ -185,9 +191,15 @@ def _report_run(
 
 
 def _features(
-    archive_path: Path, model_path: Path | None, partition: str, cache_path: Path | None
+    archive_path: Path,
+    model_path: Path | None,
+    partition: str,
+    cache_path: Path | None,
+    requests: int = 4,
 ) -> dict[str, object]:
     from collections.abc import Iterator
+
+    from PIL import Image
 
     from nive.cache import (
         assemble_features,
@@ -195,11 +207,13 @@ def _features(
         save_feature_cache,
         select_partition,
     )
-    from nive.encoder import FloatArray, OsnetEncoder
+    from nive.encoder import OsnetEncoder
 
     path = cache_path or Path("artifacts/features") / f"{partition}.npz"
     if path.suffix.lower() != ".npz":
         raise CarTraceError("Feature cache must use the .npz extension")
+    if not 1 <= requests <= 16:
+        raise CarTraceError("Concurrent OpenVINO requests must be between 1 and 16")
     with open_nive_archive(archive_path) as archive:
         catalog = archive.catalog()
         validate_catalog(catalog, expected_sizes=NIVE1303_SIZES)
@@ -220,12 +234,12 @@ def _features(
             )
             return {"status": "reused", **cache.manifest}
 
-        def encode_rows() -> Iterator[tuple[int, FloatArray]]:
+        def read_rows() -> Iterator[tuple[int, str, Image.Image]]:
             for row in records:
                 with archive.read_rgb(row) as image:
-                    yield row.row_index, encoder.encode(image, image_key=row.image_key)
+                    yield row.row_index, row.image_key, image
 
-        matrix = assemble_features(records, encode_rows())
+        matrix = assemble_features(records, encoder.encode_many(read_rows(), requests=requests))
         cache = save_feature_cache(
             path,
             matrix,
@@ -288,7 +302,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "encode-sample":
             result = _encode_sample(args.archive, args.model, args.split, args.limit, args.output)
         elif args.command == "extract-features":
-            result = _features(args.archive, args.model, args.partition, args.cache)
+            result = _features(args.archive, args.model, args.partition, args.cache, args.requests)
         elif args.command == "verify-features":
             result = _features(args.archive, None, args.partition, args.cache)
         elif args.command == "report-run":

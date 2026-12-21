@@ -1,4 +1,5 @@
 import json
+from collections.abc import Iterable, Iterator
 from dataclasses import replace
 from functools import partial
 from io import BytesIO
@@ -101,6 +102,12 @@ def test_cli_creates_and_reuses_cache_then_verifies_without_opening_model(
         def encode(self, image: Image.Image, *, image_key: str) -> FloatArray:
             FakeEncoder.calls += 1
             return np.ones(512, dtype=np.float32)
+
+        def encode_many(
+            self, images: Iterable[tuple[int, str, Image.Image]], *, requests: int
+        ) -> Iterator[tuple[int, FloatArray]]:
+            for index, key, image in images:
+                yield index, self.encode(image, image_key=key)
 
     monkeypatch.setattr(encoder, "OsnetEncoder", FakeEncoder)
     path = tmp_path / "features.npz"

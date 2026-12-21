@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from itertools import batched
 from pathlib import Path
+from queue import SimpleQueue
 from typing import cast
 
 import numpy as np
@@ -103,3 +106,49 @@ class OsnetEncoder:
         except (OSError, RuntimeError) as exc:
             raise CarTraceError(f"Cannot encode {image_key!r}") from exc
         return validate_embedding(result, image_key=image_key)
+
+    def encode_many(
+        self, images: Iterable[tuple[int, str, Image.Image]], *, requests: int = 4
+    ) -> Iterator[tuple[int, FloatArray]]:
+        """Yield verified features in completion order, carrying their original row indices."""
+        return _encode_batches(self._compiled, images, requests)
+
+
+def _encode_batches(
+    compiled: ov.CompiledModel,
+    images: Iterable[tuple[int, str, Image.Image]],
+    requests: int,
+) -> Iterator[tuple[int, FloatArray]]:
+    if not 1 <= requests <= 16:
+        raise CarTraceError("Concurrent OpenVINO requests must be between 1 and 16")
+    queue = ov.AsyncInferQueue(compiled, jobs=requests)
+    completed: SimpleQueue[tuple[int, FloatArray] | CarTraceError] = SimpleQueue()
+
+    def receive(request: ov.InferRequest, metadata: tuple[int, str]) -> None:
+        row, key = metadata
+        try:
+            output = cast(FloatArray, request.get_output_tensor().data)
+            completed.put((row, validate_embedding(output, image_key=key)))
+        except CarTraceError as exc:
+            completed.put(exc)
+        except (RuntimeError, ValueError) as exc:
+            failure = CarTraceError(f"Cannot collect OpenVINO row for {key!r}")
+            failure.__cause__ = exc
+            completed.put(failure)
+
+    queue.set_callback(receive)
+    inputs = ((index, key, preprocess_rgb(image)) for index, key, image in images)
+    for group in batched(inputs, requests):
+        try:
+            for index, key, pixels in group:
+                queue.start_async({0: pixels}, userdata=(index, key), share_inputs=False)
+            queue.wait_all()
+        except RuntimeError as exc:
+            raise CarTraceError("OpenVINO CPU batch inference failed") from exc
+        if completed.qsize() != len(group):
+            raise CarTraceError("OpenVINO did not return exactly one result per requested row")
+        for _ in group:
+            result = completed.get_nowait()
+            if isinstance(result, CarTraceError):
+                raise result
+            yield result

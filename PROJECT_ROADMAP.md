@@ -2,23 +2,23 @@
 
 ## Güncel durum
 
-**Eğitim kaldığı adımdan devam edebiliyor · Genel ilerleme %39,25**
+**Eğitime devam ve eşzamansız özellik çıkarımı doğrulandı · Genel ilerleme %39,78**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 4 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 73 |
+| Tamamlanan görev | 74 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 111 |
+| Bekleyen görev | 110 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 8 |
+| Ön koşulları sağlanmış, sahipsiz görev | 7 |
 | Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F13.05, F13.09, F13.10](#f13) nihai eğitim kipi, küçük grup öğrenme testi ve protokol kilidi. [F08.05](#f08) eşzamansız çıkarım, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F13.05, F13.09, F13.10](#f13) nihai eğitim kipi, küçük grup öğrenme testi ve protokol kilidi. [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Son çalışmalar** [Geliştirme eğitimi](docs/training.md) AdamW, ağ ve örnekleyici durumunu ayrı bir dosyaya kaydediyor. Kesintili ve kesintisiz sentetik koşuların ağırlıkları, kayıp kayıtları, doğrulama grafiği verileri ve aday sıraları eşleşti.
+**Son çalışmalar** Kesintili ve kesintisiz [eğitim koşuları](docs/training.md) sentetik veride birebir eşleşti. [Eşzamansız OSNet çıkarımı](docs/models.md#tam-bölüm-için-önbellek) gerçek ağırlıkla dokuz sentetik görüntüde tekil çıkarımla aynı özellikleri üretti.
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -70,6 +70,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | MLP ve SupCon faz kabulü | F12.01–F12.08 | `feat/nive1303-feature-pipeline` | Parametre sayısı 164.352, 64 × 4 parti maskesi, analitik SupCon, doğrusal ve tekrarsız kontroller, sabit seed ve yalnız MLP güncellemesi doğrulandı. | Gerçek NiVe1303 eğitimi F13 ve sonrasına bağlı. |
 | Geliştirme eğitimi | F13.01–F13.04, F13.06 | `feat/nive1303-feature-pipeline` | Sentetik ZIP ve eğitim önbelleğiyle CLI, AdamW, A/B/C raporu ve tensör checkpoint yüklemesi geçti. [Eğitim rehberi](docs/training.md) | Nihai eğitim kipi, kesintiden devam ve gerçek veri kabulü. |
 | Kesintiden devam | F13.07, F13.08 | `feat/nive1303-feature-pipeline` | Sentetik CLI koşusunda üçüncü adımdan beşinci adıma devam, kesintisiz beş adımla birebir aynı. Değiştirilmiş sıcaklıkla devam isteği reddedildi. [Sürdürme komutu](docs/training.md#kesintiden-devam) | Kilitli nihai eğitim kipi ve gerçek NiVe1303 koşusu. |
+| Eşzamansız çıkarım | F08.05 | `feat/nive1303-feature-pipeline` | Yerel OpenVINO kuyruk testi karışık sırada satır eşleşmesini doğruladı. Resmî ONNX ile dokuz sentetik görüntüde tekil ve eşzamansız çıkarım arasında en büyük fark 0. | Tam veri üzerindeki performans ve cache üretimi. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -389,7 +390,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F08 / B · Parite ve üretim
 
-- [ ] F08.05 — Eşzamansız çıkarımı ekle. Ters tamamlanan gerçek istekleri senkron sonuçlarla karşılaştır. Eksik ve çift yazılan satırları reddet. *Önce F08.02, F08.04.*
+- [x] F08.05 — Eşzamansız çıkarımı ekle. Karışık sıradaki gerçek istekleri senkron sonuçlarla karşılaştır. Eksik ve çift yazılan satırları reddet. *Önce F08.02, F08.04.*
 - [x] F08.06 — Değişen kaynak özeti ve kesik dosyada önbelleği reddet. Aynı girdide önbellek isabetini sına. *Önce F08.04.*
 - [ ] F08.07 — Toplu çıkarımda train için 17.070 × 512 ve test için 14.665 × 512 ham matrisi ayrı üret. *Önce F05.08, F08.06, F08.09.*
 - [ ] F08.08 — Anahtar eşlemesini katalogla doğrula. Seçili train satırlarını yeniden çıkarıp fark ve kaynak tüketimini raporla. *Önce F08.07.*

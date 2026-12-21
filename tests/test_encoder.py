@@ -1,10 +1,19 @@
 from pathlib import Path
 
 import numpy as np
+import openvino as ov
 import pytest
+from openvino import opset13
 from PIL import Image
 
-from nive.encoder import INPUT_SHAPE, OSNET_BYTES, OsnetEncoder, preprocess_rgb, validate_embedding
+from nive.encoder import (
+    INPUT_SHAPE,
+    OSNET_BYTES,
+    OsnetEncoder,
+    _encode_batches,
+    preprocess_rgb,
+    validate_embedding,
+)
 from nive.errors import CarTraceError
 
 
@@ -43,3 +52,30 @@ def test_wrong_model_digest_is_checked_before_compilation(tmp_path: Path) -> Non
 
     with pytest.raises(CarTraceError, match="SHA-384 mismatch"):
         OsnetEncoder(path)
+
+
+def test_async_cpu_queue_preserves_row_identity_and_matches_sync() -> None:
+    parameter = opset13.parameter(INPUT_SHAPE, np.float32)
+    means = opset13.reduce_mean(parameter, opset13.constant([2, 3], np.int64), False)
+    weights = opset13.constant(np.ones((3, 512), dtype=np.float32))
+    compiled = ov.Core().compile_model(
+        ov.Model([opset13.matmul(means, weights, False, False)], [parameter]), "CPU"
+    )
+    images = [Image.new("RGB", (3, 4), color) for color in [(1, 2, 3), (9, 2, 8), (5, 6, 7)]]
+    try:
+        expected = {
+            index: validate_embedding(
+                compiled([preprocess_rgb(image)])[compiled.output(0)], image_key=str(index)
+            )
+            for index, image in enumerate(images)
+        }
+        order = [2, 0, 1]
+        actual = dict(
+            _encode_batches(compiled, ((index, str(index), images[index]) for index in order), 2)
+        )
+        assert set(actual) == set(expected)
+        for index in actual:
+            np.testing.assert_array_equal(actual[index], expected[index])
+    finally:
+        for image in images:
+            image.close()

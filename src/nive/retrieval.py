@@ -75,14 +75,16 @@ class GalleryIndex:
         object.__setattr__(self, "_eligible", eligible)
 
 
-def normalize_embeddings(vectors: FloatArray) -> FloatArray:
+def normalize_embeddings(vectors: FloatArray, *, minimum_norm: float = 1e-8) -> FloatArray:
     """Normalize a single feature or a matrix without changing its record order."""
     if vectors.ndim not in (1, 2) or vectors.shape[-1] == 0:
         raise CarTraceError("Expected a vector or a matrix of feature rows")
+    if not np.isfinite(minimum_norm) or minimum_norm <= 0:
+        raise CarTraceError("Minimum embedding norm must be finite and positive")
     if vectors.dtype != np.float32 or not np.isfinite(vectors).all():
         raise CarTraceError("Features must contain finite FP32 values")
     norms = np.linalg.norm(vectors.astype(np.float64), axis=-1, keepdims=True)
-    if (norms < 1e-8).any():
+    if (norms < minimum_norm).any():
         raise CarTraceError("Cannot normalize a near-zero embedding")
     return np.asarray(vectors / norms, dtype=np.float32)
 

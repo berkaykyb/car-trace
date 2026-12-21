@@ -2,7 +2,7 @@
 
 ## Güncel durum
 
-**Yerel depo hazır · Ders kapsamı kayıtlı · Genel ilerleme %3,91**
+**GitHub deposu hazır · Ders kapsamı kayıtlı · Genel ilerleme %3,91**
 
 | Gösterge | Değer |
 |---|---:|
@@ -18,9 +18,9 @@
 
 **Sıradaki uygulanabilir iş** [F01.04 kapsam kararını](#f01) [ders ve kapsam kaydı](docs/decisions/0001-scope.md) üzerinden ekipçe teyit etmek.
 
-**Son çalışmalar** İlk yerel Git tabanı, [README](README.md), ders hedefi ve [kaynak envanteri](docs/sources.md) hazırlandı. Veri, model, geçici yükleme ve sır yollarının dışlandığı sınandı.
+**Son çalışmalar** [Private GitHub deposu](https://github.com/berkaykyb/car-trace) açıldı. Yerel `main`, `origin/main` dalına bağlandı ve ilk commit'in uzak dalda olduğu doğrulandı.
 
-**Bilinen sorunlar ve teknik borçlar** GitHub hedefi ve ikinci geliştirici rolü doğrulanmadı. Referans defteri, ağırlıklar, ham tahminler ve ortam kilidi çalışma alanında bulunmuyor. MLP yaklaşımının ders ölçütünü karşılaması çalışma varsayımıdır. Özgün satır sırası, piksel ölçeği, CPU hassasiyeti ve haricî yükleme davranışı ilgili fazlarda sınanacak.
+**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub hesabı ve depo erişimi henüz doğrulanmadı. Referans defteri, ağırlıklar, ham tahminler ve ortam kilidi çalışma alanında bulunmuyor. MLP yaklaşımının ders ölçütünü karşılaması çalışma varsayımıdır. Özgün satır sırası, piksel ölçeği, CPU hassasiyeti ve haricî yükleme davranışı ilgili fazlarda sınanacak.
 
 ## Nasıl takip edilir?
 
@@ -42,7 +42,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
-| F02.05 | Atanmadı | Yerel `main` | — | `origin` yok, ortak GitHub deposu belirtilmedi. | Yetkili GitHub depo adresini ve iki geliştiricinin erişimini doğrula. |
+| F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -52,7 +52,8 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 |---|---|---|---|---|
 | Başlangıç | Planlama | Atama yok | Referans incelemesi ve yönetim belgeleri. Uygulama testi yapılmadı. | Ön koşulsuz işler yukarıda. |
 | İlk yerel kayıt | F01.01, F01.02, F01.03 | Yerel `main` | [Kapsam](docs/decisions/0001-scope.md) ve [kaynak envanteri](docs/sources.md). Fiziksel kaynak ve haricî lisans kayıtları kontrol edildi. | Ders rubriği ve ekip kapsam teyidi. |
-| İlk yerel kayıt | F02.01, F02.02, F02.03, F02.04 | Yerel `main` | `git init --initial-branch=main`, `git check-ignore`, `git check-attr` ve `git diff --cached --check`. [README](README.md) ve başlangıç dosyaları ilk commit'te. | F02.05 için ortak GitHub deposu. |
+| İlk yerel kayıt | F02.01, F02.02, F02.03, F02.04 | Yerel `main` | `git init --initial-branch=main`, `git check-ignore`, `git check-attr` ve `git diff --cached --check`. [README](README.md) ve başlangıç dosyaları ilk commit'te. | F02.05 için ortak GitHub erişimi. |
+| GitHub bağlantısı | F02.05 | berkaykyb / `main` | `3f3b7aa` GitHub'a gönderildi. `git ls-remote` ile uzak dal eşleşti. | İkinci geliştiricinin depo erişimi. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 

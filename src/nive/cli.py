@@ -1,4 +1,4 @@
-"""Commands for validating NiVe1303 and running a small OSNet smoke test."""
+"""Validate NiVe1303, probe OSNet, and inspect recorded experiments."""
 
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ from nive.data import (
     validate_catalog,
 )
 from nive.errors import CarTraceError
+from nive.evaluation import compare_ranks
+from nive.reporting import read_evaluation_run, validate_comparison
 
 DEFAULT_ARCHIVE = Path("data/raw/NiVe1303.zip")
 DEFAULT_MODEL = Path("artifacts/models/osnet_ain_x1_0_vehicle_reid.onnx")
@@ -38,6 +40,12 @@ def _parser() -> argparse.ArgumentParser:
     sample.add_argument("--split", type=Split, choices=list(Split), default=Split.TRAIN)
     sample.add_argument("--limit", type=int, default=8, help="number of rows to extract (1–128)")
     sample.add_argument("--output", type=Path, help="optional new .npz file for this sample")
+    report = commands.add_parser("report-run", help="recompute or compare complete run metrics")
+    report.add_argument("directory", type=Path)
+    report.add_argument("--protocol", help="require this protocol ID")
+    report.add_argument("--against", type=Path, help="reference run for a paired comparison")
+    report.add_argument("--bootstrap", type=int, default=2000, help="vehicle-level resample count")
+    report.add_argument("--seed", type=int, default=42, help="bootstrap RNG seed")
     return parser
 
 
@@ -121,6 +129,25 @@ def _encode_sample(
         return result
 
 
+def _report_run(
+    directory: Path, protocol: str | None, against: Path | None, samples: int, seed: int
+) -> dict[str, object]:
+    run = read_evaluation_run(directory, expected_protocol=protocol)
+    result: dict[str, object] = {"run": asdict(run.metadata), "metrics": asdict(run.metrics)}
+    if against is not None:
+        base = read_evaluation_run(against, expected_protocol=protocol)
+        validate_comparison(base, run)
+        result["reference"] = asdict(base.metadata)
+        result["comparison"] = {
+            f"rank{k}": asdict(
+                compare_ranks(base.ranks, run.ranks, k=k, samples=samples, seed=seed)
+            )
+            for k in (1, 5)
+        }
+        result["bootstrap"] = {"samples": samples, "seed": seed, "unit": "vehicle"}
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
@@ -128,8 +155,12 @@ def main(argv: list[str] | None = None) -> int:
             result = _validate_data(args.archive, decode=args.decode)
         elif args.command == "verify-encoder":
             result = _verify_encoder(args.model)
-        else:
+        elif args.command == "encode-sample":
             result = _encode_sample(args.archive, args.model, args.split, args.limit, args.output)
+        else:
+            result = _report_run(
+                args.directory, args.protocol, args.against, args.bootstrap, args.seed
+            )
     except (CarTraceError, OSError) as exc:
         print(f"car-trace: {exc}", file=sys.stderr)
         return 1

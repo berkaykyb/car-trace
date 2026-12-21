@@ -6,6 +6,8 @@ from collections import defaultdict
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 
+import numpy as np
+
 from nive.errors import CarTraceError
 from nive.retrieval import Candidate
 
@@ -41,6 +43,18 @@ class Evaluation:
     macro_rank5: float
     by_view: dict[str, RankSummary]
     cmc: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PairedRank:
+    k: int
+    both_hit: int
+    reference_only: int
+    candidate_only: int
+    both_miss: int
+    delta: float
+    confidence_low: float
+    confidence_high: float
 
 
 def rank_query(truth: QueryTruth, full_ranking: Sequence[Candidate]) -> QueryRank:
@@ -95,4 +109,61 @@ def summarize_ranks(
             sum(row.rank <= threshold for row in rows) / len(rows)
             for threshold in range(1, cmc_ranks + 1)
         ),
+    )
+
+
+def compare_ranks(
+    reference: Sequence[QueryRank],
+    candidate: Sequence[QueryRank],
+    *,
+    k: int,
+    samples: int = 2000,
+    seed: int = 42,
+) -> PairedRank:
+    """Measure candidate minus reference with a paired vehicle-cluster bootstrap."""
+    if k < 1 or samples < 1 or seed < 0 or not reference:
+        raise CarTraceError(
+            "Paired comparison needs queries, positive k and samples, and a valid seed"
+        )
+    reference_keys = {row.truth.image_key for row in reference}
+    candidate_by_key = {row.truth.image_key: row for row in candidate}
+    if (
+        len(reference_keys) != len(reference)
+        or len(candidate_by_key) != len(candidate)
+        or reference_keys != candidate_by_key.keys()
+    ):
+        raise CarTraceError("Paired comparison needs identical unique query keys")
+
+    clusters: dict[int, list[int]] = defaultdict(list)
+    transitions = [0, 0, 0, 0]
+    for old in reference:
+        new = candidate_by_key[old.truth.image_key]
+        if old.truth != new.truth or old.candidate_count != new.candidate_count:
+            raise CarTraceError(f"Paired query metadata differs for {old.truth.image_key!r}")
+        if not (1 <= old.rank <= old.candidate_count and 1 <= new.rank <= new.candidate_count):
+            raise CarTraceError("Paired comparison needs valid full candidate ranks")
+        hit_old, hit_new = old.rank <= k, new.rank <= k
+        transitions[2 * int(hit_old) + int(hit_new)] += 1
+        clusters[old.truth.vehicle_id].append(int(hit_new) - int(hit_old))
+
+    ordered = [clusters[vehicle] for vehicle in sorted(clusters)]
+    net = np.array([sum(group) for group in ordered], dtype=np.int64)
+    counts = np.array([len(group) for group in ordered], dtype=np.int64)
+    sampled_deltas = np.empty(samples, dtype=np.float64)
+    generator = np.random.default_rng(seed)
+    for start in range(0, samples, 256):
+        end = min(start + 256, samples)
+        selected = generator.integers(0, len(ordered), size=(end - start, len(ordered)))
+        sampled_deltas[start:end] = net[selected].sum(axis=1) / counts[selected].sum(axis=1)
+    low, high = np.quantile(sampled_deltas, [0.025, 0.975])
+    both_miss, candidate_only, reference_only, both_hit = transitions
+    return PairedRank(
+        k,
+        both_hit,
+        reference_only,
+        candidate_only,
+        both_miss,
+        (candidate_only - reference_only) / len(reference),
+        float(low),
+        float(high),
     )

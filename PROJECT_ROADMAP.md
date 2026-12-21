@@ -2,23 +2,23 @@
 
 ## Güncel durum
 
-**Veri, OSNet ve aday sıralaması yerelde doğrulandı · Genel ilerleme %22,04**
+**Sıralama ölçümleri yeniden hesaplanabiliyor · Genel ilerleme %25,27**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 2 |
+| Tamamlanan faz | 3 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 41 |
+| Tamamlanan görev | 47 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 143 |
+| Bekleyen görev | 137 |
 | Engellenmiş görev | 2 |
 | Ön koşulları sağlanmış, sahipsiz görev | 4 |
 | Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F10.02](#f10) sorgu sıralarını ve adayları CSV olarak kaydetmek, [F03.08](#f03) yol haritası denetimini CI'a eklemek, [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek ve [F23.01](#f23) DN-348 dosyalarını incelemek.
+**Sıradaki uygulanabilir işler** [F18.01](#f18) yerel demo iskeletini kurmak, [F03.08](#f03) yol haritası denetimini CI'a eklemek, [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek ve [F23.01](#f23) DN-348 dosyalarını incelemek.
 
-**Son çalışmalar** [NiVe1303 doğrulama komutu](docs/data.md) sentetik arşivlerle geçti. Resmî [OSNet ağırlığı](docs/models.md) CPU ile 512 değer üretti. [Kesin araç araması ve metrikler](docs/retrieval.md) sentetik veride doğrulandı.
+**Son çalışmalar** [Sıralama dosyaları ve yeniden raporlama](docs/retrieval.md) sentetik veride doğrulandı. Aday ve referans koşuları aynı sorgularda karşılaştırılabiliyor. NiVe1303 doğrulama ve OSNet akışı [taslak PR](https://github.com/berkaykyb/car-trace/pull/1) üzerinde.
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -64,6 +64,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | OSNet faz kabulü | F07.01–F07.07 | `feat/nive1303-feature-pipeline` | Resmî ONNX boyutu ve SHA-384 eşleşti. `verify-encoder` ile CPU FP32, 512 eleman, sonlu norm ve iki tekrarda sıfır fark doğrulandı. [Model notları](docs/models.md) | Önceki deney vektörüyle parite için özgün çıktı gerekiyor. |
 | Kesin arama faz kabulü | F09.01–F09.08 | `feat/nive1303-feature-pipeline` | NumPy sıralaması, bağımsız döngüyle 25 sentetik galeride eşleşti. Aynı kod eleme, temsili fotoğraf, eşit skor ve sorgu etiketi ayrımı sınandı. [Arama sözleşmesi](docs/retrieval.md) | Gerçek galeri ile çalıştırma tam veri kabulünü bekliyor. |
 | Sıra metrikleri | F10.01, F10.03, F10.04 | `feat/nive1303-feature-pipeline` | Tam sıradan Rank-1/5, MRR, CMC, mikro, makro ve kod bazlı özetler hesaplandı. Yerel test paketi ve gerçek ONNX ile sentetik akış çalıştı. | CSV kayıtları, koşu karşılaştırması ve gerçek ölçüm. |
+| Değerlendirme faz kabulü | F10.02, F10.05–F10.09 | `feat/nive1303-feature-pipeline` | CSV turları, manifest bütünlüğü, koşu/protokol/galeri uyumu, eşleşmiş metrikler ve araç kümeli bootstrap test edildi. [Raporlama sözleşmesi](docs/retrieval.md) | NiVe1303 ile gerçek sonuçlar için veri kabulü bekleniyor. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -438,17 +439,17 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 ### F10 / A · Metrikler ve kayıtlar
 
 - [x] F10.01 — Arama tamamlanınca sorgu anahtarını gerçek etiketle eşleştir. Eksik, çift veya karşılıksız sorguda ölçümü durdur.
-- [ ] F10.02 — Tam gerçek sıra ve uygun aday sayısını ranks.csv, ilk beş temsilciyi predictions.csv şemasına yaz. *Önce F10.01.*
+- [x] F10.02 — Tam gerçek sıra ve uygun aday sayısını ranks.csv, ilk beş temsilciyi predictions.csv şemasına yaz. *Önce F10.01.*
 - [x] F10.03 — Rank-1, Rank-5, tam MRR ve CMC hesaplarını ekle. Yuvarlamayı sunuma bırak. *Önce F10.01.*
 - [x] F10.04 — Sorgu ve araç ağırlıklı oranlar ile görüntü kodu bazında pay ve paydayı üret. *Önce F10.03.*
 
 ### F10 / B · Yöntem karşılaştırması
 
-- [ ] F10.05 — İki koşuyu birebir anahtarla eşleştir. Her k için dört doğru/yanlış geçişini say. *Önce F10.02.*
-- [ ] F10.06 — Kimlik kümeli eşleşmiş bootstrap ekle. Sabit seed ve aynı araçtaki çoklu sorgularla sına. *Önce F10.05.*
-- [ ] F10.07 — metrics.json üret. Tabloyu kaydedilmiş sıralardan bağımsız biçimde yeniden hesapla. *Önce F10.04, F10.05.*
-- [ ] F10.08 — Tüm başarı, tüm hata, karışık sonuç ve sırası beşten büyük gerçek araçlarla metrik testlerini tamamla. *Önce F10.06, F10.07.*
-- [ ] F10.09 — Tahminlerden yeniden raporlama komutunu CLI’a bağla. Yanlış run ve protokol birleşimini reddettiğini sına. *Önce F10.08.*
+- [x] F10.05 — İki koşuyu birebir anahtarla eşleştir. Her k için dört doğru/yanlış geçişini say. *Önce F10.02.*
+- [x] F10.06 — Kimlik kümeli eşleşmiş bootstrap ekle. Sabit seed ve aynı araçtaki çoklu sorgularla sına. *Önce F10.05.*
+- [x] F10.07 — metrics.json üret. Tabloyu kaydedilmiş sıralardan bağımsız biçimde yeniden hesapla. *Önce F10.04, F10.05.*
+- [x] F10.08 — Tüm başarı, tüm hata, karışık sonuç ve sırası beşten büyük gerçek araçlarla metrik testlerini tamamla. *Önce F10.06, F10.07.*
+- [x] F10.09 — Tahminlerden yeniden raporlama komutunu CLI’a bağla. Yanlış run ve protokol birleşimini reddettiğini sına. *Önce F10.08.*
 
 <a id="f11"></a>
 ## F11 · A ve B kontrol yöntemleri

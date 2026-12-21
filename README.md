@@ -1,6 +1,9 @@
 # Car Trace
 
-Car Trace, gece çekilmiş bir araç fotoğrafını aynı fiziksel aracın farklı görüntüleriyle eşleştirmeyi araştıran bir Deep Learning ders projesi. Hedef, hazır OSNet özellikleriyle öğrencilerin eğiteceği küçük bir sinir ağını aynı sorgularda karşılaştırmak. Demo her sorguda beş farklı araç adayı gösterir.
+Car Trace, gece çekilmiş bir fotoğraftan aynı fiziksel aracı galeride bulmayı araştıran bir Deep Learning ders projesi. Hazır OSNet'i kendi eğiteceğimiz küçük bir sinir ağıyla karşılaştıracağız. Demo en fazla beş farklı araç adayı gösterecek.
+
+- **Gece → gece.** Modeli NiVe1303'te eğitip gece galerisinde sınayacağız.
+- **Gece → gündüz ve gündüz → gece.** Aynı modeli ek eğitim vermeden iki yönde sınamayı planlıyoruz. Bir yönde gece fotoğrafı, diğer yönde gündüz fotoğrafı sorgu olacak. İlk aday DN-348. [Deney planı](docs/decisions/0005-day-night.md)
 
 ## Nereden başlamalı?
 

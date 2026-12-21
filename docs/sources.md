@@ -23,3 +23,7 @@ Yerel bulunabilirlik bu çalışma alanıyla sınırlı. Eski dosyalar elde edil
 | Ekran görüntüsü ve rapor görselleri | Kaynağa göre atıf değişir. | Veri kümesi karesi olan kartta veri atfı ve yapılan değişiklikler gösterilir. Kendi ürettiğimiz grafiklerde koşu kimliği belirtilir. Haricî fotoğraflar paylaşım veya sunum için ayrıca değerlendirilir. |
 
 Mimari ve yöntem atfı için [OSNet](https://arxiv.org/abs/1905.00953) ve [SupCon](https://arxiv.org/abs/2004.11362) kullanılır.
+
+## Gece ve gündüz test adayları
+
+DN-348 ve DN-Wild, Li vd. tarafından CVPR 2024'te yayımlandı. Akademik araştırma erişimi makalede belirtiliyor. İndirme, veri sürümü ve kullanım koşulu kaydı [gece ve gündüz deney planı](decisions/0005-day-night.md) üzerinden izlenir. [Makale](https://openaccess.thecvf.com/content/CVPR2024/papers/Li_Day-Night_Cross-domain_Vehicle_Re-identification_CVPR_2024_paper.pdf#page=2) · [Resmî veri bağlantıları](https://github.com/chenjingong/DN-ReID/blob/main/data_path/data_path.txt)

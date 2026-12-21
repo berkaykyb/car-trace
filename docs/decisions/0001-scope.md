@@ -20,4 +20,4 @@
 - Sorgu kimliği sıralama tamamlandıktan sonra ölçümde kullanılır. Haricî fotoğraf için yalnız görsel benzerlik sunulması öngörülür. Açılma ve saklama koşulları ayrıca değerlendirilir.
 - Canlı takip, araç tespiti, plaka okuma ve galeride bulunmayan araçları otomatik reddetme çekirdek kapsamın dışındadır.
 
-Bu kapsam referans tasarımı aktarır. İki geliştiricinin ortak karar kaydı ve sonraki protokol seçimi [yol haritasından](../../PROJECT_ROADMAP.md#f01) izlenir.
+Kullanıcı NiVe1303 ana kapsamının korunmasını ve farklı ışık koşullarının yalnız ek değerlendirme olarak ölçülmesini teyit etti. [NiVe1303 deney kararı](0002-protocol.md) · [Gece ve gündüz deney kararı](0005-day-night.md)

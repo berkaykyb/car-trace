@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**GitHub deposu hazır · Ders kapsamı kayıtlı · Genel ilerleme %3,91**
+**Ana deney kararı hazır · Genel ilerleme %5,38**
 
 | Gösterge | Değer |
 |---|---:|
-| Toplam faz | 22 |
+| Toplam faz | 23 |
 | Tamamlanan faz | 0 |
-| Toplam görev | 179 |
-| Tamamlanan görev | 7 |
+| Toplam görev | 186 |
+| Tamamlanan görev | 10 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 171 |
+| Bekleyen görev | 175 |
 | Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 1 |
+| Ön koşulları sağlanmış, sahipsiz görev | 2 |
 | Aktif fazlar | F02 |
 
-**Sıradaki uygulanabilir iş** [F01.04 kapsam kararını](#f01) [ders ve kapsam kaydı](docs/decisions/0001-scope.md) üzerinden ekipçe teyit etmek.
+**Sıradaki uygulanabilir işler** [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek ve [F23.01](#f23) DN-348 test dosyalarını incelemek.
 
-**Son çalışmalar** [Private GitHub deposu](https://github.com/berkaykyb/car-trace) açıldı. Yerel `main`, `origin/main` dalına bağlandı ve ilk commit'in uzak dalda olduğu doğrulandı.
+**Son çalışmalar** [NiVe1303 ana deneyi](docs/decisions/0002-protocol.md) ve [iki yönlü dış test](docs/decisions/0005-day-night.md) karara geçirildi.
 
-**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub hesabı ve depo erişimi henüz doğrulanmadı. Referans defteri, ağırlıklar, ham tahminler ve ortam kilidi çalışma alanında bulunmuyor. MLP yaklaşımının ders ölçütünü karşılaması çalışma varsayımıdır. Özgün satır sırası, piksel ölçeği, CPU hassasiyeti ve haricî yükleme davranışı ilgili fazlarda sınanacak.
+**Bilinen sorunlar ve teknik borçlar** Orijinal deney dosyaları çalışma alanında bulunmuyor. İkinci geliştiricinin GitHub erişimi ve DN-348 arşiv içeriği henüz doğrulanmadı.
 
 ## Nasıl takip edilir?
 
@@ -54,6 +54,9 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | İlk yerel kayıt | F01.01, F01.02, F01.03 | Yerel `main` | [Kapsam](docs/decisions/0001-scope.md) ve [kaynak envanteri](docs/sources.md). Fiziksel kaynak ve haricî lisans kayıtları kontrol edildi. | Ders rubriği ve ekip kapsam teyidi. |
 | İlk yerel kayıt | F02.01, F02.02, F02.03, F02.04 | Yerel `main` | `git init --initial-branch=main`, `git check-ignore`, `git check-attr` ve `git diff --cached --check`. [README](README.md) ve başlangıç dosyaları ilk commit'te. | F02.05 için ortak GitHub erişimi. |
 | GitHub bağlantısı | F02.05 | berkaykyb / `main` | `3f3b7aa` GitHub'a gönderildi. `git ls-remote` ile uzak dal eşleşti. | İkinci geliştiricinin depo erişimi. |
+| Gece ve gündüz kapsamı | F01.08 | Yerel çalışma | [Karar kaydı](docs/decisions/0005-day-night.md) CVPR makalesindeki iki veri adayını karşılaştırıyor. Sorgu ve galeri yönleri F23'te ayrı ölçülecek. | F23.01 arşiv içeriği, boyut ve koşul doğrulaması. |
+| DN-348 erişim ön kontrolü | F23.01 | Yerel çalışma | [Yazarların Drive dosya sayfası](https://drive.google.com/file/d/1I7khNI6upkvZqJmhygQ2CQUlHzLGFEFO/view) HTTP 200 döndü. | ZIP'in kendisi ve kullanım koşulları kontrol edilecek. |
+| Ana kapsam teyidi | F01.04, F01.05 | Yerel çalışma | Kullanıcı gece → gece ana deneyini ve iki yönlü dış test sınırını teyit etti. [Ölçüm kararında](docs/decisions/0002-protocol.md) test sızıntısını engelleyen ayrım kayıtlı. | Haricî yükleme politikası. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -63,7 +66,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 
 | Faz | Çalışma | Ön koşul | Görev |
 |---|---|---|---:|
-| [F01](#f01) | Kapsam ve teknik kararlar | Yok | 7 |
+| [F01](#f01) | Kapsam ve teknik kararlar | Yok | 8 |
 | [F02](#f02) | Git deposu ve ekip altyapısı | Yok | 7 |
 | [F03](#f03) | Taşınabilir ortam ve kalite kontrolleri | [F02](#f02) | 8 |
 | [F04](#f04) | Paket sınırları ve çalışma sözleşmeleri | [F01](#f01), [F03](#f03) | 8 |
@@ -85,6 +88,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F20](#f20) | Uçtan uca kabul ve kod kalitesi | [F16](#f16), [F17](#f17), [F19](#f19) | 9 |
 | [F21](#f21) | GitHub belgeleri, akademik rapor ve sunum | [F20](#f20) | 9 |
 | [F22](#f22) | Son kalite kontrolü ve teslim | [F21](#f21) | 8 |
+| [F23](#f23) | Gece ve gündüz fotoğraflarında iki yönlü değerlendirme | Görev bazında | 6 |
 
 ```mermaid
 flowchart LR
@@ -116,11 +120,15 @@ flowchart LR
     F19 --> F20
     F20 --> F21
     F21 --> F22
+    F01 -.-> F23
+    F05 -.-> F23
+    F10 -.-> F23
+    F15 -.-> F23
 ```
 
 ### Kapsamın sınırı
 
-Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plaka okuma ve açık küme reddi çekirdek teslime dahil değildir. Mevcut galeride kesin arama doğrulanabilir ve yeterince küçüktür. Diğer problemler yeni etiket, veri veya servis gerektirir. Gerekirse gerekçeli bir karar ve yeni görev kimlikleriyle eklenir. Yazılım kalitesi ve gizlilik yalnız son fazda ele alınmaz. Her faz kendi testleriyle kapanır.
+Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plaka okuma ve açık küme reddi çekirdek teslime dahil değildir. Mevcut galeride kesin arama doğrulanabilir ve yeterince küçüktür. F23'teki dış deney, erişilebilir ve uygun kullanım koşullarına sahip bir test kümesi gerektirir. Çekirdek NiVe1303 teslimi bu deneyden bağımsız çalışır. Kesik çizgiler F23'ün görev bazındaki bağımlılıklarını gösterir.
 
 <a id="f01"></a>
 ## F01 · Kapsam ve teknik kararlar
@@ -132,7 +140,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Teknik yaklaşım | Referans ile önerileri madde bazında ayır. Karar kaydında seçenek, gerekçe, sonuç, onay ve geri dönüş koşulu bulunsun. |
 | Ön koşullar | Yok |
 | Teknolojiler | Markdown, ADR, DOI, model kartı |
-| Dosyalar | `docs/decisions/0001-scope.md`, `docs/decisions/0002-protocol.md`, `docs/decisions/0003-privacy.md`, `docs/sources.md`, `docs/decisions/0004-stack.md` |
+| Dosyalar | `docs/decisions/0001-scope.md`, `docs/decisions/0002-protocol.md`, `docs/decisions/0003-privacy.md`, `docs/sources.md`, `docs/decisions/0004-stack.md`, `docs/decisions/0005-day-night.md` |
 | Paralel işler | F02 başlayabilir. İlk geliştirici ders kapsamını, diğeri kaynakları inceleyebilir. |
 | Riskler | Dondurulmuş omurga ders şartını karşılamayabilir. Eksik defter tam tekrarı sınırlayabilir. |
 | Beklenen çıktı | Kabul edilen kapsam ve kanıta dayalı karar kayıtları. |
@@ -144,13 +152,14 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F01.01 — Dersin öğrenme ve teslim ölçütlerini çıkar. Rubrik yoksa eldeki şartları ve MLP yaklaşımının yeterliliğine ilişkin varsayımı açıkça kaydet.
 - [x] F01.02 — Kaynak envanterinde defter, kilit, ağırlık ve eski tahminlerin erişim durumunu ve eksiklerin etkisini belirt. Referans dosya adını netleştir.
 - [x] F01.03 — Veri, ön eğitimli model, öğrenci kodu ve yayın görselleri için ayrı lisans ve atıf tablosu hazırla.
-- [ ] F01.04 — Sorgu, filtre, kapalı küme ve kapsam dışı kullanım örneklerini ekipçe karara bağla. *Önce F01.01, F01.02.*
+- [x] F01.04 — Sorgu, filtre, kapalı küme ve kapsam dışı kullanım örneklerini ekipçe karara bağla. *Önce F01.01, F01.02.*
 
 ### F01 / B · Onay ve değişiklik sınırları
 
-- [ ] F01.05 — Birincil C−B karşılaştırmasını, Rank-1 eşlik ölçütünü ve test erişim kuralını karar kaydına geçir. *Önce F01.04.*
+- [x] F01.05 — Birincil C−B karşılaştırmasını, Rank-1 eşlik ölçütünü ve test erişim kuralını karar kaydına geçir. *Önce F01.04.*
 - [ ] F01.06 — Haricî yükleme için izin verilen saklama biçimini ve yayın koşullarını kullanıcıyla netleştirip kaydet. *Önce F01.03, F01.04.*
 - [ ] F01.07 — Teknoloji setini ve mimari önerileri karar kaydında kabul, ret veya erteleme gerekçeleriyle sonuçlandır. Etkilenen görevleri kimliklerini koruyarak güncelle. *Önce F01.05, F01.06.*
+- [x] F01.08 — Gece sorgusu ve gündüz galerisi için etiketli veri adaylarını birincil kaynakla karşılaştır. İlk adayı ve seçim gerekçesini kapsam kararına kaydet. *Önce F01.02.*
 
 <a id="f02"></a>
 ## F02 · Git deposu ve ekip altyapısı
@@ -806,3 +815,32 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [ ] F22.06 — Repo açıklaması, konu etiketleri, bağlantılar, varsayılan dal ve sürüm adayı erişimini doğrula. *Önce F22.05.*
 - [ ] F22.07 — Doğrulanmış sürüm commit’ini yetki kapsamında etiketle ve paketi açarak doğrula. Dış teslim isteniyorsa yetkili teslim kaydını ekle. *Önce F22.06.*
 - [ ] F22.08 — Önceki fazların DoD kanıtlarını ve kapanış sayımını ikinci kişiyle denetle. Teslim referansını ve devir notunu işle. *Önce F22.07.*
+
+<a id="f23"></a>
+## F23 · Gece ve gündüz fotoğraflarında iki yönlü değerlendirme
+
+| Alan | Açıklama |
+|---|---|
+| Amaç | Aynı aracı gece fotoğrafından gündüz galerisinde ve gündüz fotoğrafından gece galerisinde bulma başarısını ölçmek. |
+| Kapsam | Dış veri kabulü, sabit NiVe1303 yöntemleriyle ölçüm, ayrı rapor ve izin verilen demo örnekleri. |
+| Teknik yaklaşım | Yayıncının aynı fiziksel araç etiketine dayan. Gece ve gündüz bölümlerini iki ayrı yönde sorgu ve galeri olarak kullan. [Deney kararını](docs/decisions/0005-day-night.md) uygula. |
+| Ön koşullar | İlgili F01, F05, F10 ve F15 görevleri aşağıda belirtilmiştir. |
+| Teknolojiler | DN-348, mevcut OSNet/MLP altyapısı, NumPy, pytest |
+| Dosyalar | `docs/decisions/0005-day-night.md`, `docs/data.md`, `configs/experiments/day_night.yaml`, `src/nive/data.py`, `tests/integration/test_day_night.py`, `reports/day_night.md` |
+| Paralel işler | Arşiv erişimi ve kullanım koşulları NiVe1303 model eğitimi sürerken araştırılabilir. |
+| Riskler | Belirsiz erişim ya da kullanım koşulları, kimliklerin veri kümeleri arasında karışması, hedef veriyle model seçimi. |
+| Beklenen çıktı | Gece → gündüz ve gündüz → gece için ayrı karşılaştırmalı Rank-1/5 sonuçları ve doğrulanabilir koşu kayıtları. |
+| Test ve doğrulama | Bölüm ve kimlik kapsaması, aynı galeriyle karşılaştırma, hedef verinin eğitime gitmediği regresyon testi ve sorgu kayıtlarından bağımsız yeniden sayım. |
+| Tamamlanma kriteri (DoD) | Veri kaynağı ve koşulları kayıtlı. İki yönde de etiketli, gerçek fotoğraflarla ölçüm tekrarlanabilir. Rapor ve ekran deney yönünü açıkça gösteriyor. |
+
+### F23 / A · Veri kabulü ve protokol
+
+- [ ] F23.01 — DN-348 test dosyalarının erişimini, sürümünü, boyutunu ve kullanım koşullarını doğrula. Envantere kaynak ve içerik özetini ekle. *Önce F01.08.*
+- [ ] F23.02 — Yayıncı etiketlerinden gece ve gündüz test manifestlerini üret. Her iki yönde sorgu pozitiflerini, aday sayısını ve dosya tekrarlarını doğrula. *Önce F05.09, F23.01.*
+- [ ] F23.03 — Yön seçimini ortak değerlendirme yoluna ekle. Her yönde yalnız karşı alandaki galerinin kullanıldığını, tek araç adayı döndüğünü ve aramanın sorgu kimliğinden bağımsız olduğunu sentetik veride sına. *Önce F10.09, F23.02.*
+
+### F23 / B · Dış ölçüm ve sunum
+
+- [ ] F23.04 — Sabit NiVe1303 A/B/C dönüşümlerini iki yönde çalıştır. Her yön içinde yöntemlerin aynı sorgu/galeri manifestini kullandığını ve hedef verinin eğitim istatistiklerini değiştirmediğini doğrula. *Önce F15.08, F23.03.*
+- [ ] F23.05 — Rank-1, Rank-5, MRR, sorgu/galeri sayıları ve eşleşmiş C−B farkını iki yön için ayrı raporla. Sıra kayıtlarından sonuçları yeniden say. *Önce F23.04.*
+- [ ] F23.06 — Her yönden sunulabilir bir isabet ve bir hata örneği seç. Yayımlama koşuluna göre gerçek görsel veya sayısal özet kullan. *Önce F23.05.*

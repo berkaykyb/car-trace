@@ -74,6 +74,8 @@ def _parser() -> argparse.ArgumentParser:
             development.add_argument("--seed", type=int, default=42)
             development.add_argument("--threads", type=int, default=2)
             development.add_argument("--validation-every", type=int, default=30)
+            development.add_argument("--checkpoint-every", type=int, default=30)
+            development.add_argument("--resume", type=Path, help="training state from resume.pt")
             development.add_argument("--learning-rate", type=float, default=0.001)
             development.add_argument("--weight-decay", type=float, default=0.001)
             development.add_argument("--temperature", type=float, default=0.07)
@@ -271,6 +273,8 @@ def _run_development(args: argparse.Namespace) -> dict[str, object]:
         split_seed=args.split_seed,
         config=config,
         validation_every=args.validation_every if config is not None else 30,
+        checkpoint_every=args.checkpoint_every if config is not None else 30,
+        resume_from=args.resume if config is not None else None,
     )
 
 

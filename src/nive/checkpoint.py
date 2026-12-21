@@ -9,7 +9,7 @@ import torch
 from torch import Tensor
 
 from nive.errors import CarTraceError
-from nive.model import ProjectionHead
+from nive.model import ProjectionHead, restore_projection_weights
 from nive.transforms import FitCenter
 
 
@@ -75,20 +75,6 @@ def load_projection(
         or not torch.equal(mean, torch.from_numpy(center.mean.copy()))
     ):
         raise CarTraceError("Invalid training step or fit mean in checkpoint")
-    reference = model.state_dict()
-    weights = checkpoint.get("state_dict")
-    if not isinstance(weights, dict) or weights.keys() != reference.keys():
-        raise CarTraceError("Invalid projection state dictionary")
-    for key, expected_weight in reference.items():
-        weight = weights[key]
-        if (
-            not isinstance(weight, Tensor)
-            or weight.layout != torch.strided
-            or weight.shape != expected_weight.shape
-            or weight.dtype != expected_weight.dtype
-            or not bool(torch.isfinite(weight).all().item())
-        ):
-            raise CarTraceError(f"Invalid projection tensor: {key}")
-    model.load_state_dict(weights, strict=True)
+    restore_projection_weights(model, checkpoint.get("state_dict"))
     model.eval()
     return model

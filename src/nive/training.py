@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import platform
 from collections import defaultdict
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from copy import deepcopy
+from dataclasses import asdict, dataclass
 from math import isfinite
 from typing import cast
 
@@ -15,7 +18,12 @@ from torch import Tensor
 
 from nive.data import VIEW_CODES, ImageRecord, Split, catalog_sha256
 from nive.errors import CarTraceError
-from nive.model import INPUT_FEATURES, ProjectionHead, supervised_contrastive_loss
+from nive.model import (
+    INPUT_FEATURES,
+    ProjectionHead,
+    restore_projection_weights,
+    supervised_contrastive_loss,
+)
 from nive.retrieval import FloatArray, normalize_embeddings
 from nive.transforms import FitCenter, select_rows
 
@@ -75,6 +83,15 @@ class PKSampler:
             len(indices) - len(set(indices)),
         )
 
+    def rng_state(self) -> dict[str, object]:
+        return deepcopy(dict(self._rng.bit_generator.state))
+
+    def restore_rng(self, state: dict[str, object]) -> None:
+        try:
+            self._rng.bit_generator.state = deepcopy(state)
+        except (KeyError, ValueError, TypeError, OverflowError) as exc:
+            raise CarTraceError("Invalid training sampler RNG state") from exc
+
 
 @dataclass(frozen=True, slots=True)
 class TrainingConfig:
@@ -116,6 +133,98 @@ class TrainingStep:
     repeated_frames: int
 
 
+@dataclass(frozen=True, slots=True)
+class TrainingState:
+    provenance: dict[str, object]
+    model: dict[str, Tensor]
+    optimizer: dict[str, object]
+    sampler_rng: dict[str, object]
+    torch_rng: Tensor
+    trace: tuple[TrainingStep, ...]
+
+    @property
+    def step(self) -> int:
+        return len(self.trace)
+
+
+def _provenance(config: TrainingConfig, fit: FloatArray, center: FitCenter) -> dict[str, object]:
+    recipe = asdict(config)
+    recipe.pop("steps")
+    feature_bytes = np.ascontiguousarray(fit, dtype="<f4")
+    return {
+        "recipe": recipe,
+        "center_id": center.identity,
+        "fit_sha256": center.fit_sha256,
+        "fit_features_sha256": hashlib.sha256(memoryview(feature_bytes).cast("B")).hexdigest(),
+        "numpy": np.__version__,
+        "pytorch": str(torch.__version__),
+        "host_system": platform.system(),
+        "architecture": platform.machine(),
+    }
+
+
+def _restore_state(
+    state: TrainingState,
+    provenance: dict[str, object],
+    model: ProjectionHead,
+    optimizer: torch.optim.AdamW,
+    sampler: PKSampler,
+    config: TrainingConfig,
+) -> None:
+    if state.provenance != provenance:
+        raise CarTraceError("Training state does not match the fit features, recipe, or runtime")
+    if not 1 <= state.step <= config.steps or any(
+        row.step != index
+        or not isfinite(row.loss)
+        or not isfinite(row.gradient_norm)
+        or row.repeated_frames < 0
+        for index, row in enumerate(state.trace, 1)
+    ):
+        raise CarTraceError("Training state has invalid step history or exceeds the requested step")
+    restore_projection_weights(model, state.model)
+    sampler.restore_rng(state.sampler_rng)
+    initial_groups = [
+        {key: value for key, value in group.items() if key != "params"}
+        for group in optimizer.param_groups
+    ]
+    try:
+        optimizer.load_state_dict(state.optimizer)
+        torch.random.set_rng_state(state.torch_rng)
+    except (ValueError, KeyError, RuntimeError, TypeError) as exc:
+        raise CarTraceError("Cannot restore AdamW or PyTorch RNG state") from exc
+    loaded_groups = [
+        {key: value for key, value in group.items() if key != "params"}
+        for group in optimizer.param_groups
+    ]
+    if loaded_groups != initial_groups:
+        raise CarTraceError("AdamW parameter groups do not match the training recipe")
+    if state.step:
+        for parameter in model.parameters():
+            parameter_state = optimizer.state.get(parameter)
+            if not isinstance(parameter_state, dict) or set(parameter_state) != {
+                "step",
+                "exp_avg",
+                "exp_avg_sq",
+            }:
+                raise CarTraceError("Checkpoint is missing an AdamW parameter state")
+            for key in ("exp_avg", "exp_avg_sq"):
+                value = parameter_state[key]
+                if (
+                    not isinstance(value, Tensor)
+                    or value.shape != parameter.shape
+                    or value.dtype != parameter.dtype
+                    or not bool(value.isfinite().all().item())
+                ):
+                    raise CarTraceError(f"Invalid AdamW moment: {key}")
+            adam_step = parameter_state["step"]
+            if (
+                not isinstance(adam_step, Tensor)
+                or adam_step.shape != ()
+                or adam_step.item() != state.step
+            ):
+                raise CarTraceError("AdamW update counter differs from the checkpoint step")
+
+
 def project(
     model: ProjectionHead, raw: FloatArray, center: FitCenter, *, center_inputs: bool = True
 ) -> FloatArray:
@@ -139,8 +248,13 @@ def train_projection(
     config: TrainingConfig,
     *,
     on_step: Callable[[TrainingStep, ProjectionHead], None] | None = None,
+    resume: TrainingState | None = None,
+    checkpoint_every: int = 30,
+    on_checkpoint: Callable[[TrainingState], None] | None = None,
 ) -> tuple[ProjectionHead, tuple[TrainingStep, ...]]:
     """Train on fit rows only and preserve the caller's RNG and CPU thread setting."""
+    if checkpoint_every < 1:
+        raise CarTraceError("Checkpoint interval must be positive")
     if catalog_sha256(fit) != center.fit_sha256:
         raise CarTraceError("Projection training center does not belong to the requested fit split")
     raw_fit = select_rows(raw_features, fit)
@@ -148,6 +262,7 @@ def train_projection(
     if inputs.shape[1] != INPUT_FEATURES:
         raise CarTraceError("Projection requires 512 raw OSNet features")
     fit_tensor = torch.from_numpy(inputs)
+    provenance = _provenance(config, raw_fit, center)
     sampler = PKSampler(
         fit,
         identities=config.identities,
@@ -169,7 +284,10 @@ def train_projection(
             optimizer = torch.optim.AdamW(
                 model.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay
             )
-            for step in range(1, config.steps + 1):
+            if resume is not None:
+                _restore_state(resume, provenance, model, optimizer, sampler, config)
+                trace.extend(resume.trace)
+            for step in range(len(trace) + 1, config.steps + 1):
                 batch = sampler.sample()
                 optimizer.zero_grad(set_to_none=True)
                 projected = cast(Tensor, model(fit_tensor[torch.from_numpy(batch.indices)]))
@@ -197,6 +315,19 @@ def train_projection(
                 trace.append(record)
                 if on_step is not None:
                     on_step(record, model)
+                if on_checkpoint is not None and (
+                    step % checkpoint_every == 0 or step == config.steps
+                ):
+                    on_checkpoint(
+                        TrainingState(
+                            deepcopy(provenance),
+                            deepcopy(model.state_dict()),
+                            deepcopy(optimizer.state_dict()),
+                            sampler.rng_state(),
+                            torch.random.get_rng_state(),
+                            tuple(trace),
+                        )
+                    )
     finally:
         torch.use_deterministic_algorithms(previous_deterministic, warn_only=previous_warn_only)
         torch.set_num_threads(previous_threads)

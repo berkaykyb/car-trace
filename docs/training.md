@@ -20,6 +20,17 @@ Varsayılan C koşusu AdamW ile 300 güncelleme yapar. Her güncellemede 64 fark
 | `A/`, `B/`, `C/` | Aynı sorgu ve galeride adaylar, tam sıralar ve metrikler |
 | `loss.csv`, `validation.csv`, `training_config.json` | Adım bazında kayıp, gradyan, doğrulama ve CPU ayarları |
 | `nive_mlp.pt` | Projeksiyon ağı, ortalama ve eğitim kaynağı bilgisi. Yükleyici tensörleri ve kaynak/ortalama uyumunu denetler. |
+| `resume.pt` | Tamamlanan adım, AdamW momentleri, model, NumPy ve PyTorch rastgelelik durumları ve adım geçmişi |
 | `development.json` | Koşunun tamamlandığını ve hangi yöntemlerin karşılaştırıldığını gösteren özet |
 
 Resmî NiVe1303 arşivi edinilene kadar bu komutların uçtan uca doğrulaması sentetik arşiv ve özelliklerle sınırlı. Gerçek veri başarı sonuçları henüz üretilmedi.
+
+## Kesintiden devam
+
+Eğitim varsayılan olarak her 30 adımda ve son adımda `resume.pt` dosyasını atomik olarak günceller. Kesilen koşudan devam ederken toplam hedef adımı, yeni çıktı dizinini ve eski sürdürme dosyasını belirt.
+
+```sh
+uv run --locked python -m nive train-dev --steps 300 --resume runs/projection-dev/resume.pt --output runs/projection-dev-resumed
+```
+
+Toplam adım hedefi uzatılabilir. Model seçenekleri, öğrenme ayarları, tohumlar, iş parçacığı sayısı, doğrulama aralığı ve veri kimliği önceki koşuyla eşleşmelidir. Kaydetme aralığı `--checkpoint-every` ile ayarlanabilir. `nive_mlp.pt` çıkarım içindir. Bir kesintiden sonra son tamamlanmış kayıttaki adım ve geçmiş kullanılır.

@@ -36,6 +36,23 @@ class ProjectionHead(nn.Module):
         return F.normalize(cast(Tensor, self.layers(vectors)), dim=1, eps=1e-12)
 
 
+def restore_projection_weights(model: ProjectionHead, weights: object) -> None:
+    reference = model.state_dict()
+    if not isinstance(weights, dict) or weights.keys() != reference.keys():
+        raise CarTraceError("Invalid projection state dictionary")
+    for key, expected_weight in reference.items():
+        weight = weights[key]
+        if (
+            not isinstance(weight, Tensor)
+            or weight.layout != torch.strided
+            or weight.shape != expected_weight.shape
+            or weight.dtype != expected_weight.dtype
+            or not bool(torch.isfinite(weight).all().item())
+        ):
+            raise CarTraceError(f"Invalid projection tensor: {key}")
+    model.load_state_dict(weights, strict=True)
+
+
 def supervised_contrastive_loss(
     embeddings: Tensor, vehicle_ids: Tensor, temperature: float
 ) -> Tensor:

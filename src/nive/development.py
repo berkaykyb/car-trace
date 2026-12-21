@@ -17,6 +17,7 @@ from nive.errors import CarTraceError
 from nive.evaluation import Evaluation, QueryTruth, compare_ranks, rank_query, summarize_ranks
 from nive.model import ProjectionHead
 from nive.reporting import RunMetadata, validate_comparison, write_evaluation_run
+from nive.resume import ResumeContext, load_training_state, save_training_state
 from nive.retrieval import (
     Candidate,
     EmbeddingSpace,
@@ -27,7 +28,7 @@ from nive.retrieval import (
     search,
 )
 from nive.splits import DEVELOPMENT_PROTOCOL, DevelopmentSplit, make_development_split
-from nive.training import TrainingConfig, TrainingStep, project, train_projection
+from nive.training import TrainingConfig, TrainingState, TrainingStep, project, train_projection
 from nive.transforms import baseline_space, fit_center, select_rows
 
 
@@ -79,10 +80,14 @@ def run_development(
     split_seed: int = 42,
     config: TrainingConfig | None = None,
     validation_every: int = 30,
+    checkpoint_every: int = 30,
+    resume_from: Path | None = None,
 ) -> dict[str, object]:
     """Use one fixed development split and never consume the official test cache."""
-    if not feature_id.strip() or validation_every < 1:
-        raise CarTraceError("Feature identity and a positive validation interval are required")
+    if not feature_id.strip() or validation_every < 1 or checkpoint_every < 1:
+        raise CarTraceError("Feature identity and positive intervals are required")
+    if resume_from is not None and config is None:
+        raise CarTraceError("Resuming requires a projection training recipe")
     if training_features.ndim != 2 or len(training_features) != len(training_records):
         raise CarTraceError("Training cache must contain one matrix row per training record")
     if any(record.row_index != index for index, record in enumerate(training_records)):
@@ -90,6 +95,14 @@ def run_development(
     split = make_development_split(training_records, validation_ids=validation_ids, seed=split_seed)
     center = fit_center(training_features, split.fit)
     gallery_id = catalog_sha256(split.gallery)
+    context = ResumeContext(feature_id, catalog_sha256(split.query), gallery_id, validation_every)
+    existing = None
+    checks: list[tuple[int, float, float, float]] = []
+    if resume_from is not None and config is not None:
+        existing, saved_checks = load_training_state(resume_from, context)
+        checks = [
+            row for row in saved_checks if row[0] % validation_every == 0 or row[0] == config.steps
+        ]
     directory.mkdir(parents=True, exist_ok=False)
     split_manifest = {
         **split.manifest(),
@@ -127,7 +140,6 @@ def run_development(
     if config is not None:
         model_run_id = f"{feature_id}:{center.identity}:C:seed={config.seed}"
         probe_space = EmbeddingSpace("C", f"{model_run_id}:validation")
-        checks: list[tuple[int, float, float, float]] = []
 
         def evaluate_step(step: TrainingStep, model: ProjectionHead) -> None:
             if step.step % validation_every == 0 or step.step == config.steps:
@@ -141,9 +153,23 @@ def run_development(
                     (step.step, forecast.micro.rank1, forecast.micro.rank5, forecast.micro.mrr)
                 )
 
+        def checkpoint_step(state: TrainingState) -> None:
+            save_training_state(directory / "resume.pt", state, context, checks)
+
         model, trace = train_projection(
-            training_features, split.fit, center, config, on_step=evaluate_step
+            training_features,
+            split.fit,
+            center,
+            config,
+            on_step=evaluate_step,
+            resume=existing,
+            checkpoint_every=checkpoint_every,
+            on_checkpoint=checkpoint_step,
         )
+        if existing is not None and existing.step == config.steps:
+            if not checks or checks[-1][0] != config.steps:
+                evaluate_step(trace[-1], model)
+            checkpoint_step(existing)
         _write_training_records(directory, trace, checks)
         _write_json(
             directory / "training_config.json",
@@ -153,6 +179,8 @@ def run_development(
                 "pytorch": str(torch.__version__),
                 "deterministic_algorithms": True,
                 "validation_every": validation_every,
+                "checkpoint_every": checkpoint_every,
+                "resumed_from_step": existing.step if existing is not None else None,
             },
         )
         checkpoint = directory / "nive_mlp.pt"

@@ -2,23 +2,23 @@
 
 ## Güncel durum
 
-**A/B/C geliştirme akışı sentetik arşivle doğrulandı · Genel ilerleme %38,17**
+**Eğitim kaldığı adımdan devam edebiliyor · Genel ilerleme %39,25**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 4 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 71 |
+| Tamamlanan görev | 73 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 113 |
+| Bekleyen görev | 111 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 7 |
+| Ön koşulları sağlanmış, sahipsiz görev | 8 |
 | Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F13.05 ve F13.07](#f13) nihai eğitim kipi ve kesintiden devamı tamamlamak, [F08.05](#f08) eşzamansız çıkarımı sınamak, [F18.01](#f18) yerel demo iskeletini kurmak, [F03.08](#f03) yol haritası denetimini CI'a eklemek, [F01.06](#f01) haricî fotoğraf koşulunu kaydetmek ve [F23.01](#f23) DN-348 dosyalarını incelemek.
+**Sıradaki uygulanabilir işler** [F13.05, F13.09, F13.10](#f13) nihai eğitim kipi, küçük grup öğrenme testi ve protokol kilidi. [F08.05](#f08) eşzamansız çıkarım, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Son çalışmalar** [A/B/C geliştirme komutları](docs/training.md) kimlik bazlı ayrım, MLP eğitim döngüsü ve karşılaştırılabilir raporları üretiyor. Sentetik arşivle CLI'dan eğitime kadar çalıştırıldı. Geliştirme dalı [taslak PR](https://github.com/berkaykyb/car-trace/pull/1) üzerinde.
+**Son çalışmalar** [Geliştirme eğitimi](docs/training.md) AdamW, ağ ve örnekleyici durumunu ayrı bir dosyaya kaydediyor. Kesintili ve kesintisiz sentetik koşuların ağırlıkları, kayıp kayıtları, doğrulama grafiği verileri ve aday sıraları eşleşti.
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -69,6 +69,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | A/B temsilleri | F11.01–F11.05 | `feat/nive1303-feature-pipeline` | Birim norm, yalnız fit ortalaması, elle hesaplı merkezleme ve yöntemli galeri kimliği sentetik veride doğrulandı. | Gerçek validation deneyleri. |
 | MLP ve SupCon faz kabulü | F12.01–F12.08 | `feat/nive1303-feature-pipeline` | Parametre sayısı 164.352, 64 × 4 parti maskesi, analitik SupCon, doğrusal ve tekrarsız kontroller, sabit seed ve yalnız MLP güncellemesi doğrulandı. | Gerçek NiVe1303 eğitimi F13 ve sonrasına bağlı. |
 | Geliştirme eğitimi | F13.01–F13.04, F13.06 | `feat/nive1303-feature-pipeline` | Sentetik ZIP ve eğitim önbelleğiyle CLI, AdamW, A/B/C raporu ve tensör checkpoint yüklemesi geçti. [Eğitim rehberi](docs/training.md) | Nihai eğitim kipi, kesintiden devam ve gerçek veri kabulü. |
+| Kesintiden devam | F13.07, F13.08 | `feat/nive1303-feature-pipeline` | Sentetik CLI koşusunda üçüncü adımdan beşinci adıma devam, kesintisiz beş adımla birebir aynı. Değiştirilmiş sıcaklıkla devam isteği reddedildi. [Sürdürme komutu](docs/training.md#kesintiden-devam) | Kilitli nihai eğitim kipi ve gerçek NiVe1303 koşusu. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -546,8 +547,8 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 ### F13 / B · Kayıt ve devam
 
 - [x] F13.06 — mean, state_dict, yöntem ve kaynak özetlerini güvenli kaydet. Yanlış mimari ve bozuk kayıtları reddet. *Önce F13.03.*
-- [ ] F13.07 — AdamW, adım ve RNG durumunu ayrı sürdürme dosyasına yaz. Aynı örnekle devam etmeyi sına. *Önce F13.06.*
-- [ ] F13.08 — CLI eğitim komutunu duman koşusuna bağla. Yeniden yükleme ve kesintisiz eğitimle tolerans karşılaştırması yap. *Önce F13.05, F13.07.*
+- [x] F13.07 — AdamW, adım ve RNG durumunu ayrı sürdürme dosyasına yaz. Aynı örnekle devam etmeyi sına. *Önce F13.06.*
+- [x] F13.08 — CLI eğitim komutunu duman koşusuna bağla. Yeniden yükleme ve kesintisiz eğitimle tolerans karşılaştırması yap. *Önce F13.04, F13.07.*
 - [ ] F13.09 — Yalnız eğitim verisinde küçük bir grubun öğrenilebildiğini kontrol et. Geliştirme koşusu ile gerçek deneyi ayrı işaretle. *Önce F13.08.*
 - [ ] F13.10 — A/B/C için ortak sorgu ve değerlendirme komutunu ekle. Test bölümünün nihai protokol kilidini gerektirdiğini sentetik veriyle doğrula. *Önce F13.08.*
 

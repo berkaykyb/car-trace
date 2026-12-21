@@ -212,3 +212,67 @@ def test_development_run_writes_comparable_artifacts_and_safe_checkpoint(
     with (directory / "validation.csv").open(encoding="utf-8", newline="") as handle:
         assert [int(row["step"]) for row in csv.DictReader(handle)] == [2, 3]
     assert json.loads((directory / "development.json").read_text(encoding="utf-8"))["steps"] == 3
+
+    common_args = [
+        "--archive",
+        str(archive_path),
+        "--cache",
+        str(train_cache),
+        "--validation-ids",
+        "3",
+        "--steps",
+        "5",
+        "--identities",
+        "3",
+        "--frames",
+        "2",
+        "--threads",
+        "1",
+        "--validation-every",
+        "2",
+    ]
+    resumed = tmp_path / "resumed"
+    uninterrupted = tmp_path / "uninterrupted"
+    assert (
+        cli.main(
+            [
+                "train-dev",
+                *common_args,
+                "--output",
+                str(resumed),
+                "--resume",
+                str(directory / "resume.pt"),
+            ]
+        )
+        == 0
+    )
+    assert cli.main(["train-dev", *common_args, "--output", str(uninterrupted)]) == 0
+    assert (resumed / "loss.csv").read_bytes() == (uninterrupted / "loss.csv").read_bytes()
+    assert (resumed / "validation.csv").read_bytes() == (
+        uninterrupted / "validation.csv"
+    ).read_bytes()
+    assert (resumed / "C" / "predictions.csv").read_bytes() == (
+        uninterrupted / "C" / "predictions.csv"
+    ).read_bytes()
+    resumed_weights = torch.load(resumed / "nive_mlp.pt", map_location="cpu", weights_only=True)
+    uninterrupted_weights = torch.load(
+        uninterrupted / "nive_mlp.pt", map_location="cpu", weights_only=True
+    )
+    for key, tensor in resumed_weights["state_dict"].items():
+        torch.testing.assert_close(tensor, uninterrupted_weights["state_dict"][key], rtol=0, atol=0)
+    assert (
+        cli.main(
+            [
+                "train-dev",
+                *common_args,
+                "--output",
+                str(tmp_path / "invalid"),
+                "--resume",
+                str(directory / "resume.pt"),
+                "--temperature",
+                "0.2",
+            ]
+        )
+        == 1
+    )
+    assert "does not match the fit features, recipe, or runtime" in capsys.readouterr().err

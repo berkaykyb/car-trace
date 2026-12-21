@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**Yerel CPU ortamı doğrulandı · Genel ilerleme %8,06**
+**Windows ve Ubuntu CPU kontrolleri geçti · Genel ilerleme %8,60**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 0 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 15 |
+| Tamamlanan görev | 16 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 170 |
+| Bekleyen görev | 169 |
 | Engellenmiş görev | 1 |
 | Ön koşulları sağlanmış, sahipsiz görev | 3 |
 | Aktif fazlar | F02 |
 
-**Sıradaki uygulanabilir işler** [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek, [F03.06](#f03) CI iş akışını GitHub'da doğrulamak ve [F23.01](#f23) DN-348 test dosyalarını incelemek.
+**Sıradaki uygulanabilir işler** [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek, [F03.08](#f03) yol haritası doğrulamasını CI'a eklemek ve [F23.01](#f23) DN-348 test dosyalarını incelemek.
 
-**Son çalışmalar** [NiVe1303 ana deney kararı](docs/decisions/0002-protocol.md) kaydedildi. Python 3.12.16, kilitli CPU paketleri ve [kurulum adımları](docs/setup.md) hazır. Windows'ta dört duman testi geçti. GitHub Actions iş akışı yerelde hazırlandı.
+**Son çalışmalar** `ab4ce5e` GitHub'a gönderildi. [CPU kontrolleri](https://github.com/berkaykyb/car-trace/actions/runs/50901603064) Windows 2022 ve Ubuntu 24.04 üzerinde geçti. [Kurulum adımları](docs/setup.md) iki sistemde aynı kilidi kullanıyor.
 
-**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve Linux çalışma testi henüz doğrulanmadı. Özgün defter, ağırlıklar ve ham tahminler çalışma alanında bulunmuyor. Kurulum, güvenlik taraması nedeniyle özgün PyTorch 2.8.0 yerine 2.16.0 CPU sürümünü kullanıyor. Bu fark deney kayıtlarına girecek.
+**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün defter, ağırlıklar ve ham tahminler çalışma alanında bulunmuyor. Kurulum, güvenlik taraması nedeniyle özgün PyTorch 2.8.0 yerine 2.16.0 CPU sürümünü kullanıyor. Bu fark deney kayıtlarına girecek.
 
 ## Nasıl takip edilir?
 
@@ -57,7 +57,8 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Gece ve gündüz kapsamı | F01.08 | Yerel çalışma | [Karar kaydı](docs/decisions/0005-day-night.md) CVPR makalesindeki iki veri adayını karşılaştırıyor. Sorgu ve galeri yönleri F23'te ayrı ölçülecek. | F23.01 arşiv içeriği, boyut ve koşul doğrulaması. |
 | DN-348 erişim ön kontrolü | F23.01 | Yerel çalışma | [Yazarların Drive dosya sayfası](https://drive.google.com/file/d/1I7khNI6upkvZqJmhygQ2CQUlHzLGFEFO/view) HTTP 200 döndü. | ZIP'in kendisi ve kullanım koşulları kontrol edilecek. |
 | Ana kapsam teyidi | F01.04, F01.05 | Yerel çalışma | Kullanıcı gece → gece ana deneyini ve iki yönlü dış test sınırını teyit etti. [Ölçüm kararında](docs/decisions/0002-protocol.md) test sızıntısını engelleyen ayrım kayıtlı. | Haricî yükleme politikası. |
-| Yerel CPU ortamı | F03.01–F03.05 | Yerel çalışma | `uv lock --check`, `ruff format --check`, `ruff check`, `mypy src` ve Windows'ta dört pytest testi geçti. `uv audit --locked` iki hedefte bilinen açık raporlamadı. `uv.lock` ve [kurulum belgesi](docs/setup.md) hazır. | CI ve gerçek Linux çalıştırması. |
+| CPU ortamı | F03.01–F03.05 | `main` | `ab4ce5e`. `uv lock --check`, `ruff format --check`, `ruff check`, `mypy src` ve Windows'ta dört pytest testi geçti. `uv audit --locked` iki hedefte bilinen açık raporlamadı. | PR kontrolünün zorunlu oluşu F03.07 kapsamında. |
+| İki sistemde CI | F03.06 | `main` | `ab4ce5e` için [CPU checks](https://github.com/berkaykyb/car-trace/actions/runs/50901603064) Windows 2022 ve Ubuntu 24.04 üzerinde başarılı. | Yol haritası otomatik doğrulaması F03.08 kapsamında. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -219,7 +220,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 ### F03 / B · Otomatik kontroller
 
 - [x] F03.05 — Ruff biçim ve lint, mypy ve pytest ayarlarını merkezileştir. Test işaretlerini kaydet. *Önce F03.03.*
-- [ ] F03.06 — GitHub Actions matrisinde salt okunur izinlerle kilidi, biçimi, tipleri ve hızlı testleri kontrol et. *Önce F03.04, F03.05.*
+- [x] F03.06 — GitHub Actions matrisinde salt okunur izinlerle kilidi, biçimi, tipleri ve hızlı testleri kontrol et. *Önce F03.04, F03.05.*
 - [ ] F03.07 — Her iki sistemde temiz kurulum kayıtlarını karşılaştır. Başarısız kontrolün PR birleşimini durdurduğunu doğrula. *Önce F02.07, F03.06.*
 - [ ] F03.08 — Yol haritası için benzersiz kimlik, geçerli bağımlılık, döngü, durum sayımı ve sahiplik denetimini CI’a ekle. Bozuk örnekle sınayıp doğrula. *Önce F03.06.*
 

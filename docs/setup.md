@@ -20,7 +20,7 @@ uv run --locked mypy src
 
 Demo bağımlılıkları gerektiğinde `uv sync --locked --extra demo` ile seçilir. `torch` yalnız resmî CPU paket kaynağından çözülür. Büyük veri ve model dosyaları ayrı aşamada edinilir. Veri ve model için [kaynak envanterine](sources.md) bak.
 
-CI, Windows 2022 ve Ubuntu 24.04 üzerinde aynı kilit ve test komutlarını kullanır. Linux kurulumunun tamamlandığı, uzaktaki iş başarılı olduğunda kabul edilir.
+CI, Windows 2022 ve Ubuntu 24.04 üzerinde aynı kilit ve test komutlarını kullanır. `ab4ce5e` sürümünde iki sistem de doğrulandı. [CPU kontrolleri](https://github.com/berkaykyb/car-trace/actions/runs/50901603064)
 
 ## Referans ortamdan fark
 

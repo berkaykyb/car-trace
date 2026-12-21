@@ -27,3 +27,16 @@ Mimari ve yöntem atfı için [OSNet](https://arxiv.org/abs/1905.00953) ve [SupC
 ## Gece ve gündüz test adayları
 
 DN-348 ve DN-Wild, Li vd. tarafından CVPR 2024'te yayımlandı. Akademik araştırma erişimi makalede belirtiliyor. İndirme, veri sürümü ve kullanım koşulu kaydı [gece ve gündüz deney planı](decisions/0005-day-night.md) üzerinden izlenir. [Makale](https://openaccess.thecvf.com/content/CVPR2024/papers/Li_Day-Night_Cross-domain_Vehicle_Re-identification_CVPR_2024_paper.pdf#page=2) · [Resmî veri bağlantıları](https://github.com/chenjingong/DN-ReID/blob/main/data_path/data_path.txt)
+
+## Yazılım bağımlılıkları
+
+Doğrudan bağımlılıklar için ön lisans taraması, kurulan paketlerin metadatası ve yayımlanan lisans metinleri üzerinden yapıldı. Dağıtımda kilitli sürümlerin lisans dosyaları ve paket içi üçüncü taraf bildirimleri esas alınır.
+
+| Paket | Lisans kaydı |
+|---|---|
+| NumPy | BSD 3-Clause. [NumPy lisansı](https://numpy.org/doc/stable/license.html) |
+| OpenVINO, Gradio | Apache 2.0. OpenVINO bilgisi paket metadatasından, Gradio bilgisi kaynak deposundan. [Gradio lisansı](https://github.com/gradio-app/gradio/blob/main/LICENSE) |
+| Pillow | Paket metadatasında MIT-CMU. |
+| PyTorch | CPU paketi birden çok lisans ve üçüncü taraf bildirimi içeriyor. Kesin kapsam kurulan paketin lisans dosyalarında. |
+| Matplotlib | Matplotlib lisansı ve paket içi bildirimler. [Matplotlib lisansı](https://matplotlib.org/stable/project/license.html) |
+| PyYAML, mypy, pytest, Ruff | Kurulan paket metadatasında MIT. |

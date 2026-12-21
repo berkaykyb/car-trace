@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**Ana deney kararı hazır · Genel ilerleme %5,38**
+**Yerel CPU ortamı doğrulandı · Genel ilerleme %8,06**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 0 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 10 |
+| Tamamlanan görev | 15 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 175 |
+| Bekleyen görev | 170 |
 | Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 2 |
+| Ön koşulları sağlanmış, sahipsiz görev | 3 |
 | Aktif fazlar | F02 |
 
-**Sıradaki uygulanabilir işler** [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek ve [F23.01](#f23) DN-348 test dosyalarını incelemek.
+**Sıradaki uygulanabilir işler** [F01.06](#f01) haricî fotoğraf saklama koşulunu kayda geçirmek, [F03.06](#f03) CI iş akışını GitHub'da doğrulamak ve [F23.01](#f23) DN-348 test dosyalarını incelemek.
 
-**Son çalışmalar** [NiVe1303 ana deneyi](docs/decisions/0002-protocol.md) ve [iki yönlü dış test](docs/decisions/0005-day-night.md) karara geçirildi.
+**Son çalışmalar** [NiVe1303 ana deney kararı](docs/decisions/0002-protocol.md) kaydedildi. Python 3.12.16, kilitli CPU paketleri ve [kurulum adımları](docs/setup.md) hazır. Windows'ta dört duman testi geçti. GitHub Actions iş akışı yerelde hazırlandı.
 
-**Bilinen sorunlar ve teknik borçlar** Orijinal deney dosyaları çalışma alanında bulunmuyor. İkinci geliştiricinin GitHub erişimi ve DN-348 arşiv içeriği henüz doğrulanmadı.
+**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve Linux çalışma testi henüz doğrulanmadı. Özgün defter, ağırlıklar ve ham tahminler çalışma alanında bulunmuyor. Kurulum, güvenlik taraması nedeniyle özgün PyTorch 2.8.0 yerine 2.16.0 CPU sürümünü kullanıyor. Bu fark deney kayıtlarına girecek.
 
 ## Nasıl takip edilir?
 
@@ -57,6 +57,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Gece ve gündüz kapsamı | F01.08 | Yerel çalışma | [Karar kaydı](docs/decisions/0005-day-night.md) CVPR makalesindeki iki veri adayını karşılaştırıyor. Sorgu ve galeri yönleri F23'te ayrı ölçülecek. | F23.01 arşiv içeriği, boyut ve koşul doğrulaması. |
 | DN-348 erişim ön kontrolü | F23.01 | Yerel çalışma | [Yazarların Drive dosya sayfası](https://drive.google.com/file/d/1I7khNI6upkvZqJmhygQ2CQUlHzLGFEFO/view) HTTP 200 döndü. | ZIP'in kendisi ve kullanım koşulları kontrol edilecek. |
 | Ana kapsam teyidi | F01.04, F01.05 | Yerel çalışma | Kullanıcı gece → gece ana deneyini ve iki yönlü dış test sınırını teyit etti. [Ölçüm kararında](docs/decisions/0002-protocol.md) test sızıntısını engelleyen ayrım kayıtlı. | Haricî yükleme politikası. |
+| Yerel CPU ortamı | F03.01–F03.05 | Yerel çalışma | `uv lock --check`, `ruff format --check`, `ruff check`, `mypy src` ve Windows'ta dört pytest testi geçti. `uv audit --locked` iki hedefte bilinen açık raporlamadı. `uv.lock` ve [kurulum belgesi](docs/setup.md) hazır. | CI ve gerçek Linux çalıştırması. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -68,7 +69,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 |---|---|---|---:|
 | [F01](#f01) | Kapsam ve teknik kararlar | Yok | 8 |
 | [F02](#f02) | Git deposu ve ekip altyapısı | Yok | 7 |
-| [F03](#f03) | Taşınabilir ortam ve kalite kontrolleri | [F02](#f02) | 8 |
+| [F03](#f03) | Taşınabilir ortam ve kalite kontrolleri | F02.04, CI için ortak depo | 8 |
 | [F04](#f04) | Paket sınırları ve çalışma sözleşmeleri | [F01](#f01), [F03](#f03) | 8 |
 | [F05](#f05) | NiVe1303 edinimi ve veri bütünlüğü | [F04](#f04) | 9 |
 | [F06](#f06) | EDA ve sızıntısız geliştirme ayrımı | [F05](#f05) | 8 |
@@ -92,7 +93,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 
 ```mermaid
 flowchart LR
-    F02 --> F03
+    F02 -.-> F03
     F01 --> F04
     F03 --> F04
     F04 --> F05
@@ -199,7 +200,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Amaç | Temiz bir makinede aynı çekirdek bağımlılıkları çözebilmek. |
 | Kapsam | Python, CPU paketleri, geliştirici araçları ve hafif CI. |
 | Teknik yaklaşım | Referans sürümlerini aday kabul et. GUI ve geliştirme gruplarını çekirdekten ayır. Gerçek veriyi CI'a aktarma. |
-| Ön koşullar | [F02](#f02) |
+| Ön koşullar | Yerel ortam için F02.04. Birleşim kontrolünün ekipçe denenmesi için F02.07. |
 | Teknolojiler | Python 3.12, uv, PyTorch CPU, OpenVINO, Ruff, mypy, pytest, GitHub Actions |
 | Dosyalar | `pyproject.toml`, `uv.lock`, `.python-version`, `src/nive/__init__.py`, `.github/workflows/ci.yml`, `docs/setup.md`, `tools/check_roadmap.py` |
 | Paralel işler | F01 ile paralel. Bağımlılık dosyalarını tek geliştirici düzenlerken diğeri işletim sistemi matrisini hazırlayabilir. |
@@ -210,16 +211,16 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F03 / A · Bağımlılık ve paketleme
 
-- [ ] F03.01 — Python yama sürümü ve uv sürümünü iki hedefte çözümle. Bulunabilirlik ve sapmaları kurulum belgesine işle.
-- [ ] F03.02 — src düzeninde nive paketini ve çekirdek bağımlılıklarını tanımla. PyTorch CPU kaynağını sınırla. *Önce F03.01.*
-- [ ] F03.03 — Demo ve geliştirme gruplarını tanımla. uv.lock üretip güvenlik ve lisans taraması yap. *Önce F03.02.*
-- [ ] F03.04 — Temiz kurulumda Pillow, NumPy, OpenVINO CPU ve PyTorch ileri/geri geçişini doğrulayan duman testi ekle. *Önce F03.03.*
+- [x] F03.01 — Python yama sürümü ve uv sürümünü iki hedefte çözümle. Bulunabilirlik ve sapmaları kurulum belgesine işle. *Önce F02.04.*
+- [x] F03.02 — src düzeninde nive paketini ve çekirdek bağımlılıklarını tanımla. PyTorch CPU kaynağını sınırla. *Önce F03.01.*
+- [x] F03.03 — Demo ve geliştirme gruplarını tanımla. uv.lock üretip güvenlik ve lisans taraması yap. *Önce F03.02.*
+- [x] F03.04 — Temiz kurulumda Pillow, NumPy, OpenVINO CPU ve PyTorch ileri/geri geçişini doğrulayan duman testi ekle. *Önce F03.03.*
 
 ### F03 / B · Otomatik kontroller
 
-- [ ] F03.05 — Ruff biçim ve lint, mypy ve pytest ayarlarını merkezileştir. Test işaretlerini kaydet. *Önce F03.03.*
+- [x] F03.05 — Ruff biçim ve lint, mypy ve pytest ayarlarını merkezileştir. Test işaretlerini kaydet. *Önce F03.03.*
 - [ ] F03.06 — GitHub Actions matrisinde salt okunur izinlerle kilidi, biçimi, tipleri ve hızlı testleri kontrol et. *Önce F03.04, F03.05.*
-- [ ] F03.07 — Her iki sistemde temiz kurulum kayıtlarını karşılaştır. Başarısız kontrolün PR birleşimini durdurduğunu doğrula. *Önce F03.06.*
+- [ ] F03.07 — Her iki sistemde temiz kurulum kayıtlarını karşılaştır. Başarısız kontrolün PR birleşimini durdurduğunu doğrula. *Önce F02.07, F03.06.*
 - [ ] F03.08 — Yol haritası için benzersiz kimlik, geçerli bağımlılık, döngü, durum sayımı ve sahiplik denetimini CI’a ekle. Bozuk örnekle sınayıp doğrula. *Önce F03.06.*
 
 <a id="f04"></a>

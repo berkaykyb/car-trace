@@ -13,6 +13,7 @@ Car Trace, gece çekilmiş bir fotoğraftan aynı fiziksel aracı galeride bulma
 | Kapsam ve derste ne göstereceğiz? | [Ders ve kapsam kaydı](docs/decisions/0001-scope.md) |
 | İlk tasarım ne öneriyordu? | [NiVe1303 teknik tasarımı](NiVe1303_Teknik_Tasarim.md) |
 | Model ve deneyleri nasıl geliştireceğiz? | [Teknik değerlendirme](TEKNIK_DEGERLENDIRME.md) |
+| Python ortamını nasıl kuracağız? | [Kurulum ve ilk test](docs/setup.md) |
 | Veri ve model kaynakları nerede? | [Kaynak envanteri ve atıflar](docs/sources.md) |
 | Yeni geliştirici veya yapay zekâ oturumu nasıl devralır? | [Çalışma kuralları](AGENTS.md) |
 

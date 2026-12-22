@@ -25,7 +25,7 @@ from nive.model import (
     supervised_contrastive_loss,
 )
 from nive.retrieval import FloatArray, normalize_embeddings
-from nive.transforms import FitCenter, select_rows
+from nive.transforms import FitCenter, fit_center, select_rows
 
 
 @dataclass(frozen=True, slots=True)
@@ -239,6 +239,25 @@ def project(
         return normalize_embeddings(embedded)
     finally:
         model.train(was_training)
+
+
+def validate_training_cache(features: FloatArray, records: tuple[ImageRecord, ...]) -> None:
+    if features.ndim != 2 or len(features) != len(records):
+        raise CarTraceError("Training cache must contain one matrix row per training record")
+    if any(record.row_index != index for index, record in enumerate(records)):
+        raise CarTraceError("Training cache must match the ordered training catalog")
+
+
+def train_full_projection(
+    features: FloatArray, records: tuple[ImageRecord, ...], config: TrainingConfig
+) -> tuple[ProjectionHead, FitCenter, tuple[TrainingStep, ...]]:
+    """Fit a fresh projection to an ordered official training cache without validation."""
+    validate_training_cache(features, records)
+    if len({row.image_key for row in records}) != len(records):
+        raise CarTraceError("Full training image keys must be unique")
+    center = fit_center(features, records)
+    model, trace = train_projection(features, records, center, config)
+    return model, center, trace
 
 
 def train_projection(

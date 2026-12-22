@@ -2,15 +2,15 @@
 
 ## Güncel durum
 
-**F13 eğitim ve doğrulama kontrolleri · Genel ilerleme %39,78**
+**F13 eğitim ve doğrulama kontrolleri · Genel ilerleme %40,32**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 4 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 74 |
-| Devam eden görev | 2 |
+| Tamamlanan görev | 75 |
+| Devam eden görev | 1 |
 | Bekleyen görev | 108 |
 | Engellenmiş görev | 2 |
 | Ön koşulları sağlanmış, sahipsiz görev | 5 |
@@ -18,9 +18,9 @@
 
 **Sıradaki uygulanabilir işler** [F13.10](#f13) ortak değerlendirme ve protokol kilidi kontrolü, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi. F13.10 için CLI değişikliklerini eğitim kontrolleriyle sırala.
 
-**Devam eden işler** [F13.05 ve F13.09](#f13) kapsamında berkaykyb geliştirme doğrulamasını, nihai eğitimde doğrulamanın kapatılmasını ve küçük grup öğrenme sınamasını devralıyor.
+**Devam eden işler** [F13.09](#f13) kapsamında berkaykyb küçük grup öğrenme sınamasını hazırlıyor.
 
-**Son çalışmalar** Kesintili ve kesintisiz [eğitim koşuları](docs/training.md) sentetik veride birebir eşleşti. [Eşzamansız OSNet çıkarımı](docs/models.md#tam-bölüm-için-önbellek) gerçek ağırlıkla dokuz sentetik görüntüde tekil çıkarımla aynı özellikleri üretti.
+**Son çalışmalar** Geliştirme doğrulaması sırasında BatchNorm tamponlarının korunduğu ve tam eğitim yordamının doğrulama çağrısı yapmadığı sentetik veride doğrulandı. [Eğitim rehberi](docs/training.md)
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -46,7 +46,6 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
 | F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
-| F13.05 | berkaykyb | `feat/f13-training-checks` | — | `src/nive/{training,development}.py`, `tests/test_training.py`, `docs/training.md`, `PROJECT_ROADMAP.md` | Doğrulama sırasında BatchNorm tamponlarını ve eğitime dönüşü sına. Tam eğitimde doğrulamayı kapat. |
 | F13.09 | berkaykyb | `feat/f13-training-checks` | — | `src/nive/{training,learning_check,cli}.py`, `tests/test_training.py`, `docs/training.md`, `PROJECT_ROADMAP.md` | Yalnız eğitim örnekleriyle küçük grup kontrolünü ekle. CLI kayıtlarını berkaykyb güncelleyecek. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
@@ -77,6 +76,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Eşzamansız çıkarım | F08.05 | `feat/nive1303-feature-pipeline` | Yerel OpenVINO kuyruk testi karışık sırada satır eşleşmesini doğruladı. Resmî ONNX ile dokuz sentetik görüntüde tekil ve eşzamansız çıkarım arasında en büyük fark 0. | Tam veri üzerindeki performans ve cache üretimi. |
 | Görev paylaşımı | F13.05, F13.09 | emiralpilhan / `docs/f13-05-09-coordination` | `92f4908` tabanında `PROJECT_ROADMAP.md` güncellendi. `git diff --check` ve yol haritası denetimi geçti. 186 görevin 74'ü tamamlandı. | Birleşimden sonra güncel `main` üzerinden `feat/f13-training-checks` dalını aç. |
 | Görev devri | F13.05, F13.09 | emiralpilhan → berkaykyb | [PR #2](https://github.com/berkaykyb/car-trace/pull/2) ile yapılan atamanın son güvenli tabanı `927c3e9`. Eski planlanan `feat/f13-training-checks` dalı ve uygulama PR’ı GitHub’da bulunmadı. `PROJECT_ROADMAP.md` için görev, bağımlılık, sahiplik, yerel bağlantı ve `git diff --check` denetimleri geçti. | Uygulama ve kabul kontrollerini güncel `main` tabanından yürüt. Yayımlanmamış çalışma ulaşırsa önce mevcut değişikliklerle karşılaştır. |
+| Geliştirme ve tam eğitim kipleri | F13.05 | berkaykyb / `feat/f13-training-checks` | [PR #3](https://github.com/berkaykyb/car-trace/pull/3) ile devralındı. `uv run --locked pytest` ile 47 test geçti. Doğrulama 30. ve 31. adımlarda BatchNorm tamponlarını ve eğitim kipini korudu. Tam eğitim yalnız gradyanlı ileri geçiş yaptı ve sorgu satırını reddetti. [Eğitim rehberi](docs/training.md) | Tam eğitim yordamının kilitli koşuya bağlanması F15 kapsamında. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -549,7 +549,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F13.02 — Fit manifestini zorunlu kıl. Test anahtarları ve yanlış ortalama özetiyle eğitim başlatılamadığını sına. *Önce F13.01.*
 - [x] F13.03 — AdamW parametre gruplarını, LR, decay, sıcaklık ve adım sayısını yapılandır. Yalnız başlığı optimize et. *Önce F13.02.*
 - [x] F13.04 — Her adımda kayıp ve gradyan normunu kaydet. Sonlu olmayan değerde koşuyu geçersiz say. *Önce F13.03.*
-- [ ] F13.05 — [DEVAM] Geliştirmede her 30 adımda doğrulamayı eval kipinde yap. BN tamponlarını ve eğitime dönüşü sına. Nihai eğitimde validation çağrısını kapat. *Önce F13.04.*
+- [x] F13.05 — Geliştirmede her 30 adımda doğrulamayı eval kipinde yap. BN tamponlarını ve eğitime dönüşü sına. Nihai eğitimde validation çağrısını kapat. *Önce F13.04.*
 
 ### F13 / B · Kayıt ve devam
 

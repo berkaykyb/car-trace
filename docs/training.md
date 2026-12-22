@@ -14,6 +14,8 @@ uv run --locked python -m nive train-dev --output runs/projection-dev
 
 Varsayılan C koşusu AdamW ile 300 güncelleme yapar. Her güncellemede 64 farklı araçtan dörder görüntü seçilir. Doğrulama, eğitimden ayrı kimliklerle ve 30 adımda bir yapılır. Karşılaştırma kontrolleri için `--linear`, `--no-center` ve `--avoid-repeat` seçenekleri bulunur. Parametre, filtre veya model seçimi bu geliştirme sonuçlarıyla yapılır. Gece → gündüz ve gündüz → gece değerlendirmeleri ayrı aşamada kalır.
 
+Doğrulama geçişleri çıkarım kipinde çalışır ve BatchNorm istatistiklerini korur. Eğitim sonraki güncellemede eğitim kipinde devam eder. Nihai eğitim için `train_full_projection` tüm resmî eğitim satırlarından ortalamayı yeniden çıkarır, projeksiyonu sıfırdan eğitir ve doğrulama çağrısı yapmaz. Bu yordam kilitli nihai koşuya F15'te bağlanır.
+
 | Çıktı | İçerik |
 |---|---|
 | `split.json` ve `fit_center.pt` | Ayrık fotoğraf listeleri, özetler ve eğitim ortalaması |

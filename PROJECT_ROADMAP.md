@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**F18 canlı geliştirme kataloğu tamamlandı · Genel ilerleme %50,54**
+**F14 nihai deney reçetesi kilitlendi · Genel ilerleme %51,08**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 7 |
+| Tamamlanan faz | 8 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 94 |
-| Devam eden görev | 1 |
+| Tamamlanan görev | 95 |
+| Devam eden görev | 0 |
 | Bekleyen görev | 90 |
 | Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 6 |
-| Aktif fazlar | F02, F14 |
+| Ön koşulları sağlanmış, sahipsiz görev | 7 |
+| Aktif fazlar | F02 |
 
-**Sıradaki uygulanabilir işler** [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F15.01](#f15) nihai koşunun kaynak commit'ini sabitleme, [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Devam eden işler** F14.09 için nihai tarif taslağı hazır. [Tarif taslağı](configs/experiments/final.draft.yaml)
+**Devam eden işler** Çalışılan görev yok.
 
-**Son çalışmalar** Canlı katalog, 532 geliştirme sorgusu için ortak sıralayıcıyı çalıştırıyor. Üç yöntemin tam doğru araç sırası ve ilk beş aday kaydı mevcut değerlendirmeyle eşleşti. [Katalog rehberi](docs/demo.md)
+**Son çalışmalar** `grid-01` nihai eğitim için 42, 73 ve 101 tohumlarıyla, demo için 42 tohumu ile onaylandı. Resmî sorgu ve galeri katalogları, eğitim girdileri ve güncel kaynak ağacı reçeteye bağlandı. [Nihai reçete](configs/experiments/final.yaml)
 
 **Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -45,7 +45,6 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
-| F14.09 | emiralpilhan | `main` (yerel) | — | Nihai tarif taslağı, tam eğitim önbelleği ve kaynak doğrulandı. | İkinci geliştirici grid-01 seçimini, 42/73/101 tohumlarını ve demo için önerilen 42 tohumunu doğrulasın. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki yerel commit akışını uygula.
 
@@ -95,6 +94,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Nihai tarif hazırlığı | F14.09 | emiralpilhan / yerel main | fc9358f tabanında [tarif taslağı](configs/experiments/final.draft.yaml) hazırlandı. 17.070 eğitim satırı, 703 kimlik, özgün eğitim önbelleği, kaynak ağacı ve bağımlılık kilidi doğrulandı. | İkinci geliştirici incelemesinden sonra nihai kilidi oluştur. |
 | Görsel doğrulama önizlemesi | F18 önizleme | emiralpilhan / yerel main | F14 kayıtlarından seçilen beş sorguda gerçek A/B/C adayları yerel HTML'de gösterildi. 532 sorgunun metrikleri kayıtlarla doğrulandı. [Önizleme rehberi](docs/demo.md) | Gösterimdeki örnekleri incele ve sonraki demo kontrollerini buna göre önceliklendir. |
 | Canlı katalog fazı kabulü | F18.01–F18.07, F18 | emiralpilhan / yerel main | Yerel Gradio kataloğu `grid-01-seed-42-attempt-01` ağırlıklarıyla 532 sorguda çalıştı. 1.596 gerçek sıra ve 7.980 aday kaydı raporlarla eşleşti. `uv run --locked --extra demo pytest` ile 57 test geçti. Chrome'da örnek seçimi, kod filtresi, klavye, dar ekran, iki oturum ve geciken yanıt doğrulandı. Sentetik iki aday ve boş galeri durumları da tarayıcıda sınandı. [Açılış ve veri kaynakları](docs/demo.md) | F14.09 incelemesinden sonra F15, ardından kilitli koşularla F19 entegrasyonu. |
+| Nihai reçete ve faz kabulü | F14.09, F14 | İkinci geliştirici onayı / yerel `main` | 12 doğrulama koşusunun kayıtları planla eşleşti. `grid-01` ve `grid-02` Rank-5'te 1.539 isabetle eşitlendi, Rank-1'de 1.186'ya karşı 1.177 ile `grid-01` seçildi. Kullanıcı eğitim için 42, 73 ve 101, demo için 42 tohumunu onayladı. Referans C, aynı tarifle eğitilecek seçili C’nin 42 tohumunu kullanır. Taslağın kaynak ağacı doğrulama koşularıyla eşleşti. Nihai reçeteye taban olarak güncel `main` (`8f337d0`) ve onun kaynak ağacı yazıldı. `read_test_protocol` ve `verify_inputs` resmî arşiv, özellik matrisi ve sıralı kataloglarla geçti. Kilit SHA-256 `32b9b79451dcd2458bfaf165ec081c0ca7266e33f5734d258ee9b4b44c679d3b`. `.venv/Scripts/python.exe -m pytest tests/test_assessment.py tests/test_validation_plan.py tests/test_cache.py tests/test_data.py` ile 20 test geçti. [Nihai reçete](configs/experiments/final.yaml) · [Doğrulama raporu](reports/validation.md) · [Kilit sözleşmesi](docs/decisions/0007-final-evaluation.md) | F15.01 reçeteyi içeren temiz commit'i sabitler. Nihai eğitim ve test puanlaması F15 kapsamındadır. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -607,7 +607,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F14.06 — Merkezlemesiz MLP'yi aynı seed'lerde çalıştır. İlgili tek faktörün değiştiğini doğrula. *Önce F14.04.*
 - [x] F14.07 — Tekrarsız çekim varyantını çalıştır. Zorunlu tekrarları ve farklı kodlu pozitif oranlarını karşılaştır. *Önce F14.04.*
 - [x] F14.08 — Validation üzerinde galeri büyüklüğü duyarlılığını ve kontrol sonuçlarını raporla. Yeni seçim turu açma. *Önce F14.05, F14.06, F14.07.*
-- [ ] F14.09 — [DEVAM] final.yaml dosyasını üret. İkinci geliştiriciye seçimi doğrulat. Kod, protokol, A/B, referans C, seçilen C ve demo seed’ini kilitle. *Önce F14.08.*
+- [x] F14.09 — final.yaml dosyasını üret. İkinci geliştiriciye seçimi doğrulat. Kod, protokol, A/B, referans C, seçilen C ve demo seed’ini kilitle. *Önce F14.08.*
 
 <a id="f15"></a>
 ## F15 · Tam train eğitimi ve son ölçüm

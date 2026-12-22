@@ -2,7 +2,7 @@
 
 ## Güncel durum
 
-**F14 doğrulama ızgarasının yürütülmesi · Genel ilerleme %42,47**
+**F14 doğrulama ızgarası gerçek veriyi bekliyor · Genel ilerleme %42,47**
 
 | Gösterge | Değer |
 |---|---:|
@@ -11,16 +11,16 @@
 | Toplam görev | 186 |
 | Tamamlanan görev | 79 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 105 |
-| Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 5 |
-| Aktif fazlar | F02, F05 |
+| Bekleyen görev | 104 |
+| Engellenmiş görev | 3 |
+| Ön koşulları sağlanmış, sahipsiz görev | 4 |
+| Aktif fazlar | F02, F05, F14 |
 
-**Sıradaki uygulanabilir işler** [F14.03](#f14) doğrulama ızgarasının yürütülmesi, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi. F14.03'ün gerçek koşuları resmî arşiv ve eğitim önbelleğini bekliyor.
+**Sıradaki uygulanabilir işler** [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
 **Devam eden işler** Etkin geliştirme görevi yok.
 
-**Son çalışmalar** `plan-validation` ızgara kimliklerini ve girdi özetlerini çıkarıyor. `train-dev` planla uyuşmayan girdileri eğitim dizini oluşturmadan reddediyor. [Doğrulama deney planı](docs/protocol/validation.md)
+**Son çalışmalar** `run-validation` planlanan koşuları tek komutla yürütüyor ve her denemenin çıkış kodunu kaydediyor. Sentetik ızgarada bir deneme hata verirken diğer koşular tamamlandı. [Doğrulama deney planı](docs/protocol/validation.md)
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -45,7 +45,8 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
-| F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
+| F05.01 | berkaykyb | `main` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
+| F14.03 | berkaykyb | `main` | — | Resmî NiVe1303 arşivi ve doğrulanmış eğitim önbelleği eksik. | Arşiv kabulünden sonra eğitim önbelleğini üret, `plan-validation` ve `run-validation` ile gerçek ızgarayı yürüt. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -81,6 +82,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Eğitim fazı kabulü | F13.10, F13 | berkaykyb / `feat/f13-10-evaluation` | [PR #5](https://github.com/berkaykyb/car-trace/pull/5) ile sahiplik alındı. `uv run --locked pytest` ile 50 test geçti. A/B/C aday kayıtları ve metrikleri geliştirme çıktısıyla eşleşti. Doğru kilit sentetik testi açtı. Kilitsiz ve yanlış galeri özetli istekler önbellekten önce, yanlış C adımı çıktıdan önce reddedildi. [Kilit sözleşmesi](docs/decisions/0007-final-evaluation.md) | Doğrulama deney planı F14.01. Resmî kilit ve test sonucu F14/F15 aşamalarında üretilecek. |
 | Doğrulama deney planı | F14.01 | berkaykyb / `docs/f14-01-validation-plan` | [PR #7](https://github.com/berkaykyb/car-trace/pull/7) ile sahiplik alındı. [Plan](docs/protocol/validation.md) dört hücreyi, üç tohumu, 300 adımı, eşitlik sırasını ve yeniden deneme kurallarını tanımlar. Örnek komut CLI ayrıştırıcısıyla doğrulandı. Yol haritası bağlantıları, bağımlılıkları, sahipliği ve sayımları kontrol edildi. | F14.02'de benzersiz koşu kimliklerini ve başlangıç kontrollerini hazırla. Gerçek ölçüm için NiVe1303 eğitim önbelleği gerekiyor. |
 | Doğrulama koşu planı ve giriş denetimi | F14.02 | berkaykyb / `feat/f14-02-validation-runs` | [PR #9](https://github.com/berkaykyb/car-trace/pull/9) ile sahiplik alındı. `uv run --locked pytest` ile 52 test geçti. Varsayılan ızgara 12 benzersiz kimlik üretti. Sentetik CLI eğitimi tamamlandı. Yanlış tohum, değişen eğitim önbelleği ve değişen fit/sorgu/galeri özetleri çıktıdan önce reddedildi. [Koşu kaydı kararı](docs/decisions/0008-validation-run-plan.md) | F14.03'te bütün ızgarayı yürüt ve deneme çıkış durumlarını ilişkilendir. Gerçek eğitim için resmî arşiv gerekiyor. |
+| Toplu ızgara hazırlığı | F14.03 | berkaykyb / `feat/f14-03-validation-grid` | `uv run --locked pytest` ile 52 test geçti. Sentetik ızgarada üç koşu tamamlandı ve bir kontrollü hata kaydedildi. Geçersiz plan ve mevcut çıktı dizini reddedildi. [Komut ve kayıt biçimi](docs/protocol/validation.md) | Resmî arşiv ve eğitim önbelleği hazır olduğunda gerçek kayıp ve doğrulama eğrilerini üret. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -584,7 +586,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 - [x] F14.01 — LR, sıcaklık, seed, adım bütçesi, eşitlik sırası ve geçersiz koşu politikasını validation planına yaz.
 - [x] F14.02 — Her ızgara hücresi için ayrı run kimliği ayır. Fit ve validation özetlerini başlangıçta denetle. *Önce F14.01.*
-- [ ] F14.03 — Kilitli ızgarayı koş. Her denemenin loss ve validation eğrilerini ve çıkış durumunu sakla. *Önce F14.02.*
+- [ ] F14.03 — [ENGEL] Kilitli ızgarayı koş. Her denemenin loss ve validation eğrilerini ve çıkış durumunu sakla. *Önce F14.02.*
 - [ ] F14.04 — Seed bazlı tablo, ortalama ve örnek standart sapma üret. Önceden belirlenen seçim kuralını uygula. *Önce F14.03.*
 
 ### F14 / B · Kontrol deneyleri ve seçim

@@ -1,16 +1,18 @@
 import json
 from functools import partial
 from pathlib import Path
+from typing import Any
 from zipfile import ZipFile
 
 import numpy as np
 import pytest
 import yaml
 
-from nive import cli, validation_plan
+from nive import cli, validation_grid, validation_plan
 from nive.cache import save_feature_cache, select_partition
 from nive.data import Split, SplitSize, open_nive_archive
 from nive.encoder import OSNET_SHA384, PREPROCESS_ID, EncoderProfile
+from nive.errors import CarTraceError
 
 
 def test_default_grid_matches_the_validation_protocol() -> None:
@@ -150,3 +152,35 @@ def test_planned_training_rejects_mismatches_before_creating_attempt(
     assert attempt["training"] == manifest["runs"][run_id]
     assert cli.main(command) == 1
     assert json.loads((directory / "validation_run.json").read_text(encoding="utf-8")) == attempt
+
+    original_run = validation_grid.run_development
+
+    def fail_one_recipe(path: Path, *args: Any, **kwargs: Any) -> dict[str, object]:
+        if path.name == "grid-01-seed-73-attempt-01":
+            raise CarTraceError("Synthetic training failure")
+        return original_run(path, *args, **kwargs)
+
+    monkeypatch.setattr(validation_grid, "run_development", fail_one_recipe)
+    grid_output = tmp_path / "batch"
+    batch = ["run-validation", *inputs, "--plan", str(plan), "--output", str(grid_output)]
+    altered = json.loads(original)
+    altered["split"]["fit"]["keys_sha256"] = "0" * 64
+    plan.write_text(json.dumps(altered), encoding="utf-8")
+    assert cli.main(batch) == 1
+    assert "Validation plan split mismatch" in capsys.readouterr().err
+    assert not grid_output.exists()
+    plan.write_bytes(original)
+
+    assert cli.main(batch) == 1
+    summary = json.loads(capsys.readouterr().out)
+    assert summary == json.loads((grid_output / "grid_summary.json").read_text(encoding="utf-8"))
+    assert summary["failed"] == 1
+    assert [row["exit_code"] for row in summary["attempts"]] == [0, 1, 0, 0]
+    for row in summary["attempts"]:
+        name = row["attempt_id"]
+        assert row == json.loads((grid_output / f"{name}-status.json").read_text(encoding="utf-8"))
+        if row["exit_code"] == 0:
+            assert (grid_output / name / "loss.csv").is_file()
+            assert (grid_output / name / "validation.csv").is_file()
+    assert cli.main(batch) == 1
+    assert "output already exists" in capsys.readouterr().err

@@ -28,6 +28,14 @@ uv run --locked python -m nive plan-validation --output runs/validation-plan.jso
 uv run --locked python -m nive train-dev --plan runs/validation-plan.json --run-id grid-01-seed-42 --learning-rate 0.001 --temperature 0.07 --seed 42 --split-seed 42 --validation-ids 140 --steps 300 --validation-every 30 --threads 2 --output runs/grid-01-seed-42-attempt-01
 ```
 
+Bütün ızgarayı sırayla yürütmek için kayıtlı planı ve yeni bir çıktı dizinini ver.
+
+```sh
+uv run --locked python -m nive run-validation --plan runs/validation-plan.json --output runs/validation-grid
+```
+
+Her denemenin kayıp ve doğrulama verisi kendi dizininde, çıkış kodu ve varsa hata nedeni üst dizindeki `*-status.json` dosyasında saklanır. `grid_summary.json` tamamlanan toplu çalışmayı özetler. Bir koşu başarısız olduğunda diğerleri yürütülür ve toplu komut hata koduyla çıkar. Kesintiye uğrayan denemeler `130` koduyla kaydedilir. Tekrar için yeni deneme diziniyle tek koşu komutunu kullan.
+
 ## Seçim sırası
 
 Her hücre için üç tohumun 300. adımdaki sonuçlarını birlikte kullan. Rank-5 ve Rank-1, sorgu başına eşit ağırlıklı oranlardır. Karşılaştırmayı yuvarlanmamış değerlerle bu sırada yap.

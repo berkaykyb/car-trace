@@ -144,14 +144,7 @@ def build_validation_plan(
     }
 
 
-def confirm_validation_run(
-    plan_path: Path,
-    observed: dict[str, object],
-    run_id: str,
-    output: Path,
-    config: TrainingConfig,
-    settings: dict[str, int],
-) -> dict[str, object]:
+def verify_validation_plan(plan_path: Path, observed: dict[str, object]) -> str:
     try:
         content = plan_path.read_bytes()
         planned = json.loads(content)
@@ -164,20 +157,39 @@ def confirm_validation_run(
             raise CarTraceError(
                 f"Validation plan {field} mismatch. Use the planned source, data and experiment grid."
             )
-    runs = planned["runs"]
+    return hashlib.sha256(content).hexdigest()
+
+
+def validation_run_receipt(
+    plan: dict[str, object], plan_sha256: str, run_id: str, attempt_id: str, config: TrainingConfig
+) -> dict[str, object]:
+    return {
+        **{key: value for key, value in plan.items() if key != "runs"},
+        "plan_sha256": plan_sha256,
+        "run_id": run_id,
+        "attempt_id": attempt_id,
+        "training": asdict(config),
+    }
+
+
+def confirm_validation_run(
+    plan_path: Path,
+    observed: dict[str, object],
+    run_id: str,
+    output: Path,
+    config: TrainingConfig,
+    settings: dict[str, int],
+) -> dict[str, object]:
+    plan_id = verify_validation_plan(plan_path, observed)
+    runs = observed["runs"]
+    assert isinstance(runs, dict)
     if run_id not in runs:
         raise CarTraceError("Unknown validation run ID. Choose an ID from the plan")
-    if runs[run_id] != asdict(config) or settings != planned["settings"]:
+    if runs[run_id] != asdict(config) or settings != observed["settings"]:
         raise CarTraceError("Training settings do not match the selected validation run")
     name = re.fullmatch(re.escape(run_id) + r"-attempt-([0-9]+)", output.name)
     if name is None or not name[1].lstrip("0"):
         raise CarTraceError(
             f"Output directory must be named {run_id}-attempt-NN with a positive attempt"
         )
-    return {
-        **{key: value for key, value in observed.items() if key != "runs"},
-        "plan_sha256": hashlib.sha256(content).hexdigest(),
-        "run_id": run_id,
-        "attempt_id": output.name,
-        "training": asdict(config),
-    }
+    return validation_run_receipt(observed, plan_id, run_id, output.name, config)

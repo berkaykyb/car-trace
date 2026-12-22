@@ -21,10 +21,11 @@ Toplam 12 seçim koşusu planlanır. `grid-01` ve seed 42, geliştirme ayrımın
 
 Her koşu 300 optimizer güncellemesi yapar. Her adımda kayıp, gradyan normu ve tekrarlanan kare sayısı kaydedilir. Her 30 adımda doğrulama Rank-1, Rank-5 ve MRR ölçülür. Eğriler tanı içindir. Seçime yalnız 300. adımın sonuçları girer ve erken durdurma uygulanmaz.
 
-Örnek komut tek bir hücreyi çalıştırır. Gerçek koşu kayıtlarında F14.02'nin ayırdığı benzersiz dizini kullan.
+Çalıştırılabilir ızgara [grid.yaml](../../configs/experiments/grid.yaml) içinde tutulur. Önce depo kökünden `plan-validation` çalıştır. Komut doğrulanmış eğitim girdilerinden bir plan dosyası üretir ve her hücre–tohum çifti için ayrı bir kimlik ayırır. Örnekteki ikinci komut planın ilk koşusunu başlatır.
 
 ```sh
-uv run --locked python -m nive train-dev --learning-rate 0.001 --temperature 0.07 --seed 42 --split-seed 42 --validation-ids 140 --steps 300 --validation-every 30 --threads 2 --output runs/grid-01-seed-42-attempt-01
+uv run --locked python -m nive plan-validation --output runs/validation-plan.json
+uv run --locked python -m nive train-dev --plan runs/validation-plan.json --run-id grid-01-seed-42 --learning-rate 0.001 --temperature 0.07 --seed 42 --split-seed 42 --validation-ids 140 --steps 300 --validation-every 30 --threads 2 --output runs/grid-01-seed-42-attempt-01
 ```
 
 ## Seçim sırası
@@ -41,6 +42,7 @@ Seçim bir hücreye uygulanır. Üç tohumun tamamı raporlanır. MRR ve C−B R
 ## Geçerli koşu ve yeniden deneme
 
 - Koşu başlamadan kaynak commit, bağımlılık kilidi, arşiv, kodlayıcı, önbellek, fit, sorgu ve galeri özetlerini, hücreyi, tohumu, cihazı ve etkin ayarları kaydet. Kimlik veya girdi özeti uyuşmazsa eğitim başlatılmaz.
+- Planlama ve planlı eğitim aynı commit üzerinde çalışır. `src/nive`, `pyproject.toml` ve `uv.lock` üzerindeki yerel değişiklikler önce commit'e alınır. Deneme dizini `<run-id>-attempt-NN` biçimindedir ve daha önce kullanılmamış olmalıdır. Planlı eğitim doğrulamadan sonra `validation_run.json` dosyasına plan özetini ve etkin girdileri yazar.
 - Başarılı koşuda çıkış kodu sıfırdır. Adım geçmişi 1–300 aralığını, doğrulama kaydı 30–300 aralığındaki on ölçümü kapsar. Kayıp ve gradyan değerleri sonlu olmalıdır. Son ağırlıklar, etkin yapılandırma, eşleşen sorgu ve galeri manifesti, tahminler ve yeniden hesaplanabilir metrikler birlikte bulunur.
 - Kesinti, sıfırdan farklı çıkış, eksik çıktı veya uyuşmayan özet geçersiz deneme olarak kaydedilir. Deneme dizini, nedeni ve çıkış kodu korunur. Aynı ayar ve tohumla yeni dizinde yeniden başlatılır veya doğrulanmış sürdürme kaydıyla 300. adıma tamamlanır. [Kesintiden devam](../training.md#kesintiden-devam)
 - Bir hücrenin üç geçerli tohumu yoksa ızgara seçimi bekler. Eksik puanlar tahmin edilmez ve tohum değiştirilmez. Bütçe daralırsa plan ilk ölçümden önce sürümlenir. Ölçüm başladıktan sonra veri, tarif veya kapsam değişirse eski denemeler ayrı tutulur ve yeni protokol sürümü kaydedilir.

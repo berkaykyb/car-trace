@@ -18,7 +18,7 @@
 
 **Sıradaki uygulanabilir işler** [F13.10](#f13) ortak değerlendirme ve protokol kilidi kontrolü, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi. F13.10 için CLI değişikliklerini eğitim kontrolleriyle sırala.
 
-**Devam eden işler** [F13.05 ve F13.09](#f13) kapsamında emiralpilhan tam eğitimde doğrulamayı kapatma ve küçük grupta öğrenmeyi sınama işlerini üstleniyor. İnceleyen geliştirici berkaykyb.
+**Devam eden işler** [F13.05 ve F13.09](#f13) kapsamında berkaykyb geliştirme doğrulamasını, nihai eğitimde doğrulamanın kapatılmasını ve küçük grup öğrenme sınamasını devralıyor.
 
 **Son çalışmalar** Kesintili ve kesintisiz [eğitim koşuları](docs/training.md) sentetik veride birebir eşleşti. [Eşzamansız OSNet çıkarımı](docs/models.md#tam-bölüm-için-önbellek) gerçek ağırlıkla dokuz sentetik görüntüde tekil çıkarımla aynı özellikleri üretti.
 
@@ -46,8 +46,8 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
 | F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
-| F13.05 | emiralpilhan | `feat/f13-training-checks` | — | `src/nive/{training,development}.py`, `tests/test_training.py`, `docs/training.md`, `PROJECT_ROADMAP.md` | Doğrulama sırasında BatchNorm tamponlarını ve eğitime dönüşü sına. Tam eğitimde doğrulamayı kapat. |
-| F13.09 | emiralpilhan | `feat/f13-training-checks` | — | `src/nive/{training,learning_check,cli}.py`, `tests/test_training.py`, `docs/training.md`, `PROJECT_ROADMAP.md` | Yalnız eğitim örnekleriyle küçük grup kontrolünü ekle. CLI kayıtlarını emiralpilhan güncelleyecek. |
+| F13.05 | berkaykyb | `feat/f13-training-checks` | — | `src/nive/{training,development}.py`, `tests/test_training.py`, `docs/training.md`, `PROJECT_ROADMAP.md` | Doğrulama sırasında BatchNorm tamponlarını ve eğitime dönüşü sına. Tam eğitimde doğrulamayı kapat. |
+| F13.09 | berkaykyb | `feat/f13-training-checks` | — | `src/nive/{training,learning_check,cli}.py`, `tests/test_training.py`, `docs/training.md`, `PROJECT_ROADMAP.md` | Yalnız eğitim örnekleriyle küçük grup kontrolünü ekle. CLI kayıtlarını berkaykyb güncelleyecek. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -76,6 +76,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Kesintiden devam | F13.07, F13.08 | `feat/nive1303-feature-pipeline` | Sentetik CLI koşusunda üçüncü adımdan beşinci adıma devam, kesintisiz beş adımla birebir aynı. Değiştirilmiş sıcaklıkla devam isteği reddedildi. [Sürdürme komutu](docs/training.md#kesintiden-devam) | Kilitli nihai eğitim kipi ve gerçek NiVe1303 koşusu. |
 | Eşzamansız çıkarım | F08.05 | `feat/nive1303-feature-pipeline` | Yerel OpenVINO kuyruk testi karışık sırada satır eşleşmesini doğruladı. Resmî ONNX ile dokuz sentetik görüntüde tekil ve eşzamansız çıkarım arasında en büyük fark 0. | Tam veri üzerindeki performans ve cache üretimi. |
 | Görev paylaşımı | F13.05, F13.09 | emiralpilhan / `docs/f13-05-09-coordination` | `92f4908` tabanında `PROJECT_ROADMAP.md` güncellendi. `git diff --check` ve yol haritası denetimi geçti. 186 görevin 74'ü tamamlandı. | Birleşimden sonra güncel `main` üzerinden `feat/f13-training-checks` dalını aç. |
+| Görev devri | F13.05, F13.09 | emiralpilhan → berkaykyb | [PR #2](https://github.com/berkaykyb/car-trace/pull/2) ile yapılan atamanın son güvenli tabanı `927c3e9`. Eski planlanan `feat/f13-training-checks` dalı ve uygulama PR’ı GitHub’da bulunmadı. `PROJECT_ROADMAP.md` için görev, bağımlılık, sahiplik, yerel bağlantı ve `git diff --check` denetimleri geçti. | Uygulama ve kabul kontrollerini güncel `main` tabanından yürüt. Yayımlanmamış çalışma ulaşırsa önce mevcut değişikliklerle karşılaştır. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 

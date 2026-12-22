@@ -83,17 +83,20 @@ def _parser() -> argparse.ArgumentParser:
         ("train-dev", "train and validate the projection on official train features"),
         ("check-learning", "check that the projection can learn a fixed group of fit images"),
         ("plan-validation", "freeze validation grid inputs and reserve run IDs"),
+        ("run-validation", "run all recipes from a frozen validation plan"),
     ):
         development = commands.add_parser(command, help=help_text)
         development.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
         development.add_argument("--cache", type=Path, default=Path("artifacts/features/train.npz"))
         if command != "check-learning":
             development.add_argument("--output", type=Path, required=True)
-        if command != "plan-validation":
+        if command not in ("plan-validation", "run-validation"):
             development.add_argument("--validation-ids", type=int, default=140)
             development.add_argument("--split-seed", type=int, default=42)
-        if command in ("train-dev", "plan-validation"):
+        if command in ("train-dev", "plan-validation", "run-validation"):
             development.add_argument("--grid", type=Path, default=DEFAULT_GRID)
+        if command == "run-validation":
+            development.add_argument("--plan", type=Path, required=True)
         if command in ("train-dev", "check-learning"):
             development.add_argument("--steps", type=int, default=300)
             development.add_argument("--identities", type=int, default=64)
@@ -399,6 +402,16 @@ def _run_training_command(args: argparse.Namespace) -> dict[str, object]:
         except FileExistsError as exc:
             raise CarTraceError("Validation plan output exists. Choose a new file") from exc
         return plan
+    if args.command == "run-validation":
+        from nive.validation_grid import run_validation_grid
+
+        return run_validation_grid(
+            args.output,
+            args.plan,
+            build_validation_plan(args.grid, archive_id, train_rows, cache),
+            train_rows,
+            cache,
+        )
     if args.command == "check-learning":
         assert config is not None
         return check_learning(
@@ -464,6 +477,9 @@ def main(argv: list[str] | None = None) -> int:
     except (CarTraceError, OSError) as exc:
         print(f"car-trace: {exc}", file=sys.stderr)
         return 1
+    except KeyboardInterrupt:
+        print("car-trace: interrupted", file=sys.stderr)
+        return 130
 
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 0
+    return int(args.command == "run-validation" and bool(result["failed"]))

@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Nihai model ve test özellikleri | Seed 42 ile 300 adım ve resmî test önbelleği tamamlandı. [F08.07](#f08), [F15.01–F15.03](#f15) |
 | 2 | Ekranda gerçek eşleşme | İlk üç resmî sorgu, sorgu fotoğrafı ve A/B/C adaylarıyla yerel HTML'de hazır. |
-| 3 | Çıktıyı kontrol et, somut kusurları düzelt, kısa sonuç yaz | Önce örnekleri incele. Rapor için gerekiyorsa resmî testte Rank-1 ve Rank-5 ölç, bulunan kusurlara odaklan. [F15](#f15), [F19](#f19) |
+| 3 | Çıktıyı kontrol et, kısa sonuç yaz | Seed 42, 2.887 resmî sorguda %53,00 Rank-1 ve %82,65 Rank-5 aldı. Merkezlemeli OSNet %59,65 Rank-1 ve %79,46 Rank-5 aldı. Sonraki adım sunum için bir isabet ve bir kaçırma örneği seçmek. [F15](#f15) |
 
 Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek aday çıktısı yeterli. Seed 73/101 karşılaştırması, haricî yükleme, DN-348, optimizasyon, geniş test matrisi ve yayın paketi gerektiğinde ele alınır. Kilitli reçete ve deney kayıtları korunur. Yeni oturumda bu tabloyu ve üzerinde çalışılan görevin kaynaklarını incelemek yeterlidir. Ayrıntılı fazlar geçmiş kararları ve sonraki seçenekleri saklar.
 
@@ -29,11 +29,11 @@ Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek
 | Ön koşulları sağlanmış, sahipsiz görev | 7 |
 | Aktif fazlar | F02 |
 
-**Sıradaki prototip işi** Üç katalog örneğini incele ve gözlenen bir sorun varsa onu düzelt. Ayrıntılı planda hazır işler mevcut, prototipin kapsamı yukarıdaki üç satırla belirlenir.
+**Sıradaki prototip işi** Sunum için bir isabet ve bir kaçırma örneği seç. Karşılaştırmada C'nin ilk beş avantajını ve ilk sıra kaybını birlikte göster.
 
 **Devam eden işler** Çalışılan görev yok.
 
-**Son çalışmalar** `grid-01` seed 42 tam eğitim koşusu ve resmî katalog önizlemesi üretildi. [Nihai reçete](configs/experiments/final.yaml)
+**Son çalışmalar** A, B ve `grid-01` seed 42 aynı resmî test kataloğunda karşılaştırıldı. [Nihai reçete](configs/experiments/final.yaml)
 
 **Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -109,6 +109,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Canlı katalog fazı kabulü | F18.01–F18.07, F18 | emiralpilhan / yerel main | Yerel Gradio kataloğu `grid-01-seed-42-attempt-01` ağırlıklarıyla 532 sorguda çalıştı. 1.596 gerçek sıra ve 7.980 aday kaydı raporlarla eşleşti. `uv run --locked --extra demo pytest` ile 57 test geçti. Chrome'da örnek seçimi, kod filtresi, klavye, dar ekran, iki oturum ve geciken yanıt doğrulandı. Sentetik iki aday ve boş galeri durumları da tarayıcıda sınandı. [Açılış ve veri kaynakları](docs/demo.md) | F14.09 incelemesinden sonra F15, ardından kilitli koşularla F19 entegrasyonu. |
 | Nihai reçete ve faz kabulü | F14.09, F14 | İkinci geliştirici onayı / yerel `main` | 12 doğrulama koşusunun kayıtları planla eşleşti. `grid-01` ve `grid-02` Rank-5'te 1.539 isabetle eşitlendi, Rank-1'de 1.186'ya karşı 1.177 ile `grid-01` seçildi. Kullanıcı eğitim için 42, 73 ve 101, demo için 42 tohumunu onayladı. Referans C, aynı tarifle eğitilecek seçili C’nin 42 tohumunu kullanır. Taslağın kaynak ağacı doğrulama koşularıyla eşleşti. Nihai reçeteye taban olarak güncel `main` (`8f337d0`) ve onun kaynak ağacı yazıldı. `read_test_protocol` ve `verify_inputs` resmî arşiv, özellik matrisi ve sıralı kataloglarla geçti. Kilit SHA-256 `32b9b79451dcd2458bfaf165ec081c0ca7266e33f5734d258ee9b4b44c679d3b`. `.venv/Scripts/python.exe -m pytest tests/test_assessment.py tests/test_validation_plan.py tests/test_cache.py tests/test_data.py` ile 20 test geçti. [Nihai reçete](configs/experiments/final.yaml) · [Doğrulama raporu](reports/validation.md) · [Kilit sözleşmesi](docs/decisions/0007-final-evaluation.md) | F15.01 reçeteyi içeren temiz commit'i sabitler. Nihai eğitim ve test puanlaması F15 kapsamındadır. |
 | Okul prototipi | F08.07, F15.01–F15.03 | Yerel `main` | Kullanıcı önceliği nihai model ve görülebilir çıktıya verdi. `cdbb087` kaynağında `python tools/train_final.py --output runs/final-seed-42` ile 17.070 satır ve 703 araçtan 300 adımlık seed 42 checkpoint'i üretildi. Koşu özeti ve kayıp eğrisi yerel `runs/final-seed-42/` dizininde. `python -m nive extract-features --partition test` 14.665 × 512 özellik üretti. İlk üç resmî sorguda C’nin doğru aracı 33., 1. ve 2. sırada bulundu. Kilit, biçim, lint ve tip kontrolleri geçti. `python -m pytest -q -p no:cacheprovider` ile 57 test geçti. [Arayüz ve çalıştırma](docs/demo.md#nihai-model-prototipi) | Örnek çıktı incelemesi ve gerekirse kısa test raporu. |
+| Prototipin resmî test ölçümü | F15.06–F15.08, seed 42 kapsamı | Yerel `main` | `a43e4df` tabanında `python -m nive evaluate --partition test --protocol-lock configs/experiments/final.yaml` ile A, B ve seed 42 C aynı 2.887 sorgu ve 11.778 galeri görüntüsünde ölçüldü. Yerel kayıtlar `runs/final-seed-42/official-A`, `official-B` ve `official-C`. Rank-1 / Rank-5 isabetleri A için 1.701 / 2.276, B için 1.722 / 2.294, C için 1.530 / 2.386. Üç koşunun 43.305 aday kaydında sıralar, galeri üyeliği, farklı kod filtresi, farklı araçlar ve ilk beş isabetleri doğrulandı. `python -m nive report-run runs/final-seed-42/official-C --against runs/final-seed-42/official-B` ile Rank-5 farkı +3,19, Rank-1 farkı −6,65 yüzde puan. | Diğer tohumlar ve tam F15 kabulü açık. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 

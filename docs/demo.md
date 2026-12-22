@@ -1,5 +1,22 @@
 # Araç eşleştirme demosu
 
+## Nihai model prototipi
+
+Yerel `runs/final-seed-42/car-trace.html` dosyasını aç. İlk üç resmî sorgu için A, B ve C yöntemlerinin ilk beş adayı gösterilir. Tam katalogda sorgular arasında geçmek için proje kökünden canlı arayüzü çalıştır.
+
+```sh
+uv run --locked --extra demo python app.py --archive data/raw/NiVe1303.zip --train-cache artifacts/features/train.npz --test-cache artifacts/features/test.npz --protocol-lock configs/experiments/final.yaml --run runs/final-seed-42
+```
+
+[Yerel kataloğu aç](http://127.0.0.1:7860). C yöntemi 703 aracın tamamıyla eğitilen seed 42 ağırlıklarını kullanır. Arayüz sorgu başına sonuç gösterir.
+
+Yerel ağırlık veya test önbelleği eksikse aşağıdaki komutlarla üret. Var olan koşunun üzerine yazılmaz.
+
+```sh
+uv run --locked python tools/train_final.py --output runs/final-seed-42
+uv run --locked python -m nive extract-features --partition test
+```
+
 ## Canlı katalog
 
 Katalog, seçilen sorguyu ortak arama koduyla yeniden sıralar. NiVe1303 arşivini, doğrulanmış eğitim özelliklerini ve bir geliştirme koşusunu kullanır. Yerel sunucu `127.0.0.1` adresinde çalışır ve Gradio paylaşımı kapalıdır.

@@ -2,25 +2,38 @@
 
 ## Güncel durum
 
-**F14 nihai deney reçetesi kilitlendi · Genel ilerleme %51,08**
+**Okul prototipi hazır.** Tam eğitim bölümünde eğitilen seed 42 modeli, resmî galeriden her sorgu için ilk beş farklı aracı getiriyor. Yerel çıktı `runs/final-seed-42/car-trace.html`. [Çalıştırma komutları](docs/demo.md#nihai-model-prototipi)
+
+| Sıra | Prototip işi | Durum |
+|---|---|---|
+| 1 | Nihai model ve test özellikleri | Seed 42 ile 300 adım ve resmî test önbelleği tamamlandı. [F08.07](#f08), [F15.01–F15.03](#f15) |
+| 2 | Ekranda gerçek eşleşme | İlk üç resmî sorgu, sorgu fotoğrafı ve A/B/C adaylarıyla yerel HTML'de hazır. |
+| 3 | Çıktıyı kontrol et, somut kusurları düzelt, kısa sonuç yaz | Önce örnekleri incele. Rapor için gerekiyorsa resmî testte Rank-1 ve Rank-5 ölç, bulunan kusurlara odaklan. [F15](#f15), [F19](#f19) |
+
+Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek aday çıktısı yeterli. Seed 73/101 karşılaştırması, haricî yükleme, DN-348, optimizasyon, geniş test matrisi ve yayın paketi gerektiğinde ele alınır. Kilitli reçete ve deney kayıtları korunur. Yeni oturumda bu tabloyu ve üzerinde çalışılan görevin kaynaklarını incelemek yeterlidir. Ayrıntılı fazlar geçmiş kararları ve sonraki seçenekleri saklar.
+
+<details>
+<summary>Ayrıntılı fazlar, görev takibi ve kanıt geçmişi</summary>
+
+**Ayrıntılı planın tamamlanma oranı %53,23**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 8 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 95 |
+| Tamamlanan görev | 99 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 90 |
+| Bekleyen görev | 86 |
 | Engellenmiş görev | 1 |
 | Ön koşulları sağlanmış, sahipsiz görev | 7 |
 | Aktif fazlar | F02 |
 
-**Sıradaki uygulanabilir işler** [F15.01](#f15) nihai koşunun kaynak commit'ini sabitleme, [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki prototip işi** Üç katalog örneğini incele ve gözlenen bir sorun varsa onu düzelt. Ayrıntılı planda hazır işler mevcut, prototipin kapsamı yukarıdaki üç satırla belirlenir.
 
 **Devam eden işler** Çalışılan görev yok.
 
-**Son çalışmalar** `grid-01` nihai eğitim için 42, 73 ve 101 tohumlarıyla, demo için 42 tohumu ile onaylandı. Resmî sorgu ve galeri katalogları, eğitim girdileri ve güncel kaynak ağacı reçeteye bağlandı. [Nihai reçete](configs/experiments/final.yaml)
+**Son çalışmalar** `grid-01` seed 42 tam eğitim koşusu ve resmî katalog önizlemesi üretildi. [Nihai reçete](configs/experiments/final.yaml)
 
 **Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -95,6 +108,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Görsel doğrulama önizlemesi | F18 önizleme | emiralpilhan / yerel main | F14 kayıtlarından seçilen beş sorguda gerçek A/B/C adayları yerel HTML'de gösterildi. 532 sorgunun metrikleri kayıtlarla doğrulandı. [Önizleme rehberi](docs/demo.md) | Gösterimdeki örnekleri incele ve sonraki demo kontrollerini buna göre önceliklendir. |
 | Canlı katalog fazı kabulü | F18.01–F18.07, F18 | emiralpilhan / yerel main | Yerel Gradio kataloğu `grid-01-seed-42-attempt-01` ağırlıklarıyla 532 sorguda çalıştı. 1.596 gerçek sıra ve 7.980 aday kaydı raporlarla eşleşti. `uv run --locked --extra demo pytest` ile 57 test geçti. Chrome'da örnek seçimi, kod filtresi, klavye, dar ekran, iki oturum ve geciken yanıt doğrulandı. Sentetik iki aday ve boş galeri durumları da tarayıcıda sınandı. [Açılış ve veri kaynakları](docs/demo.md) | F14.09 incelemesinden sonra F15, ardından kilitli koşularla F19 entegrasyonu. |
 | Nihai reçete ve faz kabulü | F14.09, F14 | İkinci geliştirici onayı / yerel `main` | 12 doğrulama koşusunun kayıtları planla eşleşti. `grid-01` ve `grid-02` Rank-5'te 1.539 isabetle eşitlendi, Rank-1'de 1.186'ya karşı 1.177 ile `grid-01` seçildi. Kullanıcı eğitim için 42, 73 ve 101, demo için 42 tohumunu onayladı. Referans C, aynı tarifle eğitilecek seçili C’nin 42 tohumunu kullanır. Taslağın kaynak ağacı doğrulama koşularıyla eşleşti. Nihai reçeteye taban olarak güncel `main` (`8f337d0`) ve onun kaynak ağacı yazıldı. `read_test_protocol` ve `verify_inputs` resmî arşiv, özellik matrisi ve sıralı kataloglarla geçti. Kilit SHA-256 `32b9b79451dcd2458bfaf165ec081c0ca7266e33f5734d258ee9b4b44c679d3b`. `.venv/Scripts/python.exe -m pytest tests/test_assessment.py tests/test_validation_plan.py tests/test_cache.py tests/test_data.py` ile 20 test geçti. [Nihai reçete](configs/experiments/final.yaml) · [Doğrulama raporu](reports/validation.md) · [Kilit sözleşmesi](docs/decisions/0007-final-evaluation.md) | F15.01 reçeteyi içeren temiz commit'i sabitler. Nihai eğitim ve test puanlaması F15 kapsamındadır. |
+| Okul prototipi | F08.07, F15.01–F15.03 | Yerel `main` | Kullanıcı önceliği nihai model ve görülebilir çıktıya verdi. `cdbb087` kaynağında `python tools/train_final.py --output runs/final-seed-42` ile 17.070 satır ve 703 araçtan 300 adımlık seed 42 checkpoint'i üretildi. Koşu özeti ve kayıp eğrisi yerel `runs/final-seed-42/` dizininde. `python -m nive extract-features --partition test` 14.665 × 512 özellik üretti. İlk üç resmî sorguda C’nin doğru aracı 33., 1. ve 2. sırada bulundu. Kilit, biçim, lint ve tip kontrolleri geçti. `python -m pytest -q -p no:cacheprovider` ile 57 test geçti. [Arayüz ve çalıştırma](docs/demo.md#nihai-model-prototipi) | Örnek çıktı incelemesi ve gerekirse kısa test raporu. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -416,7 +430,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 - [x] F08.05 — Eşzamansız çıkarımı ekle. Karışık sıradaki gerçek istekleri senkron sonuçlarla karşılaştır. Eksik ve çift yazılan satırları reddet. *Önce F08.02, F08.04.*
 - [x] F08.06 — Değişen kaynak özeti ve kesik dosyada önbelleği reddet. Aynı girdide önbellek isabetini sına. *Önce F08.04.*
-- [ ] F08.07 — Toplu çıkarımda train için 17.070 × 512 ve test için 14.665 × 512 ham matrisi ayrı üret. *Önce F05.08, F08.06, F08.09.*
+- [x] F08.07 — Toplu çıkarımda train için 17.070 × 512 ve test için 14.665 × 512 ham matrisi ayrı üret. *Önce F05.08, F08.06, F08.09.*
 - [ ] F08.08 — Anahtar eşlemesini katalogla doğrula. Seçili train satırlarını yeniden çıkarıp fark ve kaynak tüketimini raporla. *Önce F08.07.*
 - [x] F08.09 — Özellik çıkarımı ve önbellek doğrulamasını CLI’a bağla. Salt doğrulamada model açılmadığını test et. *Önce F08.02, F08.06.*
 
@@ -628,9 +642,9 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F15 / A · Son eğitim
 
-- [ ] F15.01 — F14 kabulünün birleştiği temiz commit’i kaynak olarak sabitle. final.yaml, bağımlılık, arşiv, yöntem ve seed özetlerini denetle. Uyuşmazlıkta dur.
-- [ ] F15.02 — Tüm 17.070 normalize train vektöründen yeni ortalama üret. 703 kimliği ve test ayrıklığını yeniden doğrula. *Önce F15.01.*
-- [ ] F15.03 — Referans C tarifini sıfırdan seed 42 ile eğit. Adım ve ortalama özetlerini kaydet. *Önce F15.02.*
+- [x] F15.01 — F14 kabulünün birleştiği temiz commit’i kaynak olarak sabitle. final.yaml, bağımlılık, arşiv, yöntem ve seed özetlerini denetle. Uyuşmazlıkta dur.
+- [x] F15.02 — Tüm 17.070 normalize train vektöründen yeni ortalama üret. 703 kimliği ve test ayrıklığını yeniden doğrula. *Önce F15.01.*
+- [x] F15.03 — Referans C tarifini sıfırdan seed 42 ile eğit. Adım ve ortalama özetlerini kaydet. *Önce F15.02.*
 - [ ] F15.04 — Seçilmiş C tarifini planlı seed'lerle sıfırdan eğit. Özdeş koşuları manifest bağlantısıyla tekrar kullan. *Önce F15.02.*
 - [ ] F15.05 — Her checkpoint'i yeniden yükle. Temsil paritesi ve yalnız ilgili C indeksinin yenilenmesini sına. *Önce F15.03, F15.04.*
 
@@ -886,3 +900,5 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [ ] F23.04 — Sabit NiVe1303 A/B/C dönüşümlerini iki yönde çalıştır. Her yön içinde yöntemlerin aynı sorgu/galeri manifestini kullandığını ve hedef verinin eğitim istatistiklerini değiştirmediğini doğrula. *Önce F15.08, F23.03.*
 - [ ] F23.05 — Rank-1, Rank-5, MRR, sorgu/galeri sayıları ve eşleşmiş C−B farkını iki yön için ayrı raporla. Sıra kayıtlarından sonuçları yeniden say. *Önce F23.04.*
 - [ ] F23.06 — Her yönden sunulabilir bir isabet ve bir hata örneği seç. Yayımlama koşuluna göre gerçek görsel veya sayısal özet kullan. *Önce F23.05.*
+
+</details>

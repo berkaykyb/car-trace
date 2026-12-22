@@ -58,6 +58,25 @@ def _parser() -> argparse.ArgumentParser:
     report.add_argument("--against", type=Path, help="reference run for a paired comparison")
     report.add_argument("--bootstrap", type=int, default=2000, help="vehicle-level resample count")
     report.add_argument("--seed", type=int, default=42, help="bootstrap RNG seed")
+    evaluate = commands.add_parser("evaluate", help="search or score a catalog with A, B, or C")
+    evaluate.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    evaluate.add_argument("--train-cache", type=Path, default=Path("artifacts/features/train.npz"))
+    evaluate.add_argument("--test-cache", type=Path, default=Path("artifacts/features/test.npz"))
+    evaluate.add_argument("--partition", choices=("development", "test"), default="development")
+    evaluate.add_argument("--method", choices=("A", "B", "C"), required=True)
+    evaluate.add_argument("--checkpoint", type=Path, help="projection checkpoint for method C")
+    evaluate.add_argument(
+        "--protocol-lock", type=Path, help="approved final lock for the test split"
+    )
+    evaluate.add_argument("--validation-ids", type=int, default=140)
+    evaluate.add_argument("--split-seed", type=int, default=42)
+    evaluate.add_argument("--linear", action="store_true", help="development linear projection")
+    evaluate.add_argument(
+        "--no-center", action="store_true", help="development uncentered projection"
+    )
+    destination = evaluate.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--output", type=Path, help="new scored run directory")
+    destination.add_argument("--query-key", help="show the five candidates for one catalog query")
     for command, help_text in (
         ("run-baselines", "run A and B on identity-disjoint development queries"),
         ("train-dev", "train and validate the projection on official train features"),
@@ -258,6 +277,78 @@ def _features(
         return {"status": "created", **cache.manifest}
 
 
+def _evaluate(args: argparse.Namespace) -> dict[str, object]:
+    from nive.assessment import evaluate_catalog
+    from nive.cache import read_feature_cache, select_partition
+    from nive.protocol import read_test_protocol
+    from nive.splits import DEVELOPMENT_PROTOCOL, make_development_split
+    from nive.transforms import fit_center
+
+    lock = None
+    if args.partition == "test":
+        if args.protocol_lock is None:
+            raise CarTraceError(
+                "Test evaluation requires --protocol-lock from the approved final plan"
+            )
+        if args.linear or args.no_center:
+            raise CarTraceError("Test projection options must come from the final protocol lock")
+        lock = read_test_protocol(args.protocol_lock)
+    elif args.protocol_lock is not None:
+        raise CarTraceError("The final protocol lock applies only to the test partition")
+    if args.method == "C" and args.checkpoint is None:
+        raise CarTraceError("Method C requires --checkpoint")
+    if args.method != "C" and (args.checkpoint is not None or args.linear or args.no_center):
+        raise CarTraceError("Projection options apply only to method C")
+
+    with open_nive_archive(args.archive) as archive:
+        archive_id = archive.sha256
+        catalog = archive.catalog()
+        validate_catalog(catalog, expected_sizes=NIVE1303_SIZES)
+    train_rows = select_partition(catalog, "train")
+    train_cache = read_feature_cache(
+        args.train_cache, train_rows, archive_sha256=archive_id, partition="train"
+    )
+    feature_id = str(train_cache.manifest["features_sha256"])
+    if lock is None:
+        split = make_development_split(
+            train_rows, validation_ids=args.validation_ids, seed=args.split_seed
+        )
+        fit, query, gallery = split.fit, split.query, split.gallery
+        cache = train_cache
+    else:
+        fit = train_rows
+        test_rows = select_partition(catalog, "test")
+        query = tuple(row for row in test_rows if row.split is Split.QUERY)
+        gallery = tuple(row for row in test_rows if row.split is Split.GALLERY)
+        lock.verify_inputs(
+            archive_sha256=archive_id,
+            train_features_sha256=feature_id,
+            fit_sha256=catalog_sha256(fit),
+            query_sha256=catalog_sha256(query),
+            gallery_sha256=catalog_sha256(gallery),
+        )
+        cache = read_feature_cache(
+            args.test_cache, test_rows, archive_sha256=archive_id, partition="test"
+        )
+        if train_cache.manifest["encoder"] != cache.manifest["encoder"]:
+            raise CarTraceError("Training and test caches need the same encoder profile")
+    return evaluate_catalog(
+        cache.features,
+        query,
+        gallery,
+        fit_center(train_cache.features, fit),
+        feature_id=feature_id,
+        method=args.method,
+        protocol_id=lock.identity if lock is not None else DEVELOPMENT_PROTOCOL,
+        output=args.output,
+        query_key=args.query_key,
+        checkpoint=args.checkpoint,
+        center_inputs=lock.projection_center_inputs if lock is not None else not args.no_center,
+        linear=lock.projection_linear if lock is not None else args.linear,
+        expected_step=lock.projection_steps if lock is not None else None,
+    )
+
+
 def _run_training_command(args: argparse.Namespace) -> dict[str, object]:
     from nive.cache import read_feature_cache, select_partition
     from nive.development import run_development
@@ -328,6 +419,8 @@ def main(argv: list[str] | None = None) -> int:
             result = _report_run(
                 args.directory, args.protocol, args.against, args.bootstrap, args.seed
             )
+        elif args.command == "evaluate":
+            result = _evaluate(args)
         else:
             result = _run_training_command(args)
     except (CarTraceError, OSError) as exc:

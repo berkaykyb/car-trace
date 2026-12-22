@@ -46,6 +46,7 @@ def load_projection(
     feature_id: str,
     center_inputs: bool,
     linear: bool = False,
+    expected_step: int | None = None,
 ) -> ProjectionHead:
     """Load the local tensor checkpoint and require matching fit and input metadata."""
     try:
@@ -75,6 +76,8 @@ def load_projection(
         or not torch.equal(mean, torch.from_numpy(center.mean.copy()))
     ):
         raise CarTraceError("Invalid training step or fit mean in checkpoint")
+    if expected_step is not None and step != expected_step:
+        raise CarTraceError(f"Final protocol expects checkpoint step {expected_step}, got {step}")
     restore_projection_weights(model, checkpoint.get("state_dict"))
     model.eval()
     return model

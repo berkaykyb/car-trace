@@ -273,6 +273,26 @@ def test_development_run_writes_comparable_artifacts_and_safe_checkpoint(
         run = read_evaluation_run(directory / method)
         assert tuple(row.truth.image_key for row in run.ranks) == expected_keys
         assert all(row.truth.vehicle_id != 999 for row in run.ranks)
+        replay = tmp_path / f"replay-{method}"
+        evaluation = [
+            "evaluate",
+            "--archive",
+            str(archive_path),
+            "--train-cache",
+            str(train_cache),
+            "--validation-ids",
+            "3",
+            "--method",
+            method,
+        ]
+        if method == "C":
+            evaluation += ["--checkpoint", str(directory / "nive_mlp.pt")]
+        assert cli.main([*evaluation, "--output", str(replay)]) == 0
+        assert (replay / "predictions.csv").read_bytes() == (
+            directory / method / "predictions.csv"
+        ).read_bytes()
+        assert read_evaluation_run(replay).metrics == run.metrics
+        capsys.readouterr()
 
     checkpoint = torch.load(directory / "nive_mlp.pt", map_location="cpu", weights_only=True)
     assert checkpoint["fit_sha256"] == fit_center(raw, split.fit).fit_sha256

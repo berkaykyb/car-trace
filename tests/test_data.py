@@ -71,6 +71,32 @@ def test_catalog_round_robin_and_partition_rows(tmp_path: Path) -> None:
         assert rows == archive.catalog(seed=8)
 
 
+def test_gallery_upload_sidecars_leave_the_ordered_catalog_unchanged(tmp_path: Path) -> None:
+    path = tmp_path / "inner.zip"
+    write_zip(path)
+    with open_nive_archive(path, expected_sha256=None) as archive:
+        expected = archive.catalog()
+        assert archive.upload_sidecar_count == 0
+    with ZipFile(path, "a") as archive:
+        archive.writestr(GALLERY + ".baiduyun.uploading.cfg", b"upload metadata")
+    with open_nive_archive(path, expected_sha256=None) as archive:
+        assert archive.catalog() == expected
+        assert archive.upload_sidecar_count == 1
+
+
+@pytest.mark.parametrize(
+    "name", [GALLERY + ".cfg", GALLERY + "_missing.jpg.baiduyun.uploading.cfg"]
+)
+def test_rejects_unknown_or_unpaired_gallery_files(tmp_path: Path, name: str) -> None:
+    path = tmp_path / "inner.zip"
+    write_zip(path)
+    with ZipFile(path, "a") as archive:
+        archive.writestr(name, b"metadata")
+    with open_nive_archive(path, expected_sha256=None) as archive:
+        with pytest.raises(CarTraceError, match="Invalid image path"):
+            archive.catalog()
+
+
 @pytest.mark.parametrize(
     ("query", "gallery", "failure"),
     [

@@ -32,6 +32,13 @@ Bu dosya her oturum için çalışma yöntemini belirler. Görev, sahiplik, enge
 - İş bittikten sonra birleşimi ve dalın son commit'ini doğrula. Açık PR, çalışma ağacı veya birleşmemiş commit içermeyen bitmiş dalları yerelden ve uzak depodan sil. Son olarak main'in güncel ve temiz olduğunu doğrula.
 - Kullanıcının yetkilendirdiği Git işlemleriyle sınırlı kal. Habersiz push, yayın, geçmişi yeniden yazma, zorla gönderim veya yıkıcı temizleme yapma. Commit izni yoksa doğrulanmış değişiklikleri birlikte hazır tut ve devre açıkça yaz.
 
+## Sohbet bağlamı ve araç çıktıları
+
+- Oturum başlangıcındaki zorunlu kontrolleri yap. Görevle ilgili bölümleri ve kaynak dosyalarını hedefli oku. Daha önce incelenen bir dosyayı, güncelliğini etkileyen bir değişiklik varsa yeniden aç.
+- Bağımsız aramaları ve kontrolleri birlikte çalıştır. Diff için önce değişen dosyaların özetini al, ardından ilgili bölümleri incele. Başarılı testlerde komutu, sonucu ve test sayısını özetle. Hata varsa ilgili dosya, satır ve kısa hata bölümünü getir.
+- CI çalışıyorsa testlerin bitmesine makul süre tanı ve iki platformun sonucunu tek kontrolde al. Zorunlu kontrolleri tamamla. Aynı commit'in değişmeyen sonuçlarını veya başarılı iş günlüklerini tekrar getirme.
+- Arşiv, önbellek, ağırlık ve uzun koşu günlüklerini yerelde tut. Sohbette dosya yolu, koşu kimliği, sonuç özeti ve gerektiğinde ilgili hata bölümünü paylaş.
+
 ## Kod, veri ve deney standartları
 
 - Kod, sembol, modül ve yapılandırma anahtarları anlaşılır İngilizce, ekip belgeleri Türkçe ve UTF-8 olsun. Python arayüzlerini tiplerle belirt. Birim, matris şekli, sıralama ve hata davranışını sözleşmede açıkla.

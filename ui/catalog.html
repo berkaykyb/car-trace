@@ -30,7 +30,7 @@
             <h2 id="trace-output-title">Aday araçlar</h2>
             <p>Her araç için farklı görüntü kodundan en benzer fotoğraf.</p>
           </div>
-          <button id="trace-reveal" type="button" aria-pressed="false" disabled>Doğru eşleşmeyi göster</button>
+          <button id="trace-reveal" type="button" aria-pressed="false" aria-controls="trace-reference" disabled>Doğru eşleşmeyi göster</button>
         </div>
         <div class="trace-output-toolbar">
           <fieldset class="trace-methods">
@@ -41,7 +41,13 @@
           </fieldset>
           <p id="trace-status" role="status"></p>
         </div>
+        <section id="trace-reference" aria-label="Veri setindeki doğru araç" aria-live="polite" hidden></section>
         <div id="trace-results" aria-label="Aday sıraları" aria-busy="true"></div>
+        <details class="trace-explainer">
+          <summary>A, B ve C ne? Benzerlik skoru neyi anlatır?</summary>
+          <p><strong>A:</strong> Hazır OSNet özellikleri. <strong>B:</strong> Aynı özelliklerden eğitim ortalaması çıkarılır. <strong>C:</strong> B'nin özelliklerini bizim eğittiğimiz küçük ağ (MLP) yeniden temsil eder.</p>
+          <p>Yüksek skor, yöntemin iki fotoğrafı birbirine daha benzer bulduğunu gösterir. Gerçek eşleşme iki fotoğrafın araç kimliğiyle belirlenir.</p>
+        </details>
       </section>
     </div>
     ${summary}

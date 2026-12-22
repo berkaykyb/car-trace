@@ -10,7 +10,7 @@ uv run --locked --extra demo python app.py --final --open
 
 Windows'ta mevcut sanal ortamı kullanmak için `.venv/Scripts/python.exe app.py --final --open` çalıştırabilirsin. HTML, CSS, JavaScript ve sunucu `ui/` dizininde. `app.py` başlatıcıdır.
 
-Soldan bir sorgu veya hazır örnek seç. **Tüm yöntemler** B'yi de ekler. **Doğru eşleşmeyi göster** isabeti veya doğru aracın sırasını ekranda gösterir. Resmî ölçüm dosyaları doğrulandığında Rank‑1 ve Rank‑5 tablosu sonuçların altında açılır. Seed 42 ağırlıkları `runs/final-seed-42/` içindedir.
+Soldan bir sorgu veya hazır örnek seç. **Tüm yöntemler** B'yi de ekler. **Doğru eşleşmeyi göster**, veri setinde sorguyla aynı araç kimliğini taşıyan farklı kodlu bir galeri fotoğrafını açar. Doğru araç ilk beş adayın dışındaysa tam sırası da görünür. Resmî ölçüm dosyaları doğrulandığında Rank‑1 ve Rank‑5 tablosu sonuçların altında açılır. Seed 42 ağırlıkları `runs/final-seed-42/` içindedir.
 
 Yerel ağırlık veya test önbelleği eksikse aşağıdaki komutlarla üret. Var olan koşunun üzerine yazılmaz.
 

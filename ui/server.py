@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 from contextlib import ExitStack
+from html import escape
 from pathlib import Path
 
 from nive.assessment import load_method, prepare_catalog, query_truths
@@ -26,6 +27,38 @@ from nive.transforms import fit_center
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = ASSETS.parent
+
+
+def lookup_with_reference(catalog: DemoCatalog, position: int) -> dict[str, str]:
+    result = catalog.lookup(position)
+    if "error" in result:
+        return result
+    baseline = catalog.catalogs["A"]
+    query = baseline.queries[position]
+    # Read the labeled match only after the methods have ranked the gallery.
+    reference = next(
+        (
+            row
+            for row in baseline.index.records
+            if row.vehicle_id == query.vehicle_id and row.view_code != query.view_code
+        ),
+        None,
+    )
+    if reference is None:
+        result["reference"] = (
+            "<div><h3>Gerçek galeri eşleşmesi</h3><p>Uygun fotoğraf bulunamadı.</p></div>"
+        )
+        return result
+    try:
+        photo = catalog._photo(reference, "Doğru aracın galeri fotoğrafı")
+    except CarTraceError:
+        photo = "<p>Galeri fotoğrafı açılamadı.</p>"
+    result["reference"] = (
+        f"{photo}<div><h3>Gerçek galeri eşleşmesi</h3>"
+        f"<p>Araç {reference.vehicle_id} · Görüntü kodu {escape(reference.view_code)}</p>"
+        "<p>Bu eşleşme veri setindeki araç etiketine dayanır.</p></div>"
+    )
+    return result
 
 
 def load_final_catalog(
@@ -167,7 +200,7 @@ def main() -> None:
                     )
 
                 def lookup(position: int) -> dict[str, str]:
-                    return source.lookup(position)
+                    return lookup_with_reference(source, position)
 
                 gr.HTML(
                     html_template=(ASSETS / "catalog.html").read_text(encoding="utf-8"),

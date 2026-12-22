@@ -112,6 +112,22 @@
 .trace-methods input:checked + span { color: var(--accent); background: #fff; border-color: var(--edge); }
 .trace-methods input:focus-visible + span, .trace :focus-visible { outline: 2px solid #067264; outline-offset: 2px; }
 .trace #trace-status { font-size: 13px; color: var(--muted); }
+.trace #trace-reference {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid #a6d0bc;
+  border-radius: 10px;
+  background: var(--soft);
+}
+.trace #trace-reference .trace-photo { flex: 0 0 82px; }
+.trace #trace-reference h3 { margin: 0 0 3px; color: var(--accent); font-size: 15px; }
+.trace #trace-reference p { color: var(--muted); font-size: 13px; }
+.trace .trace-explainer { margin-top: 13px; color: var(--muted); font-size: 13px; }
+.trace .trace-explainer summary { color: var(--accent); cursor: pointer; font-weight: 650; }
+.trace .trace-explainer p { margin-top: 5px; }
 .trace #trace-results { display: grid; gap: 10px; }
 .trace #trace-results:empty[aria-busy="true"] { min-height: 160px; background: #f3f7f6; border-radius: 10px; }
 .trace .trace-method { min-width: 0; padding: 11px; border: 1px solid var(--edge); border-radius: 12px; background: #f7faf9; }

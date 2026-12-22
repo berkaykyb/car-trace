@@ -7,6 +7,7 @@ const random = find("#trace-random");
 const queryPhoto = find("#trace-query-photo");
 const methodOptions = Array.from(root.querySelectorAll(".trace-methods input"));
 const reveal = find("#trace-reveal");
+const reference = find("#trace-reference");
 const status = find("#trace-status");
 const results = find("#trace-results");
 const zoom = find("#trace-zoom");
@@ -20,6 +21,7 @@ function updateVisibility() {
   }
   const revealed = reveal.getAttribute("aria-pressed") === "true";
   root.dataset.reveal = String(revealed);
+  reference.hidden = !revealed;
   reveal.textContent = revealed ? "Doğru eşleşmeyi gizle" : "Doğru eşleşmeyi göster";
 }
 
@@ -27,6 +29,7 @@ async function refresh() {
   const request = ++revision;
   queryPhoto.replaceChildren();
   results.replaceChildren();
+  reference.replaceChildren();
   reveal.setAttribute("aria-pressed", "false");
   updateVisibility();
   reveal.disabled = true;
@@ -46,6 +49,7 @@ async function refresh() {
     }
     queryPhoto.innerHTML = payload.query;
     results.innerHTML = payload.panels;
+    reference.innerHTML = payload.reference;
     reveal.disabled = false;
     updateVisibility();
     status.textContent = "";

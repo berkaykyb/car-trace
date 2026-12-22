@@ -57,3 +57,38 @@ Her hücre üç tohum içeriyor. Değerler aritmetik ortalama ± örnek standart
 2. Rank-1 ortalaması `grid-01` için **%74,3108** (1.186 / 1.596), `grid-02` için **%73,7469** (1.177 / 1.596). **0,5639 yüzde puan** farkla `grid-01` seçildi. Rank-5 standart sapması ve sabit hücre önceliği ölçütlerine geçilmedi.
 
 Açıklayıcı karşılaştırma için sabit B yöntemi Rank-5'te **%93,9850** aldı. Seçilen hücrenin C−B ortalama Rank-5 farkı **+2,4436 yüzde puan**. MRR ve C−B farkı protokolde yorum için tutulur. F14.05–F14.07 kontrolleri seçilen ayarı üç tohumla kullanır. Nihai tarif onayı F14.09 kapsamındadır.
+
+## Doğrusal 128 boyutlu başlık · F14.05
+
+Doğrusal başlık üç tohumun tamamında MLP'den daha yüksek Rank-1 ve MRR verdi. Ortalama fark Rank-1 için **+2,3183 yüzde puan**, MRR için **+0,017767**. Birincil ölçüt Rank-5'te doğrusal başlık **%96,3659**, MLP **%96,4286** aldı. Doğrusal başlığın ortalama Rank-5 farkı **−0,0627 yüzde puan**. Kontrol sonucu doğrulama protokolündeki `grid-01` seçimini değiştirmiyor. [Kontrol deneylerinin protokolü](../docs/protocol/validation.md#seçim-sırası)
+
+### Deney ayarları ve doğrulama
+
+- `grid-01` ayarları, aynı eğitim ve doğrulama ayrımı, aynı özellik matrisi ve 42, 73, 101 tohumları kullanıldı. Eğitim reçetesinde yalnızca `linear` alanı değişti. Doğrusal başlık `512 → 128`, referans MLP `512 → 256 → 128`.
+- Özellik matrisinin SHA-256 özeti `73f3a5017d48c252c7fba1b86f63f5ef1d791a75d4c79d4624bea22d4c426a0d`. `train.npz` dosyasındaki matris, arşiv, sıralı katalog ve kodlayıcı profili ilk ızgaranın kayıtlarıyla eşleşti. Yeni koşuların kaynak commit'i `f8dac2acb1cab6c84394738a9cd0b92f84ae97e3`. Eğitim kaynakları ve `uv.lock` önceki ızgarayla aynı.
+- Dondurulmuş kontrol planının SHA-256 özeti `2cc9bae19a899b852c19ebd863c6847979caf29f2911fe8e86dcb15c2b4dc002`. Üç koşu da sıfır çıkış koduyla tamamlandı. 300 eğitim adımı ve 10 doğrulama kaydı doğrulandı. 300. adım değerleri sıralama dosyalarından yeniden hesaplandı.
+- A ve B'nin aday kimlikleri, sıraları ve metrikleri önceki ızgarayla aynı. Benzerlik değerlerinde en büyük mutlak fark `1,79 × 10⁻⁷` oldu. Her karşılaştırma aynı 532 doğrulama sorgusunu kullandı.
+
+Aynı ayarları yeniden üretmek için doğrulanmış eğitim önbelleğiyle her tohum için aşağıdaki komutu çalıştır. Her koşuya yeni bir çıktı dizini ver.
+
+```sh
+uv run --locked python -m nive train-dev --linear --seed 42 --split-seed 42 --validation-ids 140 --steps 300 --identities 64 --frames 4 --threads 2 --learning-rate 0.001 --weight-decay 0.001 --temperature 0.07 --validation-every 30 --checkpoint-every 30 --output runs/linear-seed-42-attempt-01
+```
+
+### Tohum bazında 300. adım
+
+Rank-1 ve Rank-5 yüzde, eşleşmiş farkları yüzde puan. MRR 0–1 aralığında. Farklar aynı tohumda doğrusal başlık eksi MLP olarak hesaplandı.
+
+| Tohum | Doğrusal Rank-1 (%) | Doğrusal Rank-5 (%) | Doğrusal MRR | MLP Rank-1 (%) | MLP Rank-5 (%) | MLP MRR | Δ Rank-1 (yp) | Δ Rank-5 (yp) | Δ MRR |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 76,3158 | 96,8045 | 0,852896 | 74,2481 | 96,2406 | 0,835488 | +2,0677 | +0,5639 | +0,017409 |
+| 73 | 78,0075 | 95,8647 | 0,861525 | 73,6842 | 96,4286 | 0,832955 | +4,3233 | −0,5639 | +0,028570 |
+| 101 | 75,5639 | 96,4286 | 0,848839 | 75,0000 | 96,6165 | 0,841516 | +0,5639 | −0,1880 | +0,007323 |
+
+| Yöntem | Rank-1 ortalama ± örnek SS | Rank-5 ortalama ± örnek SS | MRR ortalama ± örnek SS |
+|---|---:|---:|---:|
+| Doğrusal başlık | 76,6291 ± 1,2516 | 96,3659 ± 0,4730 | 0,854420 ± 0,006479 |
+| MLP (C) | 74,3108 ± 0,6601 | 96,4286 ± 0,1880 | 0,836653 ± 0,004398 |
+| Doğrusal − MLP | +2,3183 ± 1,8922 | −0,0627 ± 0,5743 | +0,017767 ± 0,010628 |
+
+Üç deneme `linear-seed-42-attempt-01`, `linear-seed-73-attempt-01` ve `linear-seed-101-attempt-01` kimlikleriyle kaydedildi. Kayıtlar ve ağırlıklar yerel `runs/f14-05-linear-control/` dizininde tutuluyor.

@@ -92,3 +92,37 @@ Rank-1 ve Rank-5 yüzde, eşleşmiş farkları yüzde puan. MRR 0–1 aralığı
 | Doğrusal − MLP | +2,3183 ± 1,8922 | −0,0627 ± 0,5743 | +0,017767 ± 0,010628 |
 
 Üç deneme `linear-seed-42-attempt-01`, `linear-seed-73-attempt-01` ve `linear-seed-101-attempt-01` kimlikleriyle kaydedildi. Kayıtlar ve ağırlıklar yerel `runs/f14-05-linear-control/` dizininde tutuluyor.
+
+## Merkezlemesiz MLP · F14.06
+
+Merkezleme kapatılınca üç tohumun tamamında Rank-1 ve MRR yükseldi. Ortalama Rank-1 farkı **+0,5639 yüzde puan**, MRR farkı **+0,002624** oldu. Birincil ölçüt Rank-5'te merkezlemesiz MLP **%96,1779**, merkezlemeli MLP **%96,4286** aldı. Ortalama fark **−0,2506 yüzde puan**. Kontrol sonucu `grid-01` seçimini değiştirmiyor. [Kontrol deneylerinin protokolü](../docs/protocol/validation.md#seçim-sırası)
+
+### Deney ayarları ve doğrulama
+
+- `grid-01` reçetesine karşı tek fark `center_inputs=false`. Eğitim ve doğrulamada OSNet vektörlerine L2 normalizasyonu uygulandı, ancak fit ortalaması çıkarılmadı. MLP mimarisi (512 → 256 → 128), L2 normalizasyonu, örnekleyici, optimizer, 300 adım ve 42, 73, 101 tohumları korundu. A ve B kontrol yöntemleri kendi dönüşümlerini kullanmaya devam etti.
+- Kaynak commit `9dc8ca270a151e617619aadfdebc947074afab73`. Eğitim kaynakları ve `uv.lock` önceki ızgarayla aynı. Eğitim matrisi özeti `73f3a5017d48c252c7fba1b86f63f5ef1d791a75d4c79d4624bea22d4c426a0d`. Arşiv, eğitim önbelleği, kodlayıcı ve fit/sorgu/galeri özetleri referans planla eşleşti.
+- Kontrol planının SHA-256 özeti `120d7c93b67aeabcff2bbce9cf4a1bdde1623318b22728669cea3fdb249cb8d5`. Üç koşu sıfır çıkış koduyla, 300 eğitim adımı ve on doğrulama kaydıyla tamamlandı. Son sonuçlar doğrulama sorgularının sıralama dosyalarından yeniden hesaplandı. A ve B aday kimlikleri, sıraları ve metrikleri referansla eşleşti. Benzerlik değerlerinde en büyük mutlak fark `1,79 × 10⁻⁷` oldu.
+
+Aynı ayarları yeniden üretmek için doğrulanmış eğitim önbelleğiyle komutu üç tohum için ayrı çıktı dizinlerinde çalıştır.
+
+```sh
+uv run --locked python -m nive train-dev --no-center --seed 42 --split-seed 42 --validation-ids 140 --steps 300 --identities 64 --frames 4 --threads 2 --learning-rate 0.001 --weight-decay 0.001 --temperature 0.07 --validation-every 30 --checkpoint-every 30 --output runs/uncentered-seed-42-attempt-01
+```
+
+### Tohum bazında 300. adım
+
+Her satır aynı 532 doğrulama sorgusunda mikro ortalamayı gösteriyor. Rank değerleri yüzde, Rank farkları yüzde puan ve MRR 0–1 ölçeğinde. Farklar aynı tohumda merkezlemesiz eksi merkezlemeli MLP olarak hesaplandı.
+
+| Tohum | Merkezlemesiz Rank-1 (%) | Merkezlemesiz Rank-5 (%) | Merkezlemesiz MRR | Merkezlemeli Rank-1 (%) | Merkezlemeli Rank-5 (%) | Merkezlemeli MRR | Δ Rank-1 (yp) | Δ Rank-5 (yp) | Δ MRR |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 74,4361 | 95,6767 | 0,835845 | 74,2481 | 96,2406 | 0,835488 | +0,1880 | −0,5639 | +0,000357 |
+| 73 | 75,0000 | 96,0526 | 0,840370 | 73,6842 | 96,4286 | 0,832955 | +1,3158 | −0,3759 | +0,007415 |
+| 101 | 75,1880 | 96,8045 | 0,841616 | 75,0000 | 96,6165 | 0,841516 | +0,1880 | +0,1880 | +0,000100 |
+
+| Yöntem | Rank-1 ortalama ± örnek SS | Rank-5 ortalama ± örnek SS | MRR ortalama ± örnek SS |
+|---|---:|---:|---:|
+| Merkezlemesiz MLP | 74,8747 ± 0,3913 | 96,1779 ± 0,5743 | 0,839277 ± 0,003037 |
+| Merkezlemeli MLP (C) | 74,3108 ± 0,6601 | 96,4286 ± 0,1880 | 0,836653 ± 0,004398 |
+| Merkezlemesiz − merkezlemeli | +0,5639 ± 0,6511 | −0,2506 ± 0,3913 | +0,002624 ± 0,004151 |
+
+`uncentered-seed-42-attempt-01`, `uncentered-seed-73-attempt-01` ve `uncentered-seed-101-attempt-01` kayıtları ve ağırlıkları yerel `runs/f14-06-no-center-control/` dizininde tutuluyor.

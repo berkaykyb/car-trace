@@ -135,6 +135,7 @@ def _validate_data(path: Path, *, decode: bool) -> dict[str, object]:
             "catalog_sha256": catalog_sha256(rows),
             "catalog_order": CATALOG_ORDER,
             "decoded_images": len(rows) if decode else 0,
+            "excluded_upload_sidecars": archive.upload_sidecar_count,
             **asdict(report),
         }
 

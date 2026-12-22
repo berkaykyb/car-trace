@@ -2,27 +2,27 @@
 
 ## Güncel durum
 
-**F14 doğrulama ızgarası gerçek veriyi bekliyor · Genel ilerleme %42,47**
+**F14 gerçek doğrulama koşularına hazırlık · Genel ilerleme %43,55**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 5 |
+| Tamamlanan faz | 6 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 79 |
-| Devam eden görev | 0 |
-| Bekleyen görev | 104 |
-| Engellenmiş görev | 3 |
-| Ön koşulları sağlanmış, sahipsiz görev | 4 |
-| Aktif fazlar | F02, F05, F14 |
+| Tamamlanan görev | 81 |
+| Devam eden görev | 1 |
+| Bekleyen görev | 103 |
+| Engellenmiş görev | 1 |
+| Ön koşulları sağlanmış, sahipsiz görev | 7 |
+| Aktif fazlar | F02, F14 |
 
-**Sıradaki uygulanabilir işler** [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Devam eden işler** Etkin geliştirme görevi yok.
+**Devam eden işler** [F14.03](#f14) kapsamında eğitim önbelleği ve ilk gerçek doğrulama koşusu hazırlanıyor.
 
-**Son çalışmalar** `run-validation` planlanan koşuları tek komutla yürütüyor ve her denemenin çıkış kodunu kaydediyor. Sentetik ızgarada bir deneme hata verirken diğer koşular tamamlandı. [Doğrulama deney planı](docs/protocol/validation.md)
+**Son çalışmalar** Resmî NiVe1303 arşivinin özeti eşleşti. 31.735 JPEG'in tamamı çözüldü ve resmî eğitim/test ayrımı doğrulandı. [Veri kabulü](docs/data.md)
 
-**Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
+**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
 ## Nasıl takip edilir?
 
@@ -45,8 +45,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
-| F05.01 | berkaykyb | `main` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
-| F14.03 | berkaykyb | `main` | — | Resmî NiVe1303 arşivi ve doğrulanmış eğitim önbelleği eksik. | Arşiv kabulünden sonra eğitim önbelleğini üret, `plan-validation` ve `run-validation` ile gerçek ızgarayı yürüt. |
+| F14.03 | berkaykyb | `main` | — | Resmî NiVe1303 arşivi ve eğitim önbelleği doğrulandı. | `plan-validation` ile girdileri sabitle, model seçimine ayrılan doğrulama koşularını kaydet. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -83,6 +82,9 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Doğrulama deney planı | F14.01 | berkaykyb / `docs/f14-01-validation-plan` | [PR #7](https://github.com/berkaykyb/car-trace/pull/7) ile sahiplik alındı. [Plan](docs/protocol/validation.md) dört hücreyi, üç tohumu, 300 adımı, eşitlik sırasını ve yeniden deneme kurallarını tanımlar. Örnek komut CLI ayrıştırıcısıyla doğrulandı. Yol haritası bağlantıları, bağımlılıkları, sahipliği ve sayımları kontrol edildi. | F14.02'de benzersiz koşu kimliklerini ve başlangıç kontrollerini hazırla. Gerçek ölçüm için NiVe1303 eğitim önbelleği gerekiyor. |
 | Doğrulama koşu planı ve giriş denetimi | F14.02 | berkaykyb / `feat/f14-02-validation-runs` | [PR #9](https://github.com/berkaykyb/car-trace/pull/9) ile sahiplik alındı. `uv run --locked pytest` ile 52 test geçti. Varsayılan ızgara 12 benzersiz kimlik üretti. Sentetik CLI eğitimi tamamlandı. Yanlış tohum, değişen eğitim önbelleği ve değişen fit/sorgu/galeri özetleri çıktıdan önce reddedildi. [Koşu kaydı kararı](docs/decisions/0008-validation-run-plan.md) | F14.03'te bütün ızgarayı yürüt ve deneme çıkış durumlarını ilişkilendir. Gerçek eğitim için resmî arşiv gerekiyor. |
 | Toplu ızgara hazırlığı | F14.03 | berkaykyb / `feat/f14-03-validation-grid` | `uv run --locked pytest` ile 52 test geçti. Sentetik ızgarada üç koşu tamamlandı ve bir kontrollü hata kaydedildi. Geçersiz plan ve mevcut çıktı dizini reddedildi. [Komut ve kayıt biçimi](docs/protocol/validation.md) | Resmî arşiv ve eğitim önbelleği hazır olduğunda gerçek kayıp ve doğrulama eğrilerini üret. |
+| NiVe1303 v1 faz kabulü | F05.01, F05.08, F05 | berkaykyb / `fix/nive1303-archive-acceptance` | `uv run --locked python -m nive validate-data --decode` ile yayıncı SHA-256 özeti ve 31.735 JPEG geçti. Bölüm adetleri 17.070 / 2.887 / 11.778, kimlik adetleri 703 / 600 / 600. Eğitim-test kesişimi ve uygun pozitifi eksik sorgu sayısı sıfır. Arşivdeki 95 galeri yan dosyası sayılarak dışlandı. [Yan dosya kararı](docs/decisions/0009-nive1303-upload-sidecars.md) | Gerçek eğitim önbelleği ve doğrulama koşuları. |
+| İlk birebir kopya denetimi | F06.02, F14.03 | berkaykyb / `fix/nive1303-archive-acceptance` | Yerel `runs/nive1303-v1-acceptance/exact-duplicates.json` kaydında 31.735 JPEG ve çözülen RGB piksel özeti karşılaştırıldı. Birebir aynı görüntü bulunmadı. Geliştirme ayrımı 563 fit ve 140 validation aracından, doğrulama 532 sorgu ve 2.928 galeri görüntüsünden oluştu. | F06.02 kapsamında yakın kopya adaylarını ayrı denetle. |
+| Gerçek eğitim özellikleri | F08.07, F14.03 | berkaykyb / `fix/nive1303-archive-acceptance` | `extract-features --partition train --requests 4` ve `verify-features --partition train` geçti. OpenVINO CPU ile 17.070 × 512 FP32 özellik üretildi. Matris özeti `73f3a5017d48c252c7fba1b86f63f5ef1d791a75d4c79d4624bea22d4c426a0d`. | Doğrulama koşusunu eğitim önbelleğiyle yürüt. Resmî test özellikleri F08.07 kapsamında ayrı üretilecek. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -302,7 +304,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F05 / A · Edinim ve güvenli okuma
 
-- [ ] F05.01 — [ENGEL] NiVe1303 v1 kaynağını ve atfını kaydet. İç arşivi yerel alana alıp SHA-256 değerini karşılaştır. *Önce F01.03.*
+- [x] F05.01 — NiVe1303 v1 kaynağını ve atfını kaydet. İç arşivi yerel alana alıp SHA-256 değerini karşılaştır. *Önce F01.03.*
 - [x] F05.02 — İç ZIP ve toplu ZIP için güvenli üye seçimini, boyut sınırlarını ve maske dışlamayı uygula. *Önce F03.06.*
 - [x] F05.03 — Dosya adlarını tam önekle ayrıştır. Göreli anahtar, bölüm ve sayısal kimlik çakışmalarını reddet. *Önce F05.02.*
 - [x] F05.04 — Grup sırası, iki bağımsız RNG ve dönüşümlü satır atamasıyla katalog oluştur. Sıralı anahtar özetini kaydet. *Önce F05.03.*
@@ -312,7 +314,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F05.05 — RGB decode, biçim, boyut, CRC ve yinelenen yol kontrollerini bozuk örneklerle sına. *Önce F05.03.*
 - [x] F05.06 — Eğitim ve test kimlik kesişimi ile query/gallery küme eşitliğini doğrulayan rapor üret. *Önce F05.04.*
 - [x] F05.07 — Her kodda uygun galeri kimliklerini ve her sorguda farklı kodlu pozitifleri say. Eksiklikte ölçümü durdur. *Önce F05.04.*
-- [ ] F05.08 — Tam arşivde kabul komutunu çalıştır. Bölüm bazında adet ve kimlik raporunu kaynak kaydıyla karşılaştır. *Önce F05.01, F05.09.*
+- [x] F05.08 — Tam arşivde kabul komutunu çalıştır. Bölüm bazında adet ve kimlik raporunu kaynak kaydıyla karşılaştır. *Önce F05.01, F05.09.*
 - [x] F05.09 — Veri kabulünü CLI üzerinden erişilebilir kıl. Başarı özeti ve bozuk arşivde sıfır dışı çıkışı iki ayrı çalıştırmayla doğrula. *Önce F05.05, F05.06, F05.07.*
 
 <a id="f06"></a>
@@ -586,7 +588,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 - [x] F14.01 — LR, sıcaklık, seed, adım bütçesi, eşitlik sırası ve geçersiz koşu politikasını validation planına yaz.
 - [x] F14.02 — Her ızgara hücresi için ayrı run kimliği ayır. Fit ve validation özetlerini başlangıçta denetle. *Önce F14.01.*
-- [ ] F14.03 — [ENGEL] Kilitli ızgarayı koş. Her denemenin loss ve validation eğrilerini ve çıkış durumunu sakla. *Önce F14.02.*
+- [ ] F14.03 — [DEVAM] Kilitli ızgarayı koş. Her denemenin loss ve validation eğrilerini ve çıkış durumunu sakla. *Önce F14.02.*
 - [ ] F14.04 — Seed bazlı tablo, ortalama ve örnek standart sapma üret. Önceden belirlenen seçim kuralını uygula. *Önce F14.03.*
 
 ### F14 / B · Kontrol deneyleri ve seçim

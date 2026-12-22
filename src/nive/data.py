@@ -31,6 +31,7 @@ _MAX_MEMBERS = 200_000
 _COPY_BLOCK = 1024 * 1024
 _IMAGE_PATH = re.compile(r"NiVe1303/(train|test/query|test/gallery)/([0-9]{1,9})/([^/]+)")
 _IMAGE_ROOTS = ("NiVe1303/train/", "NiVe1303/test/query/", "NiVe1303/test/gallery/")
+_UPLOAD_SIDECAR_SUFFIX = ".baiduyun.uploading.cfg"
 
 
 class Split(StrEnum):
@@ -105,11 +106,22 @@ class NiveArchive:
     members: dict[str, ZipInfo]
     sha256: str
 
+    def _is_upload_sidecar(self, name: str) -> bool:
+        return (
+            name.startswith("NiVe1303/test/gallery/")
+            and name.endswith(".jpg" + _UPLOAD_SIDECAR_SUFFIX)
+            and name.removesuffix(_UPLOAD_SIDECAR_SUFFIX) in self.members
+        )
+
+    @property
+    def upload_sidecar_count(self) -> int:
+        return sum(self._is_upload_sidecar(name) for name in self.members)
+
     def catalog(self, *, seed: int = 42) -> tuple[ImageRecord, ...]:
         groups: dict[tuple[Split, int], list[ImageRecord]] = {}
         identity_labels: dict[int, str] = {}
         for name, entry in self.members.items():
-            if not name.startswith(_IMAGE_ROOTS):
+            if not name.startswith(_IMAGE_ROOTS) or self._is_upload_sidecar(name):
                 continue
             match = _IMAGE_PATH.fullmatch(name)
             if match is None or not name.lower().endswith((".jpg", ".jpeg")):

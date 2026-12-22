@@ -18,9 +18,9 @@
 
 **Sıradaki uygulanabilir işler** [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Devam eden işler** [F14.03](#f14) kapsamında eğitim önbelleği ve ilk gerçek doğrulama koşusu hazırlanıyor.
+**Devam eden işler** [F14.03](#f14) doğrulama ızgarasında 12 koşunun ilki tamamlandı. Kalan 11 koşu bekliyor.
 
-**Son çalışmalar** Resmî NiVe1303 arşivinin özeti eşleşti. 31.735 JPEG'in tamamı çözüldü ve resmî eğitim/test ayrımı doğrulandı. [Veri kabulü](docs/data.md)
+**Son çalışmalar** Resmî NiVe1303 arşivinin özeti eşleşti ve 31.735 JPEG açıldı. İlk gerçek doğrulama koşusunda C'nin Rank-5 sonucu 512/532, B'nin sonucu 500/532 oldu. Sonuç tek tohuma ait. [Doğrulama planı](docs/protocol/validation.md)
 
 **Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -45,7 +45,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
-| F14.03 | berkaykyb | `main` | — | Resmî NiVe1303 arşivi ve eğitim önbelleği doğrulandı. | `plan-validation` ile girdileri sabitle, model seçimine ayrılan doğrulama koşularını kaydet. |
+| F14.03 | berkaykyb | `main` | — | Resmî arşiv, eğitim önbelleği ve ilk gerçek doğrulama koşusu doğrulandı. | Aynı plan ve kaynak sürümüyle kalan 11 koşuyu tamamla. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -85,6 +85,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | NiVe1303 v1 faz kabulü | F05.01, F05.08, F05 | berkaykyb / `fix/nive1303-archive-acceptance` | `uv run --locked python -m nive validate-data --decode` ile yayıncı SHA-256 özeti ve 31.735 JPEG geçti. Bölüm adetleri 17.070 / 2.887 / 11.778, kimlik adetleri 703 / 600 / 600. Eğitim-test kesişimi ve uygun pozitifi eksik sorgu sayısı sıfır. Arşivdeki 95 galeri yan dosyası sayılarak dışlandı. [Yan dosya kararı](docs/decisions/0009-nive1303-upload-sidecars.md) | Gerçek eğitim önbelleği ve doğrulama koşuları. |
 | İlk birebir kopya denetimi | F06.02, F14.03 | berkaykyb / `fix/nive1303-archive-acceptance` | Yerel `runs/nive1303-v1-acceptance/exact-duplicates.json` kaydında 31.735 JPEG ve çözülen RGB piksel özeti karşılaştırıldı. Birebir aynı görüntü bulunmadı. Geliştirme ayrımı 563 fit ve 140 validation aracından, doğrulama 532 sorgu ve 2.928 galeri görüntüsünden oluştu. | F06.02 kapsamında yakın kopya adaylarını ayrı denetle. |
 | Gerçek eğitim özellikleri | F08.07, F14.03 | berkaykyb / `fix/nive1303-archive-acceptance` | `extract-features --partition train --requests 4` ve `verify-features --partition train` geçti. OpenVINO CPU ile 17.070 × 512 FP32 özellik üretildi. Matris özeti `73f3a5017d48c252c7fba1b86f63f5ef1d791a75d4c79d4624bea22d4c426a0d`. | Doğrulama koşusunu eğitim önbelleğiyle yürüt. Resmî test özellikleri F08.07 kapsamında ayrı üretilecek. |
+| İlk gerçek doğrulama koşusu | F14.03 | berkaykyb / `fix/nive1303-archive-acceptance` | `plan-validation` ve `train-dev` ile `6cd7247` kaynak commit'inde 300 adım ve 10 doğrulama ölçümü tamamlandı. Yerel kayıt `runs/nive1303-v1-validation/grid-01-seed-42-attempt-01`. Plan özeti `b209f6d7b2d98477108250184159b90b050a86ba34d03b1a77a430945c56e0bc`. `report-run` ile 532 sorguda C−B Rank-5 farkı +2,26 yüzde puan, Rank-1 farkı −2,82 yüzde puan olarak doğrulandı. | Bu ilk tohumdur. Kalan 11 deney koşusunu tamamla, sonra F14.04 seçim kuralını uygula. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 

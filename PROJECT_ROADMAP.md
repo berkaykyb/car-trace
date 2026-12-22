@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**F14 doğrulama deneylerinin planlanması · Genel ilerleme %41,40**
+**F14 doğrulama koşularının hazırlanması · Genel ilerleme %41,94**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 5 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 77 |
-| Devam eden görev | 1 |
+| Tamamlanan görev | 78 |
+| Devam eden görev | 0 |
 | Bekleyen görev | 106 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 4 |
-| Aktif fazlar | F02, F05, F14 |
+| Ön koşulları sağlanmış, sahipsiz görev | 5 |
+| Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F14.02](#f14) koşu kimlikleri ve başlangıç denetimi, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Devam eden işler** [F14.01](#f14) doğrulama deney planı berkaykyb üzerinde.
+**Devam eden işler** Etkin geliştirme görevi yok.
 
-**Son çalışmalar** `evaluate` ile A/B/C araması tek sorguda ve toplu ölçümde aynı sıralayıcıyı kullanıyor. Sentetik testte kilitsiz veya uyuşmayan girdilerle test önbelleği açılamadı. [Arama ve değerlendirme rehberi](docs/retrieval.md)
+**Son çalışmalar** NiVe1303 doğrulaması için dört ayar, üç tohum, sabit adım bütçesi, model seçim sırası ve başarısız koşu işlemleri belgelendi. [Doğrulama deney planı](docs/protocol/validation.md)
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -46,7 +46,6 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
 | F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
-| F14.01 | berkaykyb | `docs/f14-01-validation-plan` | — | `docs/protocol/validation.md`, `PROJECT_ROADMAP.md` | Deney ızgarasını, seçim sırasını ve geçersiz koşu politikasını sonuçlardan önce kaydet. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -80,6 +79,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Küçük grup öğrenme kontrolü | F13.09 | berkaykyb / `feat/f13-training-checks` | `uv run --locked pytest` ile 49 test geçti. `check-learning` sentetik fit grubunda kaybı düşürdü. Doğrulama özellikleri değişince sonuç sabit kaldı. Yalnız görüntü kodunu ayıran özellikler ve yetersiz araç sayısı reddedildi. [Kontrol kararı](docs/decisions/0006-training-check.md) | Resmî arşiv ve eğitim önbelleği hazır olduğunda tanı çalıştırılabilir. |
 | Ortak değerlendirme rezervasyonu | F13.10 | berkaykyb / `feat/f13-10-evaluation` | F13.05 ve F13.09 [PR #4](https://github.com/berkaykyb/car-trace/pull/4) ile `a30f4e1` tabanına alındı. GitHub Windows ve Ubuntu kontrolleri geçti. | Geliştirme çıktısıyla pariteyi, geçerli kilitle sentetik testi ve kilitsiz testin erken reddini sına. |
 | Eğitim fazı kabulü | F13.10, F13 | berkaykyb / `feat/f13-10-evaluation` | [PR #5](https://github.com/berkaykyb/car-trace/pull/5) ile sahiplik alındı. `uv run --locked pytest` ile 50 test geçti. A/B/C aday kayıtları ve metrikleri geliştirme çıktısıyla eşleşti. Doğru kilit sentetik testi açtı. Kilitsiz ve yanlış galeri özetli istekler önbellekten önce, yanlış C adımı çıktıdan önce reddedildi. [Kilit sözleşmesi](docs/decisions/0007-final-evaluation.md) | Doğrulama deney planı F14.01. Resmî kilit ve test sonucu F14/F15 aşamalarında üretilecek. |
+| Doğrulama deney planı | F14.01 | berkaykyb / `docs/f14-01-validation-plan` | [PR #7](https://github.com/berkaykyb/car-trace/pull/7) ile sahiplik alındı. [Plan](docs/protocol/validation.md) dört hücreyi, üç tohumu, 300 adımı, eşitlik sırasını ve yeniden deneme kurallarını tanımlar. Örnek komut CLI ayrıştırıcısıyla doğrulandı. Yol haritası bağlantıları, bağımlılıkları, sahipliği ve sayımları kontrol edildi. | F14.02'de benzersiz koşu kimliklerini ve başlangıç kontrollerini hazırla. Gerçek ölçüm için NiVe1303 eğitim önbelleği gerekiyor. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -569,7 +569,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 |---|---|
 | Amaç | MLP seçimini test sonuçlarından bağımsız, denetlenebilir bir kurala bağlamak. |
 | Kapsam | Sınırlı arama, aynı seed'ler, karşılaştırmalar ve son ölçüm onayı. |
-| Teknik yaklaşım | Öneri 2 × 2 ızgara ve üç seed ile 12 koşu, üç ek kontrol için 9 koşu. Onaylanan bütçe sonuç görülmeden yazılır. |
+| Teknik yaklaşım | [Doğrulama planı](docs/protocol/validation.md) 2 × 2 ızgara ve üç seed ile 12 seçim koşusu, üç ek kontrol için 9 koşu tanımlar. |
 | Ön koşullar | [F13](#f13) |
 | Teknolojiler | PyTorch, NumPy, YAML, Matplotlib, Markdown |
 | Dosyalar | `configs/experiments/{grid,ablations,final}.yaml`, `docs/protocol/{validation,final}.md`, `reports/validation.md`, `runs/` |
@@ -581,7 +581,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F14 / A · Hiperparametre araması
 
-- [ ] F14.01 — [DEVAM] LR, sıcaklık, seed, adım bütçesi, eşitlik sırası ve geçersiz koşu politikasını validation planına yaz.
+- [x] F14.01 — LR, sıcaklık, seed, adım bütçesi, eşitlik sırası ve geçersiz koşu politikasını validation planına yaz.
 - [ ] F14.02 — Her ızgara hücresi için ayrı run kimliği ayır. Fit ve validation özetlerini başlangıçta denetle. *Önce F14.01.*
 - [ ] F14.03 — Kilitli ızgarayı koş. Her denemenin loss ve validation eğrilerini ve çıkış durumunu sakla. *Önce F14.02.*
 - [ ] F14.04 — Seed bazlı tablo, ortalama ve örnek standart sapma üret. Önceden belirlenen seçim kuralını uygula. *Önce F14.03.*

@@ -22,7 +22,7 @@
 
 **Son çalışmalar** `grid-01` ayarlarıyla çalıştırılan üç merkezlemesiz MLP koşusu tamamlandı. Merkezlemeli MLP'ye göre ortalama Rank-1 farkı +0,5639 yüzde puan, Rank-5 farkı −0,2506 yüzde puan oldu. [Merkezlemesiz MLP sonuçları](reports/validation.md#merkezlemesiz-mlp--f1406)
 
-**Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
+**Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
 ## Nasıl takip edilir?
 
@@ -46,7 +46,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
 
-Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
+Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki yerel commit akışını uygula.
 
 ### Devir ve kanıt geçmişi
 
@@ -88,6 +88,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Doğrulama ızgarasının karşılaştırılması | F14.04 | emiralpilhan / `docs/f14-04-validation-results` | `75ab962` tabanında [doğrulama raporu](reports/validation.md) ve yol haritası güncellendi. Python ile ZIP içindeki 12 koşunun plan ve manifest özetleri, 300 adımlı kayıp geçmişi, on doğrulama kaydı ve 300. adım metriklerinin ham sıralarla eşleşmesi doğrulandı. Rank-5 eşitliği ortalama Rank-1 ile çözüldü ve `grid-01` seçildi. Bağlantılar, görev sayımları ve `git diff --check` geçti. | Seçilen ayarı F14.05–F14.07 kontrol deneylerinde kullan. |
 | Doğrusal başlık kontrolü | F14.05 | emiralpilhan / `feat/f14-05-linear-control` | [PR #13](https://github.com/berkaykyb/car-trace/pull/13) sonrası `f8dac2a` tabanında özgün eğitim önbelleği doğrulandı. Doğrusal plan özeti `2cc9bae19a899b852c19ebd863c6847979caf29f2911fe8e86dcb15c2b4dc002`. Üç tohumun her birinde 300 eğitim adımı ve 10 doğrulama kaydı denetlendi. Son metrikler ham sıralarla eşleşti. [Doğrulama raporu](reports/validation.md) ve yol haritası kontrolleri geçti. | F14.06 merkezlemesiz MLP kontrolünü seçilen ayar ve aynı üç tohumla çalıştır. |
 | Merkezlemesiz MLP kontrolü | F14.06 | emiralpilhan / `feat/f14-06-no-center-control` | [PR #14](https://github.com/berkaykyb/car-trace/pull/14) sonrası `9dc8ca2` tabanında üç koşu tamamlandı. Kontrol planı özeti `120d7c93b67aeabcff2bbce9cf4a1bdde1623318b22728669cea3fdb249cb8d5`. Yalnızca `center_inputs` değişti. 300 adım, on doğrulama kaydı, son sıralamalar, [rapor](reports/validation.md#merkezlemesiz-mlp--f1406) ve yol haritası doğrulandı. | F14.07 tekrarsız örnekleme kontrolünü `grid-01` ayarları ve aynı üç tohumla çalıştır. |
+| Yerel commit ve doğrulama akışı | F02.06, F02.07, F03.06–F03.08 | emiralpilhan / yerel main | e2bd23b tabanında zorunlu PR akışı ve Windows/Ubuntu GitHub Actions matrisi kaldırıldı. Kurulumdaki yerel kontroller korundu. Açık görevlerin kapsamı yeni yerel akışa uyarlandı. | Yerel belge örneği ve yol haritası denetim aracı. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -99,7 +100,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 |---|---|---|---:|
 | [F01](#f01) | Kapsam ve teknik kararlar | Yok | 8 |
 | [F02](#f02) | Git deposu ve ekip altyapısı | Yok | 7 |
-| [F03](#f03) | Taşınabilir ortam ve kalite kontrolleri | F02.04, CI için ortak depo | 8 |
+| [F03](#f03) | Taşınabilir ortam ve kalite kontrolleri | F02.04 | 8 |
 | [F04](#f04) | Paket sınırları ve çalışma sözleşmeleri | [F01](#f01), [F03](#f03) | 8 |
 | [F05](#f05) | NiVe1303 edinimi ve veri bütünlüğü | F01.03, F03.06 | 9 |
 | [F06](#f06) | EDA ve sızıntısız geliştirme ayrımı | [F05](#f05) | 8 |
@@ -202,16 +203,16 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Alan | Açıklama |
 |---|---|
 | Amaç | İki kişinin aynı ana daldan birbirinin işini devralabilmesini sağlamak. |
-| Kapsam | Yerel Git, GitHub, dışlama kuralları, inceleme ve görev sahipliği. |
+| Kapsam | Yerel Git, GitHub, dışlama kuralları ve görev kayıtları. |
 | Teknik yaklaşım | Önce mevcut kökü ve olası uzaktaki geçmişi incele. İlk kayıt yalnız güvenli dosyaları içersin. Yayın ve uzak depo işlemleri verilen yetki sınırında yapılır. |
 | Ön koşullar | Yok |
 | Teknolojiler | Git, GitHub, Markdown, Conventional Commits |
-| Dosyalar | `.gitignore`, `.gitattributes`, `.editorconfig`, `.github/pull_request_template.md`, `CONTRIBUTING.md`, `README.md` |
+| Dosyalar | `.gitignore`, `.gitattributes`, `.editorconfig`, `CONTRIBUTING.md`, `README.md` |
 | Paralel işler | F01 ile bağımsız. İlk main geçmişini tek kişi oluştursun. Diğeri dışlama örneklerini inceleyebilir. |
 | Riskler | Yanlış dizinde git init, ham veriyi ilk commit'e alma, özel deponun dışarı açılması. |
-| Beklenen çıktı | İzlenebilir main, küçük PR akışı, çalışan görev devri. |
-| Test ve doğrulama | git check-ignore ile örnek veri ve sırları, git ls-files ile izlenenleri kontrol et. İkinci klonda ilk PR akışını doğrula. |
-| Tamamlanma kriteri (DoD) | İki geliştiricinin erişimi ve dal koruma ya da eşdeğer inceleme kuralı doğrulanmış. İlk ortak kayıt temiz. |
+| Beklenen çıktı | İzlenebilir main ve anlamlı adımları kaydeden yerel commit geçmişi. |
+| Test ve doğrulama | git check-ignore ile örnek veri ve sırları, git ls-files ile izlenenleri kontrol et. Temiz bir klonda yerel commit akışını doğrula. |
+| Tamamlanma kriteri (DoD) | Depo erişimi ve temel yerel Git akışı doğrulanmış. İlk ortak kayıt temiz. |
 
 ### F02 / A · Yerel başlangıç
 
@@ -223,8 +224,8 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 ### F02 / B · Ortak çalışma alanı
 
 - [ ] F02.05 — [ENGEL] Yetkili GitHub deposunda görünürlük, origin, main ve iki geliştiricinin rollerini doğrula. *Önce F02.04.*
-- [ ] F02.06 — PR şablonuna görev, test, veri etkisi, doküman ve geri dönüş alanlarını ekle. CONTRIBUTING içinde kalıcı kurallara bağlan. *Önce F02.05.*
-- [ ] F02.07 — İkinci klonda örnek bir belge PR'ı üzerinden görev rezervasyonu, inceleme ve birleşim sonrası sayımı doğrula. *Önce F02.06.*
+- [ ] F02.06 — Yerel commit ve görev kaydı örneğini CONTRIBUTING içinde belgele. *Önce F02.05.*
+- [ ] F02.07 — Temiz bir klonda örnek belge değişikliği, yerel commit ve yol haritası sayımını doğrula. *Önce F02.06.*
 
 <a id="f03"></a>
 ## F03 · Taşınabilir ortam ve kalite kontrolleri
@@ -232,12 +233,12 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Alan | Açıklama |
 |---|---|
 | Amaç | Temiz bir makinede aynı çekirdek bağımlılıkları çözebilmek. |
-| Kapsam | Python, CPU paketleri, geliştirici araçları ve hafif CI. |
-| Teknik yaklaşım | Referans sürümlerini aday kabul et. GUI ve geliştirme gruplarını çekirdekten ayır. Gerçek veriyi CI'a aktarma. |
-| Ön koşullar | Yerel ortam için F02.04. Birleşim kontrolünün ekipçe denenmesi için F02.07. |
-| Teknolojiler | Python 3.12, uv, PyTorch CPU, OpenVINO, Ruff, mypy, pytest, GitHub Actions |
-| Dosyalar | `pyproject.toml`, `uv.lock`, `.python-version`, `src/nive/__init__.py`, `.github/workflows/ci.yml`, `docs/setup.md`, `tools/check_roadmap.py` |
-| Paralel işler | F01 ile paralel. Bağımlılık dosyalarını tek geliştirici düzenlerken diğeri işletim sistemi matrisini hazırlayabilir. |
+| Kapsam | Python, CPU paketleri, geliştirici araçları ve yerel kontroller. |
+| Teknik yaklaşım | Referans sürümlerini aday kabul et. GUI ve geliştirme gruplarını çekirdekten ayır. Gerçek veriyi Git dışında tut. |
+| Ön koşullar | Yerel ortam için F02.04. Yerel commit akışını denemek için F02.07. |
+| Teknolojiler | Python 3.12, uv, PyTorch CPU, OpenVINO, Ruff, mypy, pytest |
+| Dosyalar | `pyproject.toml`, `uv.lock`, `.python-version`, `src/nive/__init__.py`, `docs/setup.md`, `tools/check_roadmap.py` |
+| Paralel işler | F01 ile paralel. Bağımlılık kilidi ile kurulum rehberini birlikte doğrula. |
 | Riskler | Uyumsuz wheel, GPU paketlerinin yanlışlıkla kurulması, Python yama sürümünün bulunamaması. |
 | Beklenen çıktı | Kilitli CPU kurulumu ve iki sistemde hızlı doğrulama. |
 | Test ve doğrulama | Boş ortamlarda kilitle eşitle, sürümleri ve cihazı yazdır, import ile tensör duman testini çalıştır. |
@@ -253,9 +254,9 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 ### F03 / B · Otomatik kontroller
 
 - [x] F03.05 — Ruff biçim ve lint, mypy ve pytest ayarlarını merkezileştir. Test işaretlerini kaydet. *Önce F03.03.*
-- [x] F03.06 — GitHub Actions matrisinde salt okunur izinlerle kilidi, biçimi, tipleri ve hızlı testleri kontrol et. *Önce F03.04, F03.05.*
-- [ ] F03.07 — Her iki sistemde temiz kurulum kayıtlarını karşılaştır. Başarısız kontrolün PR birleşimini durdurduğunu doğrula. *Önce F02.07, F03.06.*
-- [ ] F03.08 — Yol haritası için benzersiz kimlik, geçerli bağımlılık, döngü, durum sayımı ve sahiplik denetimini CI’a ekle. Bozuk örnekle sınayıp doğrula. *Önce F03.06.*
+- [x] F03.06 — Kilit, biçim, tip ve hızlı test komutlarını doğrula. Windows ve Ubuntu matrisinin ilk çalışması devir kaydında, güncel komutlar yerel kurulum rehberinde yer alır. *Önce F03.04, F03.05.*
+- [ ] F03.07 — Her iki sistemde temiz kurulum kayıtlarını karşılaştır. Yerel doğrulama sonuçlarını kurulum rehberine kaydet. *Önce F02.07, F03.06.*
+- [ ] F03.08 — Yol haritası için benzersiz kimlik, geçerli bağımlılık, döngü, durum sayımı ve sahiplik denetimini yerel bir komut olarak ekle. Bozuk örnekle sınayıp doğrula. *Önce F03.06.*
 
 <a id="f04"></a>
 ## F04 · Paket sınırları ve çalışma sözleşmeleri
@@ -763,10 +764,10 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 |---|---|
 | Amaç | Teslim adayını temiz ortamlarda kırılma ve gerilemelere karşı sınamak. |
 | Kapsam | Unit, integration, end-to-end, güvenlik, doküman uyumu ve refactoring. |
-| Teknik yaklaşım | Hızlı CI sentetik veri kullanır. Tam veri ve model yerel kabul testinde kalır. İkinci bilgisayar sonuçlarını bağımsız bir geliştirici doğrular. |
+| Teknik yaklaşım | Yerel hızlı testler sentetik veri kullanır. Tam veri ve model yerel kabul testinde kalır. İkinci bilgisayar sonuçlarını bağımsız bir geliştirici doğrular. |
 | Ön koşullar | [F16](#f16), [F17](#f17), [F19](#f19) |
-| Teknolojiler | pytest, Ruff, mypy, GitHub Actions, uv, Git |
-| Dosyalar | `tests/{unit,integration,e2e}/`, `.github/workflows/ci.yml`, `reports/acceptance.md`, `src/nive/` |
+| Teknolojiler | pytest, Ruff, mypy, uv, Git |
+| Dosyalar | `tests/{unit,integration,e2e}/`, `reports/acceptance.md`, `src/nive/` |
 | Paralel işler | Test matrisi iki bilgisayara bölünebilir. Aynı çekirdek dosyada eşzamanlı refactoring yapma. |
 | Riskler | Sessizce atlanan test, ağ bağımlılığı, ikinci bilgisayarda eşik dışı fark, refactoring sonrası değişen sıra. |
 | Beklenen çıktı | Temiz kurulum ve kabul raporu, doğrulanmış hata yolları, kapatılmış kritik kusurlar. |
@@ -782,7 +783,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F20 / B · Kalite ve ikinci bilgisayar
 
-- [ ] F20.05 — Ortak kod tekrarlarını ve gereksiz bağımlılıkları gider. Davranış değişikliklerini ayrı PR'a ayır. *Önce F20.02, F20.03, F20.04.*
+- [ ] F20.05 — Ortak kod tekrarlarını ve gereksiz bağımlılıkları gider. Davranış değişikliklerini ayrı yerel commit'lere al. *Önce F20.02, F20.03, F20.04.*
 - [ ] F20.06 — Biçim, lint, tip ve bütün test gruplarını çalıştır. Atlanan gerçek veri kontrollerini ayrı listele ve yerelde tamamla. *Önce F20.05.*
 - [ ] F20.07 — İkinci geliştirici temiz klonda kilitli tarifi aynen tekrarlasın. Çalıştırma ve ortam farklarını kaydet. Yeni ayar seçme. *Önce F20.06.*
 - [ ] F20.08 — Sorgu bazında sıra ve skor farklarını incele. Regresyonları düzeltip etkilenen kabul adımlarını tekrarla. *Önce F20.07.*
@@ -834,12 +835,12 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Paralel işler | Bir kişi temiz klon ve dosya denetimi yaparken diğeri çevrimdışı sunumu prova edebilir. |
 | Riskler | Yanlış etiket, eski checkpoint, kişisel yol veya ham verinin geçmişte kalması, çalışmayan demo. |
 | Beklenen çıktı | Kontrol edilmiş sürüm, teslim envanteri, yayın veya yetkili yerel teslim kaydı. |
-| Test ve doğrulama | Aday commit üzerinde CI ve yerel kabul kanıtlarını kontrol et. Manifest özetlerini yeniden doğrula. Canlı ve yedek sunumu aç. |
+| Test ve doğrulama | Aday commit üzerinde yerel kalite ve kabul kanıtlarını kontrol et. Manifest özetlerini yeniden doğrula. Canlı ve yedek sunumu aç. |
 | Tamamlanma kriteri (DoD) | Tüm zorunlu kabul kanıtları iki kişi tarafından doğrulanmış. Teslim paketi erişilebilir, kaynak sürümü belli ve ilerleme doğru. |
 
 ### F22 / A · Sürüm adayı
 
-- [ ] F22.01 — Birleşmiş main üzerinde aday SHA'yı belirle. Açık PR ve kusurları görev kayıtlarıyla karşılaştır.
+- [ ] F22.01 — Birleşmiş main üzerinde aday SHA'yı belirle. Açık işleri ve kusurları görev kayıtlarıyla karşılaştır.
 - [ ] F22.02 — Ham veri, kişisel görüntü, sır, makine yolu ve büyük ağırlıklar için dosya ve Git geçmişi denetimi yap. *Önce F22.01.*
 - [ ] F22.03 — Temiz klonda aday sürümün hızlı testlerini ve yerel kabul kanıtlarını doğrula. Eksik kontrolleri çalıştır. *Önce F22.01.*
 - [ ] F22.04 — Çevrimdışı demo, yedek görseller ve sunum açılışını iki geliştiriciyle prova et. *Önce F22.01.*

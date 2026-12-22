@@ -10,33 +10,28 @@ Bu dosya her oturum için çalışma yöntemini belirler. Görev, sahiplik, enge
 4. Gerçek dosya ağacını, ilgili kaynakları, testleri, yapılandırmayı, kilidi ve dokümanları incele. Planlanan dizinleri var sayma.
 5. Git kökünü, aktif dalı, yerel değişiklikleri, uzaktaki dal bağlantısını ve son commit'leri kontrol et. Başlangıç için `git rev-parse --show-toplevel`, `git status --short --branch`, `git branch -vv`, `git log -5 --oneline`, `git diff` ve `git diff --cached` kullan. Depo veya commit yoksa bunu belirt. Git kurulumuna yalnız ilgili görev yetkiliyse geç.
 6. İlgili kapalı görevleri gerçek davranış, test, karar ve kanıtla karşılaştır. Eksik yerel büyük dosya tek başına kusur sayılmaz. Manifest ve üretim yolunu denetle. Doğrulanmış tutarsızlıkta geçmişi koruyarak görevi yeniden aç, bağımlı işleri incele.
-7. Aktif sahipleri, engelleri, ön koşulları, açık PR'ları ve aynı dosyaya yazacak dalları belirle. Uzak duruma erişemiyorsan son doğrulanmış commit'i ve belirsizliği kaydet.
+7. İlgili görevlerin engellerini ve ön koşullarını denetle. Uzak durum görev için gerekliyse son doğrulanmış commit'i kontrol et.
 8. Kullanıcının belirttiği görevi veya yetkilendirilmiş sıradaki uygun işi seç. Eksik bağımlılığı atlama. Bağımsız çalışmaya devam et. Görev kimliği yoksa önce kapsamı, kabul ölçütünü ve bağımlılıkları yol haritasına ekle.
-9. Görevi aşağıdaki sahiplik yöntemiyle üstlen. En küçük tutarlı değişikliği uygula. Mevcut API'leri ve kullanıcıya ait çalışmayı koru.
+9. Görevi aşağıdaki yerel Git akışına göre üstlen. En küçük tutarlı değişikliği uygula. Mevcut API'leri ve kullanıcıya ait çalışmayı koru.
 10. Değişikliğe uygun kontrolleri çalıştır. Hata varsa nedenini araştır, düzelt ve tekrar sına. Çalıştırılamayan kontrolü gerekçesiyle açıkça belirt.
 11. Yalnız uygulanan, doğrulanan ve kabul edilen işleri işaretle. Gerekli test eksikse görev açık kalır. Engeli, çözüm koşulunu ve devralınabilir sonraki adımı yaz.
 12. Yol haritasının kurallarına göre görevleri ve fazları yeniden say. Yüzdeyi, aktif fazları, hazır görevleri, son değişiklikleri ve teknik borçları aynı değişiklikte güncelle.
 13. Teknik kararı gerekçesiyle kaydet. Devir geçmişine dosya, test komutu ve sonucu, PR veya commit, gerekiyorsa run ve manifest referansını ekle. Üretilmemiş bir commit kimliği yazma.
 14. Son diff ve izlenecek dosyaları gözden geçir. Türkçe özette görev kimlikleri, değişiklik, doğrulama, açık risk, commit/push durumu ve uygulanabilir sonraki işleri bildir.
 
-## İki geliştiricinin ortak Git akışı
+## Yerel Git akışı
 
-- `main` birleşmiş ve doğrulanmış tabandır. Kısa ömürlü `feat/f09-03-group-candidates`, `fix/f08-05-row-order`, `docs/f01-02-sources` gibi görev dalları kullan. Her görevde bir sorumlu ve diğer geliştirici inceleyen olur. Sahibi GitHub kullanıcı adıyla kaydet. Yapay zekâ oturumunu bağımsız geliştirici gibi yazma.
-- GitHub erişimi ve yetkisi olduğunda önce `git fetch --prune origin` ile güncel durumu al. Temiz yerel main'i `git pull --ff-only` ile eşitle. Kirli ağaçta dal değiştirme, başka çalışmayı kaybetme veya otomatik stash yapma. Ayrışmış geçmişte farkı incele, zorla güncelleme yapma.
-- **Sahipliği görünür kıl.** Yeni işi almadan önce güncel main ve açık PR'larda aynı kimliği ara. Yol haritasındaki aktif kayda kimliği, sahibi, iş dalını, varsa PR'ı ve ortak dosyaları yaz. Küçük ve çakışmasız işler için sahiplik kaydını ilgili işin PR'ında tut. Birden fazla geliştiricinin aynı görevi üstlenme riski varsa önce ortak rezervasyonu netleştir.
-- Ortak depo kurulurken ilk sahipliği yol haritasının tek ortak kopyasında belirle. Uzak erişim yoksa mevcut sahipliğin kapsamını koru. Yerel hazırlığı küresel rezervasyon olarak sunma. Başkasının işini yalnız kayda geçirilen devirle al. Devirde eski dalı, son güvenli commit'i, eksik kontrolü ve yeni sahibi belirt.
-- İş dalını güncel main'den aç. İlişkili küçük işleri bir PR'da topla ve doğrulanan değişiklikleri ayrı commit'lerde sakla. Paylaşılan `pyproject.toml`, `uv.lock`, CLI kayıtları ve temel yapılandırma için tek yazıcı belirle. Diğer kişi ayrık modül, test veya belgeyi yürütür.
-- [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) kullan. Her doğrulanmış, tek amaçlı değişikliği ayrı commit'e al. Başlığı kısa, anlaşılır İngilizce ve emir kipinde yaz. Örneğin `feat: rank vehicle candidates` veya `fix: reject invalid feature vectors`. Değişiklik türüne göre `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci` veya `chore` seç. Görev kimliklerini gerektiğinde commit gövdesine ekle. Uyumsuz sözleşme değişimini `!` ve geçiş notuyla açıkla.
-- Tamamlanma işareti, test, ilgili kod veya belge ve güncel özet aynı commit'te olmalı. PR açıklamasında görev kimliklerini, gerekçeyi, kontrol sonuçlarını, veri/model etkisini ve geri dönüş yolunu belirt. İkinci geliştirici diff ve test kanıtını inceler. Gerekli CI kontrollerinden sonra squash merge tercih edilir. Birleşmemiş dalda kapalı görünen iş main için tamamlanmış sayılmaz.
-- PR birleşmeden güncel main ile eşitle. Yol haritası çakışmasında tüm dosyayı tek taraftan alma. Kimlik bazında iki taraftaki değişiklikleri, sahipleri ve devir satırlarını koru. Özet ve faz dizinini yeniden hesapla. Kilit çakışmasında önce bağımlılık kararlarını uzlaştır, kilidi araçla tekrar üret. Etkilenen testleri yinele.
-- İş bittikten sonra birleşimi ve dalın son commit'ini doğrula. Açık PR, çalışma ağacı veya birleşmemiş commit içermeyen bitmiş dalları yerelden ve uzak depodan sil. Son olarak main'in güncel ve temiz olduğunu doğrula.
-- Kullanıcının yetkilendirdiği Git işlemleriyle sınırlı kal. Habersiz push, yayın, geçmişi yeniden yazma, zorla gönderim veya yıkıcı temizleme yapma. Commit izni yoksa doğrulanmış değişiklikleri birlikte hazır tut ve devre açıkça yaz.
+- Yeni işe geçmeden önce dalı, durumu ve son commit'leri denetle. Uzak değişiklikleri almak gerektiğinde güncel main ile yalnız fast-forward eşitle. Kirli çalışma ağacındaki kullanıcı değişikliklerini koru.
+- Doğrulanmış her anlamlı adımın sonunda kapsamı küçük bir yerel commit oluştur. Belge ve kod işleri aynı yaklaşımı izler. Görev kimliğini ve doğrulama sonucunu gerektiğinde yol haritasına ekle.
+- Conventional Commits kullan. Commit başlığı kısa, anlaşılır İngilizce ve emir kipinde olsun.
+- PR ve uzak depoya gönderim için kullanıcının açık isteği gerekir. Git geçmişini yeniden yazma veya yıkıcı temizlik yapma.
+- Tamamlanma işaretini, ilgili değişikliği ve doğrulama kaydını aynı commit'te tut.
 
 ## Sohbet bağlamı ve araç çıktıları
 
 - Oturum başlangıcındaki zorunlu kontrolleri yap. Görevle ilgili bölümleri ve kaynak dosyalarını hedefli oku. Daha önce incelenen bir dosyayı, güncelliğini etkileyen bir değişiklik varsa yeniden aç.
 - Bağımsız aramaları ve kontrolleri birlikte çalıştır. Diff için önce değişen dosyaların özetini al, ardından ilgili bölümleri incele. Başarılı testlerde komutu, sonucu ve test sayısını özetle. Hata varsa ilgili dosya, satır ve kısa hata bölümünü getir.
-- CI çalışıyorsa testlerin bitmesine makul süre tanı ve iki platformun sonucunu tek kontrolde al. Zorunlu kontrolleri tamamla. Aynı commit'in değişmeyen sonuçlarını veya başarılı iş günlüklerini tekrar getirme.
+- Değişiklik için gereken kontrolleri yerelde çalıştır. Başarılı günlükleri tekrar getirme. Değişmeyen bir sonucu yeniden denetleme.
 - Arşiv, önbellek, ağırlık ve uzun koşu günlüklerini yerelde tut. Sohbette dosya yolu, koşu kimliği, sonuç özeti ve gerektiğinde ilgili hata bölümünü paylaş.
 
 ## Kod, veri ve deney standartları
@@ -50,7 +45,7 @@ Bu dosya her oturum için çalışma yöntemini belirler. Görev, sahiplik, enge
 - Her deney için seed'leri, kod sürümünü, etkin ayarları, kilit/veri/split/model özetlerini, cihazı, ham tahminleri ve hesaplanan metrikleri ilişkilendir. Eski koşu üzerine yazma. Referans değerlerini uygulamada sonuç veya test eşiği olarak kullanma.
 - Davranışı, lisansı, veri protokolünü veya mimariyi etkileyen kararı `docs/decisions/NNNN-short-name.md` içinde bağlam, seçenekler, gerekçe, sonuç ve onayla kaydet. Önceki kararı yeni kayda bağla. Referansla çelişen önemli değişiklik için kullanıcının onayını bekle. Durum bilgisini karar dosyasına kopyalama.
 
-## Birleşim öncesi doğrulama
+## Commit öncesi yerel doğrulama
 
 Mevcut araçları önce depodan doğrula. Aşağıdaki komutlar ilgili altyapı kurulduğunda geçerlidir. Eksik araçları çalışmış gibi raporlama.
 

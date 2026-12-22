@@ -18,6 +18,7 @@ from nive.checkpoint import load_projection
 from nive.data import ImageRecord, Split, SplitSize, open_nive_archive
 from nive.encoder import OSNET_SHA384, PREPROCESS_ID, EncoderProfile
 from nive.errors import CarTraceError
+from nive.learning_check import check_learning
 from nive.model import ProjectionHead, supervised_contrastive_loss
 from nive.reporting import read_evaluation_run
 from nive.retrieval import FloatArray
@@ -196,6 +197,31 @@ def test_full_training_uses_all_train_rows_without_validation(
         train_full_projection(features, invalid, config)
 
 
+def test_fixed_group_learning_ignores_held_out_features() -> None:
+    training = records(6)
+    features = np.random.default_rng(4).normal(size=(len(training), 512)).astype(np.float32)
+    split = make_development_split(training, validation_ids=2)
+    config = TrainingConfig(steps=12, identities=3, frames=2, threads=1)
+    held_out = features.copy()
+    held_out[[row.row_index for row in (*split.query, *split.gallery)]] = np.nan
+
+    initial = check_learning(features, training, config, feature_id="synthetic", validation_ids=2)
+    repeated = check_learning(held_out, training, config, feature_id="synthetic", validation_ids=2)
+    assert initial == repeated
+    assert initial["rows"] == 6
+
+
+def test_fixed_group_learning_fails_if_features_only_encode_the_view() -> None:
+    training = records(6)
+    features = np.zeros((len(training), 512), dtype=np.float32)
+    for row in training:
+        features[row.row_index, int(row.view_code == "S")] = 1
+    config = TrainingConfig(steps=12, identities=3, frames=2, threads=1)
+
+    with pytest.raises(CarTraceError, match="did not beat uniform matching loss"):
+        check_learning(features, training, config, feature_id="synthetic", validation_ids=2)
+
+
 def test_development_run_writes_comparable_artifacts_and_safe_checkpoint(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -235,14 +261,8 @@ def test_development_run_writes_comparable_artifacts_and_safe_checkpoint(
         },
     )
     directory = tmp_path / "synthetic-dev"
-    common = [
-        "--archive",
-        str(archive_path),
-        "--cache",
-        str(train_cache),
-        "--output",
-        str(directory),
-    ]
+    inputs = ["--archive", str(archive_path), "--cache", str(train_cache)]
+    common = [*inputs, "--output", str(directory)]
     args = ["--validation-ids", "3", "--steps", "3", "--identities", "3", "--frames", "2"]
     assert cli.main(["train-dev", *common, *args, "--threads", "1", "--validation-every", "2"]) == 0
     result = json.loads(capsys.readouterr().out)
@@ -344,3 +364,15 @@ def test_development_run_writes_comparable_artifacts_and_safe_checkpoint(
         == 1
     )
     assert "does not match the fit features, recipe, or runtime" in capsys.readouterr().err
+
+    diagnostic_args = ["check-learning", *inputs, "--validation-ids", "3", "--threads", "1"]
+    assert cli.main(diagnostic_args) == 0
+    diagnostic = json.loads(capsys.readouterr().out)
+    assert diagnostic["run_kind"] == "fit_learning_check"
+    assert diagnostic["rows"] == 8
+    assert diagnostic["last_loss"] < diagnostic["first_loss"]
+    assert diagnostic["last_loss"] < diagnostic["uniform_loss"]
+    assert cli.main([*diagnostic_args, "--identities", "6"]) == 1
+    error = capsys.readouterr()
+    assert "needs 6 fit vehicles with two views; found 5" in error.err
+    assert not error.out

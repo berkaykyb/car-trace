@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**F14 merkezlemesiz MLP kontrolü tamamlandı · Genel ilerleme %45,70**
+**F14 tekrarsız örnekleme kontrolü tamamlandı · Genel ilerleme %46,24**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 6 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 85 |
+| Tamamlanan görev | 86 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 100 |
+| Bekleyen görev | 99 |
 | Engellenmiş görev | 1 |
 | Ön koşulları sağlanmış, sahipsiz görev | 8 |
 | Aktif fazlar | F02 |
 
-**Sıradaki uygulanabilir işler** [F14.07](#f14) seçilen ayarlarla tekrarsız örnekleme kontrolü, [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F14.08](#f14) galeri büyüklüğü duyarlılığı ve kontrol sonuçlarının karşılaştırılması, [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
 **Devam eden işler** Etkin geliştirme görevi yok.
 
-**Son çalışmalar** `grid-01` ayarlarıyla çalıştırılan üç merkezlemesiz MLP koşusu tamamlandı. Merkezlemeli MLP'ye göre ortalama Rank-1 farkı +0,5639 yüzde puan, Rank-5 farkı −0,2506 yüzde puan oldu. [Merkezlemesiz MLP sonuçları](reports/validation.md#merkezlemesiz-mlp--f1406)
+**Son çalışmalar** `grid-01` ayarlarıyla yapılan tekrarsız örnekleme kontrolünde toplam kare tekrarı 2.427’den 31’e düştü. Kalan tekrarlar zorunluydu. Ortalama Rank-5 %96,4286 ile aynı kaldı. [Tekrarsız örnekleme sonuçları](reports/validation.md#tekrarsız-örnekleme--f1407)
 
 **Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -89,6 +89,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Doğrusal başlık kontrolü | F14.05 | emiralpilhan / `feat/f14-05-linear-control` | [PR #13](https://github.com/berkaykyb/car-trace/pull/13) sonrası `f8dac2a` tabanında özgün eğitim önbelleği doğrulandı. Doğrusal plan özeti `2cc9bae19a899b852c19ebd863c6847979caf29f2911fe8e86dcb15c2b4dc002`. Üç tohumun her birinde 300 eğitim adımı ve 10 doğrulama kaydı denetlendi. Son metrikler ham sıralarla eşleşti. [Doğrulama raporu](reports/validation.md) ve yol haritası kontrolleri geçti. | F14.06 merkezlemesiz MLP kontrolünü seçilen ayar ve aynı üç tohumla çalıştır. |
 | Merkezlemesiz MLP kontrolü | F14.06 | emiralpilhan / `feat/f14-06-no-center-control` | [PR #14](https://github.com/berkaykyb/car-trace/pull/14) sonrası `9dc8ca2` tabanında üç koşu tamamlandı. Kontrol planı özeti `120d7c93b67aeabcff2bbce9cf4a1bdde1623318b22728669cea3fdb249cb8d5`. Yalnızca `center_inputs` değişti. 300 adım, on doğrulama kaydı, son sıralamalar, [rapor](reports/validation.md#merkezlemesiz-mlp--f1406) ve yol haritası doğrulandı. | F14.07 tekrarsız örnekleme kontrolünü `grid-01` ayarları ve aynı üç tohumla çalıştır. |
 | Yerel commit ve doğrulama akışı | F02.06, F02.07, F03.06–F03.08 | emiralpilhan / yerel main | e2bd23b tabanında zorunlu PR akışı ve Windows/Ubuntu GitHub Actions matrisi kaldırıldı. Kurulumdaki yerel kontroller korundu. Açık görevlerin kapsamı yeni yerel akışa uyarlandı. | Yerel belge örneği ve yol haritası denetim aracı. |
+| Tekrarsız örnekleme kontrolü | F14.07 | emiralpilhan / yerel main | `f794aaa` tabanında yalnızca `avoid_repeat` değiştirildi. Plan özeti `0a9785f416667873ee9ec2ae40634fc853c2033c53ab6c5f8d7f964e05293fcc`. Üç koşunun adım kayıtları, son metrikleri, zorunlu tekrarları ve farklı kodlu pozitif oranları doğrulandı. [Doğrulama raporu](reports/validation.md#tekrarsız-örnekleme--f1407) | F14.08 kapsamında kontrol sonuçlarını ve galeri büyüklüğüne duyarlılığı birlikte incele. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -599,7 +600,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 - [x] F14.05 — Aynı ayarlarda doğrusal 128 başlığını üç seed ile değerlendir. C ile farkı raporla. *Önce F14.04.*
 - [x] F14.06 — Merkezlemesiz MLP'yi aynı seed'lerde çalıştır. İlgili tek faktörün değiştiğini doğrula. *Önce F14.04.*
-- [ ] F14.07 — Tekrarsız çekim varyantını çalıştır. Zorunlu tekrarları ve farklı kodlu pozitif oranlarını karşılaştır. *Önce F14.04.*
+- [x] F14.07 — Tekrarsız çekim varyantını çalıştır. Zorunlu tekrarları ve farklı kodlu pozitif oranlarını karşılaştır. *Önce F14.04.*
 - [ ] F14.08 — Validation üzerinde galeri büyüklüğü duyarlılığını ve kontrol sonuçlarını raporla. Yeni seçim turu açma. *Önce F14.05, F14.06, F14.07.*
 - [ ] F14.09 — final.yaml dosyasını üret. İkinci geliştiriciye seçimi doğrulat. Kod, protokol, A/B, referans C, seçilen C ve demo seed’ini kilitle. *Önce F14.08.*
 

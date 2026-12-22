@@ -126,3 +126,31 @@ Her satır aynı 532 doğrulama sorgusunda mikro ortalamayı gösteriyor. Rank d
 | Merkezlemesiz − merkezlemeli | +0,5639 ± 0,6511 | −0,2506 ± 0,3913 | +0,002624 ± 0,004151 |
 
 `uncentered-seed-42-attempt-01`, `uncentered-seed-73-attempt-01` ve `uncentered-seed-101-attempt-01` kayıtları ve ağırlıkları yerel `runs/f14-06-no-center-control/` dizininde tutuluyor.
+
+## Tekrarsız örnekleme · F14.07
+
+`grid-01` reçetesinde yalnızca `avoid_repeat` değeri `true` yapıldı. Aynı eğitim önbelleği, doğrulama ayrımı, mimari ve 42, 73, 101 tohumları korundu. Üç koşu da 300 adım ve on doğrulama ölçümüyle tamamlandı. Kaynak commit `f794aaa83796dc7cf44c195f6a7dd5940ea44909`. Plan SHA-256 özeti `0a9785f416667873ee9ec2ae40634fc853c2033c53ab6c5f8d7f964e05293fcc`. Koşu kimlikleri `no-repeat-seed-42-attempt-01`, `no-repeat-seed-73-attempt-01` ve `no-repeat-seed-101-attempt-01`. Çıktılar yerel `runs/f14-07-no-repeat-control/` dizininde.
+
+### Kare tekrarları ve görüntü kodları
+
+Orijinal ve tekrarsız örnekleyiciyi aynı eğitim katalog sırası ve tohumlarla yeniden çalıştırdım. Adım başına tekrar sayıları her iki yöntemin `loss.csv` kayıtlarıyla eşleşti. Bir parti içinde tekrar, seçilen kare sayısı eksi benzersiz kare sayısıdır. Zorunlu tekrar, bir araç ve görüntü koduna ayrılan çekim sayısının o kodun kare havuzunu aşmasıdır. Pozitif oranı, aynı araca ait sırasız kare çiftleri içinde kodları farklı olanların payıdır. Her tohum 76.800 çekim ve 115.200 pozitif çift içerir.
+
+| Tohum | Referans tekrar | Referans zorunlu | Referans farklı kod (%) | Tekrarsız tekrar | Tekrarsız zorunlu | Tekrarsız farklı kod (%) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 798 | 8 | 95,2908 | 10 | 10 | 95,2431 |
+| 73 | 787 | 13 | 95,2118 | 13 | 13 | 95,3359 |
+| 101 | 842 | 15 | 95,1884 | 8 | 8 | 95,2057 |
+| Toplam | 2427 | 36 | 95,2303 | 31 | 31 | 95,2616 |
+
+Toplam tekrar **2.427’den 31’e** düştü (**%98,72 azalma**). Tekrarsız varyantta kalan tekrarların tamamı kod havuzları tükendiğinde oluştu. Farklı kodlu pozitif oranı **%95,2303’den %95,2616’ye** çıktı. Örnekleyiciler rastgele sayı üretecini farklı sırada kullandığından tohumlar aynı olsa da partiler birebir eşleşmez.
+
+### 300. adım karşılaştırması
+
+Aynı 532 doğrulama sorgusunun sıralarından hesaplanan mikro sonuçlar. Rank değerleri yüzde. Her satır üç tohumun ortalamasını ve örnek standart sapmasını gösterir.
+
+| Yöntem | Rank-1 ortalama ± örnek SS | Rank-5 ortalama ± örnek SS | MRR ortalama ± örnek SS |
+|---|---:|---:|---:|
+| Referans MLP | 74,3108 ± 0,6601 | 96,4286 ± 0,1880 | 0,836653 ± 0,004398 |
+| Tekrarsız örnekleme | 75,1880 ± 2,0332 | 96,4286 ± 0,1880 | 0,843880 ± 0,010274 |
+
+Ortalama Rank-5 **%96,4286** ile tam eşit kaldı. Tekrarsız örneklemede Rank-1 **+0,8772 yüzde puan**, MRR **+0,007227** değişti. A ve B aday sıraları ve metrikleri referansla eşleşti. Başlangıçta dondurulan `grid-01` seçimi geçerliliğini koruyor. [Doğrulama protokolü](../docs/protocol/validation.md#seçim-sırası)

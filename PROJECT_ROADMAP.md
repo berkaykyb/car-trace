@@ -10,15 +10,15 @@
 | Tamamlanan faz | 5 |
 | Toplam görev | 186 |
 | Tamamlanan görev | 77 |
-| Devam eden görev | 0 |
-| Bekleyen görev | 107 |
+| Devam eden görev | 1 |
+| Bekleyen görev | 106 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 5 |
-| Aktif fazlar | F02, F05 |
+| Ön koşulları sağlanmış, sahipsiz görev | 4 |
+| Aktif fazlar | F02, F05, F14 |
 
-**Sıradaki uygulanabilir işler** [F14.01](#f14) doğrulama deney planı, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Devam eden işler** Etkin geliştirme görevi yok.
+**Devam eden işler** [F14.01](#f14) doğrulama deney planı berkaykyb üzerinde.
 
 **Son çalışmalar** `evaluate` ile A/B/C araması tek sorguda ve toplu ölçümde aynı sıralayıcıyı kullanıyor. Sentetik testte kilitsiz veya uyuşmayan girdilerle test önbelleği açılamadı. [Arama ve değerlendirme rehberi](docs/retrieval.md)
 
@@ -46,6 +46,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
 | F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
+| F14.01 | berkaykyb | `docs/f14-01-validation-plan` | — | `docs/protocol/validation.md`, `PROJECT_ROADMAP.md` | Deney ızgarasını, seçim sırasını ve geçersiz koşu politikasını sonuçlardan önce kaydet. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -580,7 +581,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F14 / A · Hiperparametre araması
 
-- [ ] F14.01 — LR, sıcaklık, seed, adım bütçesi, eşitlik sırası ve geçersiz koşu politikasını validation planına yaz.
+- [ ] F14.01 — [DEVAM] LR, sıcaklık, seed, adım bütçesi, eşitlik sırası ve geçersiz koşu politikasını validation planına yaz.
 - [ ] F14.02 — Her ızgara hücresi için ayrı run kimliği ayır. Fit ve validation özetlerini başlangıçta denetle. *Önce F14.01.*
 - [ ] F14.03 — Kilitli ızgarayı koş. Her denemenin loss ve validation eğrilerini ve çıkış durumunu sakla. *Önce F14.02.*
 - [ ] F14.04 — Seed bazlı tablo, ortalama ve örnek standart sapma üret. Önceden belirlenen seçim kuralını uygula. *Önce F14.03.*

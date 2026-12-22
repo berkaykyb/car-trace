@@ -64,6 +64,7 @@ def run_development(
     validation_every: int = 30,
     checkpoint_every: int = 30,
     resume_from: Path | None = None,
+    planned_run: dict[str, object] | None = None,
 ) -> dict[str, object]:
     """Use one fixed development split and never consume the official test cache."""
     if not feature_id.strip() or validation_every < 1 or checkpoint_every < 1:
@@ -83,6 +84,8 @@ def run_development(
             row for row in saved_checks if row[0] % validation_every == 0 or row[0] == config.steps
         ]
     directory.mkdir(parents=True, exist_ok=False)
+    if planned_run is not None:
+        _write_json(directory / "validation_run.json", planned_run)
     split_manifest = {
         **split.manifest(),
         "seed": split_seed,

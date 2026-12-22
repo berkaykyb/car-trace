@@ -24,6 +24,7 @@ from nive.reporting import read_evaluation_run, validate_comparison
 
 DEFAULT_ARCHIVE = Path("data/raw/NiVe1303.zip")
 DEFAULT_MODEL = Path("artifacts/models/osnet_ain_x1_0_vehicle_reid.onnx")
+DEFAULT_GRID = Path("configs/experiments/grid.yaml")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -81,15 +82,19 @@ def _parser() -> argparse.ArgumentParser:
         ("run-baselines", "run A and B on identity-disjoint development queries"),
         ("train-dev", "train and validate the projection on official train features"),
         ("check-learning", "check that the projection can learn a fixed group of fit images"),
+        ("plan-validation", "freeze validation grid inputs and reserve run IDs"),
     ):
         development = commands.add_parser(command, help=help_text)
         development.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
         development.add_argument("--cache", type=Path, default=Path("artifacts/features/train.npz"))
         if command != "check-learning":
             development.add_argument("--output", type=Path, required=True)
-        development.add_argument("--validation-ids", type=int, default=140)
-        development.add_argument("--split-seed", type=int, default=42)
-        if command != "run-baselines":
+        if command != "plan-validation":
+            development.add_argument("--validation-ids", type=int, default=140)
+            development.add_argument("--split-seed", type=int, default=42)
+        if command in ("train-dev", "plan-validation"):
+            development.add_argument("--grid", type=Path, default=DEFAULT_GRID)
+        if command in ("train-dev", "check-learning"):
             development.add_argument("--steps", type=int, default=300)
             development.add_argument("--identities", type=int, default=64)
             development.add_argument("--seed", type=int, default=42)
@@ -102,6 +107,8 @@ def _parser() -> argparse.ArgumentParser:
             development.add_argument("--validation-every", type=int, default=30)
             development.add_argument("--checkpoint-every", type=int, default=30)
             development.add_argument("--resume", type=Path, help="training state from resume.pt")
+            development.add_argument("--plan", type=Path, help="frozen validation plan JSON")
+            development.add_argument("--run-id", help="run identity from --plan")
             development.add_argument("--linear", action="store_true")
             development.add_argument("--no-center", action="store_true")
             development.add_argument("--avoid-repeat", action="store_true")
@@ -354,9 +361,10 @@ def _run_training_command(args: argparse.Namespace) -> dict[str, object]:
     from nive.development import run_development
     from nive.learning_check import check_learning
     from nive.training import TrainingConfig
+    from nive.validation_plan import build_validation_plan, confirm_validation_run
 
     config = None
-    if args.command != "run-baselines":
+    if args.command in ("train-dev", "check-learning"):
         config = TrainingConfig(
             steps=args.steps,
             identities=args.identities,
@@ -370,14 +378,27 @@ def _run_training_command(args: argparse.Namespace) -> dict[str, object]:
             center_inputs=not args.no_center,
             avoid_repeat=args.avoid_repeat,
         )
+    if args.command == "train-dev" and (args.plan is None) != (args.run_id is None):
+        raise CarTraceError("Planned training requires both --plan and --run-id")
     with open_nive_archive(args.archive) as archive:
+        archive_id = archive.sha256
         catalog = archive.catalog()
         validate_catalog(catalog, expected_sizes=NIVE1303_SIZES)
         train_rows = select_partition(catalog, "train")
         cache = read_feature_cache(
-            args.cache, train_rows, archive_sha256=archive.sha256, partition="train"
+            args.cache, train_rows, archive_sha256=archive_id, partition="train"
         )
     feature_id = str(cache.manifest["features_sha256"])
+    if args.command == "plan-validation":
+        plan = build_validation_plan(args.grid, archive_id, train_rows, cache)
+        document = json.dumps(plan, indent=2, allow_nan=False) + "\n"
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with args.output.open("x", encoding="utf-8") as handle:
+                handle.write(document)
+        except FileExistsError as exc:
+            raise CarTraceError("Validation plan output exists. Choose a new file") from exc
+        return plan
     if args.command == "check-learning":
         assert config is not None
         return check_learning(
@@ -387,6 +408,22 @@ def _run_training_command(args: argparse.Namespace) -> dict[str, object]:
             feature_id=feature_id,
             validation_ids=args.validation_ids,
             split_seed=args.split_seed,
+        )
+    planned_run = None
+    if args.command == "train-dev" and args.plan is not None:
+        assert config is not None
+        planned_run = confirm_validation_run(
+            args.plan,
+            build_validation_plan(args.grid, archive_id, train_rows, cache),
+            args.run_id,
+            args.output,
+            config,
+            {
+                "validation_ids": args.validation_ids,
+                "split_seed": args.split_seed,
+                "validation_every": args.validation_every,
+                "checkpoint_every": args.checkpoint_every,
+            },
         )
     return run_development(
         args.output,
@@ -399,6 +436,7 @@ def _run_training_command(args: argparse.Namespace) -> dict[str, object]:
         validation_every=args.validation_every if config is not None else 30,
         checkpoint_every=args.checkpoint_every if config is not None else 30,
         resume_from=args.resume if config is not None else None,
+        planned_run=planned_run,
     )
 
 

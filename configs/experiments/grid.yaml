@@ -1,0 +1,17 @@
+schema_version: 1
+validation_ids: 140
+split_seed: 42
+validation_every: 30
+checkpoint_every: 30
+training:
+  steps: 300
+  identities: 64
+  frames: 4
+  threads: 2
+  weight_decay: 0.001
+seeds: [42, 73, 101]
+cells:
+  - {learning_rate: 0.001, temperature: 0.07}
+  - {learning_rate: 0.001, temperature: 0.10}
+  - {learning_rate: 0.0003, temperature: 0.07}
+  - {learning_rate: 0.0003, temperature: 0.10}

@@ -9,6 +9,7 @@ Car Trace, gece çekilmiş bir fotoğraftan aynı fiziksel aracı galeride bulma
 
 | Merak ettiğin konu | Bakılacak yer |
 |---|---|
+| Arayüzü nasıl açarım? | `uv run --locked --extra demo python app.py --final --open` · [Demo rehberi](docs/demo.md#nihai-model-prototipi) |
 | Şu anda ne yapıyoruz? | [Yol haritasının ilk bölümü](PROJECT_ROADMAP.md#güncel-durum) |
 | Kapsam ve derste ne göstereceğiz? | [Ders ve kapsam kaydı](docs/decisions/0001-scope.md) |
 | İlk tasarım ne öneriyordu? | [NiVe1303 teknik tasarımı](NiVe1303_Teknik_Tasarim.md) |

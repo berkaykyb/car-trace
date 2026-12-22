@@ -5,7 +5,7 @@ const query = find("#trace-query");
 const example = find("#trace-example");
 const random = find("#trace-random");
 const queryPhoto = find("#trace-query-photo");
-const showB = find("#trace-show-b");
+const methodOptions = Array.from(root.querySelectorAll(".trace-methods input"));
 const reveal = find("#trace-reveal");
 const status = find("#trace-status");
 const results = find("#trace-results");
@@ -14,9 +14,13 @@ const options = Array.from(query.options);
 let revision = 0;
 
 function updateVisibility() {
-  root.dataset.reveal = reveal.getAttribute("aria-pressed");
-  const baseline = results.querySelector('[data-method="B"]');
-  if (baseline) baseline.hidden = !showB.checked;
+  const shown = methodOptions.find((option) => option.checked).value;
+  for (const panel of results.querySelectorAll("[data-method]")) {
+    panel.hidden = !shown.includes(panel.dataset.method);
+  }
+  const revealed = reveal.getAttribute("aria-pressed") === "true";
+  root.dataset.reveal = String(revealed);
+  reveal.textContent = revealed ? "Doğru eşleşmeyi gizle" : "Doğru eşleşmeyi göster";
 }
 
 async function refresh() {
@@ -24,6 +28,7 @@ async function refresh() {
   queryPhoto.replaceChildren();
   results.replaceChildren();
   reveal.setAttribute("aria-pressed", "false");
+  updateVisibility();
   reveal.disabled = true;
   if (query.value === "") {
     results.setAttribute("aria-busy", "false");
@@ -67,7 +72,7 @@ query.addEventListener("change", () => {
   example.value = "";
   refresh();
 });
-example.disabled = example.options.length === 1;
+find("#trace-examples").hidden = example.options.length === 1;
 example.addEventListener("change", () => {
   if (!example.value) return;
   view.value = "";
@@ -81,7 +86,7 @@ random.addEventListener("click", () => {
   example.value = "";
   refresh();
 });
-showB.addEventListener("change", updateVisibility);
+for (const option of methodOptions) option.addEventListener("change", updateVisibility);
 reveal.addEventListener("click", () => {
   const visible = reveal.getAttribute("aria-pressed") === "true";
   reveal.setAttribute("aria-pressed", String(!visible));

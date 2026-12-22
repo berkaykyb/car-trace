@@ -2,13 +2,15 @@
 
 ## Nihai model prototipi
 
-Yerel `runs/final-seed-42/car-trace.html` dosyasını aç. İlk üç resmî sorgu için A, B ve C yöntemlerinin ilk beş adayı gösterilir. Tam katalogda sorgular arasında geçmek için proje kökünden canlı arayüzü çalıştır.
+Proje kökünde aşağıdaki komutu çalıştır. Tarayıcı [127.0.0.1:7860](http://127.0.0.1:7860) adresinde açılır. Terminali açık tut.
 
 ```sh
-uv run --locked --extra demo python app.py --archive data/raw/NiVe1303.zip --train-cache artifacts/features/train.npz --test-cache artifacts/features/test.npz --protocol-lock configs/experiments/final.yaml --run runs/final-seed-42
+uv run --locked --extra demo python app.py --final --open
 ```
 
-[Yerel kataloğu aç](http://127.0.0.1:7860). C yöntemi 703 aracın tamamıyla eğitilen seed 42 ağırlıklarını kullanır. Arayüz sorgu başına sonuç gösterir.
+Windows'ta mevcut sanal ortamı kullanmak için `.venv/Scripts/python.exe app.py --final --open` çalıştırabilirsin. HTML, CSS, JavaScript ve sunucu `ui/` dizininde. `app.py` başlatıcıdır.
+
+Soldan bir sorgu veya hazır örnek seç. **Tüm yöntemler** B'yi de ekler. **Doğru eşleşmeyi göster** isabeti veya doğru aracın sırasını ekranda gösterir. Resmî ölçüm dosyaları doğrulandığında Rank‑1 ve Rank‑5 tablosu sonuçların altında açılır. Seed 42 ağırlıkları `runs/final-seed-42/` içindedir.
 
 Yerel ağırlık veya test önbelleği eksikse aşağıdaki komutlarla üret. Var olan koşunun üzerine yazılmaz.
 
@@ -27,7 +29,7 @@ Doğrulama ZIP dosyasındaki `nive1303-v1-validation/grid-01-seed-42-attempt-01`
 uv run --locked --extra demo python app.py --archive data/raw/NiVe1303.zip --train-cache artifacts/features/train.npz --run runs/nive1303-v1-validation/grid-01-seed-42-attempt-01
 ```
 
-[Yerel kataloğu aç](http://127.0.0.1:7860). Katalog listesinden sorgu seçebilir, görüntü koduna göre filtreleyebilir veya rastgele bir sorgu açabilirsin. A ve C panelleri başlangıçta görünür. B'yi onay kutusundan aç. **Gerçeği göster** doğru adayı metinle işaretler ve doğru araç ilk beşin dışındaysa gerçek sırasını gösterir. Fotoğraflar tıklayarak veya klavyeyle büyütülebilir.
+[Yerel kataloğu aç](http://127.0.0.1:7860). Katalog listesinden sorgu seçebilir, görüntü koduna göre filtreleyebilir veya rastgele bir sorgu açabilirsin. A ve C panelleri başlangıçta görünür. B'yi **Tüm yöntemler** seçeneğiyle açabilirsin. Fotoğraflar tıklayarak veya klavyeyle büyütülebilir.
 
 7860 kullanımda ise komuta `--port 7865` ekle. [Kataloğu 7865 üzerinden aç](http://127.0.0.1:7865).
 

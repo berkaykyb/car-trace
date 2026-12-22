@@ -2,12 +2,12 @@
 
 ## Güncel durum
 
-**Okul prototipi hazır.** Tam eğitim bölümünde eğitilen seed 42 modeli, resmî galeriden her sorgu için ilk beş farklı aracı getiriyor. Yerel çıktı `runs/final-seed-42/car-trace.html`. [Çalıştırma komutları](docs/demo.md#nihai-model-prototipi)
+**Okul prototipi hazır.** Arayüz `ui/` klasöründe. `uv run --locked --extra demo python app.py --final --open` ile resmî katalog açılır. [Çalıştırma komutları](docs/demo.md#nihai-model-prototipi)
 
 | Sıra | Prototip işi | Durum |
 |---|---|---|
 | 1 | Nihai model ve test özellikleri | Seed 42 ile 300 adım ve resmî test önbelleği tamamlandı. [F08.07](#f08), [F15.01–F15.03](#f15) |
-| 2 | Ekranda gerçek eşleşme | İlk üç resmî sorgu, sorgu fotoğrafı ve A/B/C adaylarıyla yerel HTML'de hazır. |
+| 2 | Ekranda gerçek eşleşme | Canlı katalogda sorgu seçimi, A/B/C karşılaştırması, doğru eşleşme ve resmî metrikler aynı ekranda. Çevrimdışı örnekler `runs/final-seed-42/car-trace.html` dosyasında. [F18.08](#f18) |
 | 3 | Çıktıyı kontrol et, kısa sonuç yaz | Seed 42, 2.887 resmî sorguda %53,00 Rank-1 ve %82,65 Rank-5 aldı. Merkezlemeli OSNet %59,65 Rank-1 ve %79,46 Rank-5 aldı. Sonraki adım sunum için bir isabet ve bir kaçırma örneği seçmek. [F15](#f15) |
 
 Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek aday çıktısı yeterli. Seed 73/101 karşılaştırması, haricî yükleme, DN-348, optimizasyon, geniş test matrisi ve yayın paketi gerektiğinde ele alınır. Kilitli reçete ve deney kayıtları korunur. Yeni oturumda bu tabloyu ve üzerinde çalışılan görevin kaynaklarını incelemek yeterlidir. Ayrıntılı fazlar geçmiş kararları ve sonraki seçenekleri saklar.
@@ -15,21 +15,21 @@ Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek
 <details>
 <summary>Ayrıntılı fazlar, görev takibi ve kanıt geçmişi</summary>
 
-**Ayrıntılı planın tamamlanma oranı %53,23**
+**Ayrıntılı planın tamamlanma oranı %53,48**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 8 |
-| Toplam görev | 186 |
-| Tamamlanan görev | 99 |
+| Toplam görev | 187 |
+| Tamamlanan görev | 100 |
 | Devam eden görev | 0 |
 | Bekleyen görev | 86 |
 | Engellenmiş görev | 1 |
 | Ön koşulları sağlanmış, sahipsiz görev | 7 |
 | Aktif fazlar | F02 |
 
-**Sıradaki prototip işi** Sunum için bir isabet ve bir kaçırma örneği seç. Karşılaştırmada C'nin ilk beş avantajını ve ilk sıra kaybını birlikte göster.
+**Sıradaki prototip işi** Sunum için bir isabet ve bir kaçırma örneği seç. Rank-1 iyileştirmesi istenirse F16.06–F16.07'nin hata inceleme yöntemini doğrulama kayıtlarına uygula. F14.07'de Rank-5'i koruyan tekrarsız örneklemeyi ilk aday olarak değerlendir. Deney onaylanırsa doğrulamada Rank-1 ve Rank-5'i birlikte izle. [Doğrulama sonuçları](reports/validation.md#tekrarsız-örnekleme--f1407)
 
 **Devam eden işler** Çalışılan görev yok.
 
@@ -110,6 +110,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Nihai reçete ve faz kabulü | F14.09, F14 | İkinci geliştirici onayı / yerel `main` | 12 doğrulama koşusunun kayıtları planla eşleşti. `grid-01` ve `grid-02` Rank-5'te 1.539 isabetle eşitlendi, Rank-1'de 1.186'ya karşı 1.177 ile `grid-01` seçildi. Kullanıcı eğitim için 42, 73 ve 101, demo için 42 tohumunu onayladı. Referans C, aynı tarifle eğitilecek seçili C’nin 42 tohumunu kullanır. Taslağın kaynak ağacı doğrulama koşularıyla eşleşti. Nihai reçeteye taban olarak güncel `main` (`8f337d0`) ve onun kaynak ağacı yazıldı. `read_test_protocol` ve `verify_inputs` resmî arşiv, özellik matrisi ve sıralı kataloglarla geçti. Kilit SHA-256 `32b9b79451dcd2458bfaf165ec081c0ca7266e33f5734d258ee9b4b44c679d3b`. `.venv/Scripts/python.exe -m pytest tests/test_assessment.py tests/test_validation_plan.py tests/test_cache.py tests/test_data.py` ile 20 test geçti. [Nihai reçete](configs/experiments/final.yaml) · [Doğrulama raporu](reports/validation.md) · [Kilit sözleşmesi](docs/decisions/0007-final-evaluation.md) | F15.01 reçeteyi içeren temiz commit'i sabitler. Nihai eğitim ve test puanlaması F15 kapsamındadır. |
 | Okul prototipi | F08.07, F15.01–F15.03 | Yerel `main` | Kullanıcı önceliği nihai model ve görülebilir çıktıya verdi. `cdbb087` kaynağında `python tools/train_final.py --output runs/final-seed-42` ile 17.070 satır ve 703 araçtan 300 adımlık seed 42 checkpoint'i üretildi. Koşu özeti ve kayıp eğrisi yerel `runs/final-seed-42/` dizininde. `python -m nive extract-features --partition test` 14.665 × 512 özellik üretti. İlk üç resmî sorguda C’nin doğru aracı 33., 1. ve 2. sırada bulundu. Kilit, biçim, lint ve tip kontrolleri geçti. `python -m pytest -q -p no:cacheprovider` ile 57 test geçti. [Arayüz ve çalıştırma](docs/demo.md#nihai-model-prototipi) | Örnek çıktı incelemesi ve gerekirse kısa test raporu. |
 | Prototipin resmî test ölçümü | F15.06–F15.08, seed 42 kapsamı | Yerel `main` | `a43e4df` tabanında `python -m nive evaluate --partition test --protocol-lock configs/experiments/final.yaml` ile A, B ve seed 42 C aynı 2.887 sorgu ve 11.778 galeri görüntüsünde ölçüldü. Yerel kayıtlar `runs/final-seed-42/official-A`, `official-B` ve `official-C`. Rank-1 / Rank-5 isabetleri A için 1.701 / 2.276, B için 1.722 / 2.294, C için 1.530 / 2.386. Üç koşunun 43.305 aday kaydında sıralar, galeri üyeliği, farklı kod filtresi, farklı araçlar ve ilk beş isabetleri doğrulandı. `python -m nive report-run runs/final-seed-42/official-C --against runs/final-seed-42/official-B` ile Rank-5 farkı +3,19, Rank-1 farkı −6,65 yüzde puan. | Diğer tohumlar ve tam F15 kabulü açık. |
+| Arayüz düzeni ve faz kabulü | F18.08, F18 | Yerel `main` | `ec7c251` tabanında arayüz `ui/` dizinine taşındı. `app.py --final` ile açılan katalogda iki yerel oturumdan gerçek sorgular ve doğrulanmış resmî metrikler kontrol edildi. Penceresiz Chrome testinde 1.440 ve 390 piksel genişlikte sorgu, kod filtresi, örnek seçimi, yöntem görünümü, isabet işareti ve fotoğraf büyütme çalıştı. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Arayüz kararı](docs/decisions/0010-browser-ui.md) · [Başlatma](docs/demo.md#nihai-model-prototipi) | Sunum örneklerini seç. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -136,7 +137,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F15](#f15) | Tam train eğitimi ve son ölçüm | [F14](#f14) | 8 |
 | [F16](#f16) | Bilimsel çözümleme ve hata incelemesi | [F15](#f15) | 8 |
 | [F17](#f17) | Performans ve kaynak doğrulaması | [F15](#f15) | 7 |
-| [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 7 |
+| [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 8 |
 | [F19](#f19) | Gerçek demo, haricî fotoğraf ve mahremiyet | [F15](#f15), [F18](#f18) | 9 |
 | [F20](#f20) | Uçtan uca kabul ve kod kalitesi | [F16](#f16), [F17](#f17), [F19](#f19) | 9 |
 | [F21](#f21) | GitHub belgeleri, akademik rapor ve sunum | [F20](#f20) | 9 |
@@ -745,6 +746,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F18.05 — Özet panelini koşu kimliğiyle doğrulanmış metrics.json verisine bağla. Uyumsuz kayıtta paneli kapat. *Önce F18.03.*
 - [x] F18.06 — Sorgu değişimi ve geç dönen yanıt için eski sonuçları temizle. Eksik ve hatalı durumları kullanıcı diline çevir. *Önce F18.04, F18.05.*
 - [x] F18.07 — Klavye odağı, etiket, metinle doğru işareti ve dar ekran düzenini sentetik örneklerle sına. *Önce F18.06.*
+- [x] F18.08 — Arayüzü `ui/` altında topla. Tek komutla nihai kataloğu aç, sorgu seçimi ve yöntem karşılaştırmasını masaüstü ve dar ekranda doğrula. *Önce F18.07, F15.03, F08.07.*
 
 <a id="f19"></a>
 ## F19 · Gerçek demo, haricî fotoğraf ve mahremiyet

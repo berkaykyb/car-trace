@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**F14 gerçek doğrulama koşularına hazırlık · Genel ilerleme %43,55**
+**F14 doğrulama sonuçlarının karşılaştırılması · Genel ilerleme %44,09**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 6 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 81 |
-| Devam eden görev | 1 |
+| Tamamlanan görev | 82 |
+| Devam eden görev | 0 |
 | Bekleyen görev | 103 |
 | Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 7 |
-| Aktif fazlar | F02, F14 |
+| Ön koşulları sağlanmış, sahipsiz görev | 8 |
+| Aktif fazlar | F02 |
 
-**Sıradaki uygulanabilir işler** [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F14.04](#f14) doğrulama sonuçlarını karşılaştırma, [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Devam eden işler** [F14.03](#f14) doğrulama ızgarasında 12 koşunun ilki tamamlandı. Kalan 11 koşu bekliyor.
+**Devam eden işler** Etkin geliştirme görevi yok.
 
-**Son çalışmalar** Resmî NiVe1303 arşivinin özeti eşleşti ve 31.735 JPEG açıldı. İlk gerçek doğrulama koşusunda C'nin Rank-5 sonucu 512/532, B'nin sonucu 500/532 oldu. Sonuç tek tohuma ait. [Doğrulama planı](docs/protocol/validation.md)
+**Son çalışmalar** NiVe1303 doğrulama ızgarasındaki 12 eğitim koşusu tamamlandı. Her koşuda 300 adım ve 10 doğrulama ölçümü doğrulandı. [Doğrulama planı](docs/protocol/validation.md)
 
 **Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -45,7 +45,6 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
-| F14.03 | berkaykyb | `main` | — | Resmî arşiv, eğitim önbelleği ve ilk gerçek doğrulama koşusu doğrulandı. | Aynı plan ve kaynak sürümüyle kalan 11 koşuyu tamamla. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -589,7 +588,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 - [x] F14.01 — LR, sıcaklık, seed, adım bütçesi, eşitlik sırası ve geçersiz koşu politikasını validation planına yaz.
 - [x] F14.02 — Her ızgara hücresi için ayrı run kimliği ayır. Fit ve validation özetlerini başlangıçta denetle. *Önce F14.01.*
-- [ ] F14.03 — [DEVAM] Kilitli ızgarayı koş. Her denemenin loss ve validation eğrilerini ve çıkış durumunu sakla. *Önce F14.02.*
+- [x] F14.03 — Kilitli ızgarayı koş. Her denemenin loss ve validation eğrilerini ve çıkış durumunu sakla. *Önce F14.02.*
 - [ ] F14.04 — Seed bazlı tablo, ortalama ve örnek standart sapma üret. Önceden belirlenen seçim kuralını uygula. *Önce F14.03.*
 
 ### F14 / B · Kontrol deneyleri ve seçim

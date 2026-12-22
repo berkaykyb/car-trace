@@ -1,5 +1,19 @@
 # Araç eşleştirme demosu
 
+## İki kameralı video demosu
+
+Proje kökünde çalıştır. [Video demosu](http://127.0.0.1:7866) açılır.
+
+```sh
+uv run --locked --extra demo python app.py --video --open
+```
+
+**Örnek kareye git** ile Kamera 1'i orijinal kaydın 00:19,9 anına getir. Sol taraftaki gümüş araca tıkla. **İki kamerada oynat** önce seçilen aracı yeşil kutuyla izler, sonra Kamera 2'yi başlatır. Eğitilmiş modelin en benzer bulduğu araç görüntüye girdiğinde sarı kutu belirir. Her videoyu ayrı oynatabilir, duraklatabilir ve zaman çubuğundan sarabilirsin.
+
+Demonun veri klasörü `data/demo/roundabouthd/`. Bu klasörde `camera-01.mp4`, `camera-02.mp4` ve `Multi_CAM_Ground_Turth.txt` bulunur. İlk çalıştırmada FFmpeg ile orijinal kayıtlardan 00:08–00:22 ve 00:44–01:01 kesitleri oluşturulur. Windows'taki mevcut yerel FFmpeg kopyası veya PATH üzerindeki FFmpeg kullanılabilir. Model özellikleriyle birlikte hazırlanan kesitler `player-v2/` altında yeniden kullanılır. [RoundaboutHD dosya yapısı](https://github.com/siri-rouser/RoundaboutHD#dataset-contents)
+
+Kutular kayıtlı araç konumlarından gelir. Araç izleri iki kamerada ayrı numaralandırılır. İkinci kameradaki aday, kutulardan çıkarılan görüntüler üzerindeki C modelinin benzerliğiyle seçilir. Gösterim aynı anda iki canlı akıştaki eşleştirmeyi ölçmez. [Uygulama kararı](decisions/0011-recorded-camera-demo.md)
+
 ## Nihai model prototipi
 
 Proje kökünde aşağıdaki komutu çalıştır. Tarayıcı [127.0.0.1:7860](http://127.0.0.1:7860) adresinde açılır. Terminali açık tut.

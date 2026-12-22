@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: #122a33;
+  background: #edf4f2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1510px; margin: auto; padding: clamp(16px, 3vw, 40px); }
+header, .heading, .toolbar, .player { display: flex; align-items: center; gap: 10px; }
+header { justify-content: space-between; border-bottom: 1px solid #c7dad5; padding-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+.brand b { padding: 5px 8px; border-radius: 7px; color: #d2f9e8; background: #153a3b; }
+.source, .heading span, .note { color: #46605d; font-size: .86rem; }
+h1 { font-size: clamp(30px, 4.4vw, 54px); letter-spacing: -.055em; line-height: 1.08; margin: 24px 0 5px; }
+.intro { margin: 0 0 14px; }
+.toolbar { flex-wrap: wrap; margin-bottom: 16px; min-height: 42px; }
+.toolbar p { margin: 0; font-size: .92rem; }
+button {
+  border: 1px solid #9fbcb4;
+  border-radius: 8px;
+  background: #fff;
+  min-height: 38px;
+  min-width: 44px;
+  padding: 4px 9px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #e1f7ec; }
+button:disabled { opacity: .48; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid #07715c; outline-offset: 2px; }
+.cameras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.camera { overflow: hidden; background: #fff; border: 1px solid #c7dad5; border-radius: 12px; }
+.heading { justify-content: space-between; padding: 11px 13px; }
+h2 { margin: 0; font-size: 1.02rem; }
+.screen { position: relative; aspect-ratio: 16 / 9; background: #142528; }
+.screen video { display: block; width: 100%; height: 100%; }
+.selectable { cursor: crosshair; }
+.box { position: absolute; pointer-events: none; border: 2px solid #7affc3; box-shadow: 0 0 0 1px #0b251a; }
+.box span {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding: 1px 4px;
+  font-size: 11px;
+  font-weight: 650;
+  color: #102a24;
+  white-space: nowrap;
+  background: #7affc3;
+}
+#camera-2 .box { border-color: #ffe281; }
+#camera-2 .box span { background: #ffe281; }
+.player { padding: 8px; gap: 6px; }
+.player button { font-size: .82rem; }
+.player input { flex: 1; min-width: 36px; accent-color: #066859; }
+.player output { color: #45605c; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.note { margin: 12px 0 0; }
+@media(max-width: 760px) {
+  .cameras { grid-template-columns: minmax(0, 1fr); }
+  .source { text-align: right; }
+}

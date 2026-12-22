@@ -146,9 +146,18 @@ def main() -> None:
     parser.add_argument("--run", type=Path)
     parser.add_argument("--protocol-lock", type=Path)
     parser.add_argument("--test-cache", type=Path)
-    parser.add_argument("--port", type=int, default=7860)
+    parser.add_argument("--video", action="store_true", help="open the two-camera video demo")
+    parser.add_argument("--port", type=int)
     parser.add_argument("--open", action="store_true", help="open the catalog in the browser")
     args = parser.parse_args()
+    if args.video:
+        from ui.video_server import launch
+
+        try:
+            launch(args.port or 7866, args.open)
+        except (CarTraceError, OSError) as exc:
+            parser.exit(1, f"Video demosu: {exc}\n")
+        return
     if args.final:
         args.archive = args.archive or ROOT / "data/raw/NiVe1303.zip"
         args.train_cache = args.train_cache or ROOT / "artifacts/features/train.npz"
@@ -217,7 +226,7 @@ def main() -> None:
                 )
         demo.launch(
             server_name="127.0.0.1",
-            server_port=args.port,
+            server_port=args.port or 7860,
             inbrowser=args.open,
             share=False,
             show_error=False,

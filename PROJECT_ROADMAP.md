@@ -2,12 +2,12 @@
 
 ## Güncel durum
 
-**Okul prototipi hazır.** Arayüz `ui/` klasöründe. `uv run --locked --extra demo python app.py --final --open` ile resmî katalog açılır. [Çalıştırma komutları](docs/demo.md#nihai-model-prototipi)
+**İki kameralı prototip hazır.** Arayüz `ui/` klasöründe. `uv run --locked --extra demo python app.py --video --open` ile video demosu açılır. [Çalıştırma komutları](docs/demo.md#iki-kameralı-video-demosu)
 
 | Sıra | Prototip işi | Durum |
 |---|---|---|
 | 1 | Nihai model ve test özellikleri | Seed 42 ile 300 adım ve resmî test önbelleği tamamlandı. [F08.07](#f08), [F15.01–F15.03](#f15) |
-| 2 | Ekranda gerçek eşleşme | Canlı katalogda sorgu seçimi, A/B/C karşılaştırması ve resmî metrikler aynı ekranda. **Doğru eşleşmeyi göster** aynı aracın gerçek galeri fotoğrafını açar. [F18.08–F18.09](#f18) |
+| 2 | Ekranda gerçek eşleşme | Video demosunda ilk kameradaki seçim bir kutuyla izleniyor. İkinci kamerada C modelinin en benzer bulduğu araç işaretleniyor. Katalog ve resmî metrikler ayrıca açılabilir. [F18.08–F18.10](#f18) |
 | 3 | Çıktıyı kontrol et, kısa sonuç yaz | Seed 42, 2.887 resmî sorguda %53,00 Rank-1 ve %82,65 Rank-5 aldı. Merkezlemeli OSNet %59,65 Rank-1 ve %79,46 Rank-5 aldı. Sonraki adım sunum için bir isabet ve bir kaçırma örneği seçmek. [F15](#f15) |
 
 Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek aday çıktısı yeterli. Seed 73/101 karşılaştırması, haricî yükleme, DN-348, optimizasyon, geniş test matrisi ve yayın paketi gerektiğinde ele alınır. Kilitli reçete ve deney kayıtları korunur. Yeni oturumda bu tabloyu ve üzerinde çalışılan görevin kaynaklarını incelemek yeterlidir. Ayrıntılı fazlar geçmiş kararları ve sonraki seçenekleri saklar.
@@ -15,14 +15,14 @@ Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek
 <details>
 <summary>Ayrıntılı fazlar, görev takibi ve kanıt geçmişi</summary>
 
-**Ayrıntılı planın tamamlanma oranı %53,72**
+**Ayrıntılı planın tamamlanma oranı %53,97**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 8 |
-| Toplam görev | 188 |
-| Tamamlanan görev | 101 |
+| Toplam görev | 189 |
+| Tamamlanan görev | 102 |
 | Devam eden görev | 0 |
 | Bekleyen görev | 86 |
 | Engellenmiş görev | 1 |
@@ -112,6 +112,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Prototipin resmî test ölçümü | F15.06–F15.08, seed 42 kapsamı | Yerel `main` | `a43e4df` tabanında `python -m nive evaluate --partition test --protocol-lock configs/experiments/final.yaml` ile A, B ve seed 42 C aynı 2.887 sorgu ve 11.778 galeri görüntüsünde ölçüldü. Yerel kayıtlar `runs/final-seed-42/official-A`, `official-B` ve `official-C`. Rank-1 / Rank-5 isabetleri A için 1.701 / 2.276, B için 1.722 / 2.294, C için 1.530 / 2.386. Üç koşunun 43.305 aday kaydında sıralar, galeri üyeliği, farklı kod filtresi, farklı araçlar ve ilk beş isabetleri doğrulandı. `python -m nive report-run runs/final-seed-42/official-C --against runs/final-seed-42/official-B` ile Rank-5 farkı +3,19, Rank-1 farkı −6,65 yüzde puan. | Diğer tohumlar ve tam F15 kabulü açık. |
 | Arayüz düzeni ve faz kabulü | F18.08, F18 | Yerel `main` | `ec7c251` tabanında arayüz `ui/` dizinine taşındı. `app.py --final` ile açılan katalogda iki yerel oturumdan gerçek sorgular ve doğrulanmış resmî metrikler kontrol edildi. Penceresiz Chrome testinde 1.440 ve 390 piksel genişlikte sorgu, kod filtresi, örnek seçimi, yöntem görünümü, isabet işareti ve fotoğraf büyütme çalıştı. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Arayüz kararı](docs/decisions/0010-browser-ui.md) · [Başlatma](docs/demo.md#nihai-model-prototipi) | Sunum örneklerini seç. |
 | Gerçek galeri fotoğrafı | F18.09, F18 | Yerel `main` | `04209dc` tabanında doğru eşleşme kartı ve yöntem açıklaması eklendi. İlk iki resmî sorguda doğru araç kimliği ve farklı görüntü kodu HTTP üzerinden doğrulandı. İlk sorguda C doğru aracı 33. sıraya koymasına rağmen referans fotoğrafı gösterildi. Arayüz mantığı kartı başlangıçta gizledi, düğmeyle açıp kapattı ve sorgu değişiminde sıfırladı. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Demo](docs/demo.md#nihai-model-prototipi) | Sunum örneklerini seç. |
+| İki kameralı video gösterimi | F18.10, F18 | Yerel `main` | `09028b8` tabanında yerel kesitler kaynak videolardan üretildi. Kamera 1 ve 2'de 3 ve 7 araç izi hazırlandı. C modeli birinci kamerada 00:19,9'da seçilen gümüş aracın karşılığını ikinci kamerada 0,9824 kosinüs benzerliğiyle ilk sıraya koydu. Etiket, doğrulama için sonradan karşılaştırıldı. HTTP kısmi video okuması ve penceresiz Chrome'da seçim, sarma, duraklatma, kamera geçişi, ikinci kutu ve 390 piksel yerleşimi geçti. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Video demosu](docs/demo.md#iki-kameralı-video-demosu) · [Karar](docs/decisions/0011-recorded-camera-demo.md) | Sunum akışını prova et. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -138,7 +139,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F15](#f15) | Tam train eğitimi ve son ölçüm | [F14](#f14) | 8 |
 | [F16](#f16) | Bilimsel çözümleme ve hata incelemesi | [F15](#f15) | 8 |
 | [F17](#f17) | Performans ve kaynak doğrulaması | [F15](#f15) | 7 |
-| [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 9 |
+| [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 10 |
 | [F19](#f19) | Gerçek demo, haricî fotoğraf ve mahremiyet | [F15](#f15), [F18](#f18) | 9 |
 | [F20](#f20) | Uçtan uca kabul ve kod kalitesi | [F16](#f16), [F17](#f17), [F19](#f19) | 9 |
 | [F21](#f21) | GitHub belgeleri, akademik rapor ve sunum | [F20](#f20) | 9 |
@@ -749,6 +750,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F18.07 — Klavye odağı, etiket, metinle doğru işareti ve dar ekran düzenini sentetik örneklerle sına. *Önce F18.06.*
 - [x] F18.08 — Arayüzü `ui/` altında topla. Tek komutla nihai kataloğu aç, sorgu seçimi ve yöntem karşılaştırmasını masaüstü ve dar ekranda doğrula. *Önce F18.07, F15.03, F08.07.*
 - [x] F18.09 — Doğru araç açıklandığında model sırasından bağımsız olarak aynı aracın farklı kodlu galeri fotoğrafını göster. A/B/C ve benzerlik skorunu ekranda açıkla. *Önce F18.08.*
+- [x] F18.10 — İki kayıtlı kamerayı oynatma ve zaman kontrolüyle yan yana göster. İlk kamerada tıklanan aracı yerel kutularla izle, ikinci kameranın adayını C modelinin skoruyla seç. *Önce F18.09, F15.03.*
 
 <a id="f19"></a>
 ## F19 · Gerçek demo, haricî fotoğraf ve mahremiyet

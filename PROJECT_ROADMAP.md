@@ -10,15 +10,15 @@
 | Tamamlanan faz | 6 |
 | Toplam görev | 186 |
 | Tamamlanan görev | 87 |
-| Devam eden görev | 0 |
-| Bekleyen görev | 98 |
+| Devam eden görev | 1 |
+| Bekleyen görev | 97 |
 | Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 8 |
-| Aktif fazlar | F02 |
+| Ön koşulları sağlanmış, sahipsiz görev | 7 |
+| Aktif fazlar | F02, F14 |
 
-**Sıradaki uygulanabilir işler** [F14.09](#f14) nihai tarifin kilitlenmesi, [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Devam eden işler** Etkin geliştirme görevi yok.
+**Devam eden işler** F14.09 için nihai tarif taslağı hazır. [Tarif taslağı](configs/experiments/final.draft.yaml)
 
 **Son çalışmalar** 532 doğrulama sorgusunda 10, 35, 70 ve 140 aday araçla duyarlılık ölçüldü. Tam galeri sıraları 14 temsilde kayıtlarla eşleşti. [Galeri duyarlılığı](reports/validation.md#galeri-büyüklüğü-duyarlılığı--f1408)
 
@@ -45,6 +45,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
+| F14.09 | emiralpilhan | `main` (yerel) | — | Nihai tarif taslağı, tam eğitim önbelleği ve kaynak doğrulandı. | İkinci geliştirici grid-01 seçimini, 42/73/101 tohumlarını ve demo için önerilen 42 tohumunu doğrulasın. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki yerel commit akışını uygula.
 
@@ -91,6 +92,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Yerel commit ve doğrulama akışı | F02.06, F02.07, F03.06–F03.08 | emiralpilhan / yerel main | e2bd23b tabanında zorunlu PR akışı ve Windows/Ubuntu GitHub Actions matrisi kaldırıldı. Kurulumdaki yerel kontroller korundu. Açık görevlerin kapsamı yeni yerel akışa uyarlandı. | Yerel belge örneği ve yol haritası denetim aracı. |
 | Tekrarsız örnekleme kontrolü | F14.07 | emiralpilhan / yerel main | `f794aaa` tabanında yalnızca `avoid_repeat` değiştirildi. Plan özeti `0a9785f416667873ee9ec2ae40634fc853c2033c53ab6c5f8d7f964e05293fcc`. Üç koşunun adım kayıtları, son metrikleri, zorunlu tekrarları ve farklı kodlu pozitif oranları doğrulandı. [Doğrulama raporu](reports/validation.md#tekrarsız-örnekleme--f1407) | F14.08 kapsamında kontrol sonuçlarını ve galeri büyüklüğüne duyarlılığı birlikte incele. |
 | Galeri büyüklüğü duyarlılığı | F14.08 | emiralpilhan / yerel main | 5aa291f tabanında 532 sorgu ve dört galeri boyutu karşılaştırıldı. 14 tam galeri sıralamasında yeniden hesaplanan doğru araç sıraları kayıtlarla eşleşti. Üç küçük galeri örneği mevcut arama yordamıyla ayrıca sınandı. [Doğrulama raporu](reports/validation.md#galeri-büyüklüğü-duyarlılığı--f1408) | F14.09 için seçimi ve nihai tarifi doğrula. |
+| Nihai tarif hazırlığı | F14.09 | emiralpilhan / yerel main | fc9358f tabanında [tarif taslağı](configs/experiments/final.draft.yaml) hazırlandı. 17.070 eğitim satırı, 703 kimlik, özgün eğitim önbelleği, kaynak ağacı ve bağımlılık kilidi doğrulandı. | İkinci geliştirici incelemesinden sonra nihai kilidi oluştur. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -603,7 +605,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F14.06 — Merkezlemesiz MLP'yi aynı seed'lerde çalıştır. İlgili tek faktörün değiştiğini doğrula. *Önce F14.04.*
 - [x] F14.07 — Tekrarsız çekim varyantını çalıştır. Zorunlu tekrarları ve farklı kodlu pozitif oranlarını karşılaştır. *Önce F14.04.*
 - [x] F14.08 — Validation üzerinde galeri büyüklüğü duyarlılığını ve kontrol sonuçlarını raporla. Yeni seçim turu açma. *Önce F14.05, F14.06, F14.07.*
-- [ ] F14.09 — final.yaml dosyasını üret. İkinci geliştiriciye seçimi doğrulat. Kod, protokol, A/B, referans C, seçilen C ve demo seed’ini kilitle. *Önce F14.08.*
+- [ ] F14.09 — [DEVAM] final.yaml dosyasını üret. İkinci geliştiriciye seçimi doğrulat. Kod, protokol, A/B, referans C, seçilen C ve demo seed’ini kilitle. *Önce F14.08.*
 
 <a id="f15"></a>
 ## F15 · Tam train eğitimi ve son ölçüm

@@ -1,0 +1,99 @@
+const find = (selector) => element.querySelector(selector);
+const root = find(".trace");
+const view = find("#trace-view");
+const query = find("#trace-query");
+const example = find("#trace-example");
+const random = find("#trace-random");
+const queryPhoto = find("#trace-query-photo");
+const showB = find("#trace-show-b");
+const reveal = find("#trace-reveal");
+const status = find("#trace-status");
+const results = find("#trace-results");
+const zoom = find("#trace-zoom");
+const options = Array.from(query.options);
+let revision = 0;
+
+function updateVisibility() {
+  root.dataset.reveal = reveal.getAttribute("aria-pressed");
+  const baseline = results.querySelector('[data-method="B"]');
+  if (baseline) baseline.hidden = !showB.checked;
+}
+
+async function refresh() {
+  const request = ++revision;
+  queryPhoto.replaceChildren();
+  results.replaceChildren();
+  reveal.setAttribute("aria-pressed", "false");
+  reveal.disabled = true;
+  if (query.value === "") {
+    results.setAttribute("aria-busy", "false");
+    status.textContent = "Bu görüntü kodunda sorgu bulunamadı.";
+    return;
+  }
+  results.setAttribute("aria-busy", "true");
+  status.textContent = "Adaylar aranıyor…";
+  try {
+    const payload = await server.lookup(Number(query.value));
+    if (request !== revision) return;
+    if (payload.error) {
+      status.textContent = payload.error;
+      return;
+    }
+    queryPhoto.innerHTML = payload.query;
+    results.innerHTML = payload.panels;
+    reveal.disabled = false;
+    updateVisibility();
+    status.textContent = "";
+  } catch {
+    if (request === revision) status.textContent = "Arama tamamlanamadı. Sorguyu yeniden seç.";
+  } finally {
+    if (request === revision) results.setAttribute("aria-busy", "false");
+  }
+}
+
+function filter() {
+  const selected = query.value;
+  query.replaceChildren(...options.filter((option) => !view.value || option.dataset.view === view.value));
+  if (Array.from(query.options).some((option) => option.value === selected)) query.value = selected;
+  random.disabled = query.options.length === 0;
+}
+
+view.addEventListener("change", () => {
+  example.value = "";
+  filter();
+  refresh();
+});
+query.addEventListener("change", () => {
+  example.value = "";
+  refresh();
+});
+example.disabled = example.options.length === 1;
+example.addEventListener("change", () => {
+  if (!example.value) return;
+  view.value = "";
+  filter();
+  query.value = example.value;
+  refresh();
+});
+random.addEventListener("click", () => {
+  const choices = Array.from(query.options).filter((option) => option.value !== query.value);
+  if (choices.length) query.value = choices[Math.floor(Math.random() * choices.length)].value;
+  example.value = "";
+  refresh();
+});
+showB.addEventListener("change", updateVisibility);
+reveal.addEventListener("click", () => {
+  const visible = reveal.getAttribute("aria-pressed") === "true";
+  reveal.setAttribute("aria-pressed", String(!visible));
+  updateVisibility();
+});
+root.addEventListener("click", (event) => {
+  const photo = event.target.closest(".trace-photo");
+  if (!photo) return;
+  const image = photo.querySelector("img");
+  const large = zoom.querySelector("img");
+  large.src = image.src;
+  large.alt = image.alt;
+  zoom.showModal();
+});
+refresh();

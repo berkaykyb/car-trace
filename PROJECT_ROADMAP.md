@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**F14 galeri büyüklüğü duyarlılığı tamamlandı · Genel ilerleme %46,77**
+**F18 canlı geliştirme kataloğu tamamlandı · Genel ilerleme %50,54**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 6 |
+| Tamamlanan faz | 7 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 87 |
+| Tamamlanan görev | 94 |
 | Devam eden görev | 1 |
-| Bekleyen görev | 97 |
+| Bekleyen görev | 90 |
 | Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 7 |
+| Ön koşulları sağlanmış, sahipsiz görev | 6 |
 | Aktif fazlar | F02, F14 |
 
-**Sıradaki uygulanabilir işler** [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
 **Devam eden işler** F14.09 için nihai tarif taslağı hazır. [Tarif taslağı](configs/experiments/final.draft.yaml)
 
-**Son çalışmalar** 532 doğrulama sorgusunda 10, 35, 70 ve 140 aday araçla duyarlılık ölçüldü. Tam galeri sıraları 14 temsilde kayıtlarla eşleşti. [Galeri duyarlılığı](reports/validation.md#galeri-büyüklüğü-duyarlılığı--f1408)
+**Son çalışmalar** Canlı katalog, 532 geliştirme sorgusu için ortak sıralayıcıyı çalıştırıyor. Üç yöntemin tam doğru araç sırası ve ilk beş aday kaydı mevcut değerlendirmeyle eşleşti. [Katalog rehberi](docs/demo.md)
 
 **Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -94,6 +94,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Galeri büyüklüğü duyarlılığı | F14.08 | emiralpilhan / yerel main | 5aa291f tabanında 532 sorgu ve dört galeri boyutu karşılaştırıldı. 14 tam galeri sıralamasında yeniden hesaplanan doğru araç sıraları kayıtlarla eşleşti. Üç küçük galeri örneği mevcut arama yordamıyla ayrıca sınandı. [Doğrulama raporu](reports/validation.md#galeri-büyüklüğü-duyarlılığı--f1408) | F14.09 için seçimi ve nihai tarifi doğrula. |
 | Nihai tarif hazırlığı | F14.09 | emiralpilhan / yerel main | fc9358f tabanında [tarif taslağı](configs/experiments/final.draft.yaml) hazırlandı. 17.070 eğitim satırı, 703 kimlik, özgün eğitim önbelleği, kaynak ağacı ve bağımlılık kilidi doğrulandı. | İkinci geliştirici incelemesinden sonra nihai kilidi oluştur. |
 | Görsel doğrulama önizlemesi | F18 önizleme | emiralpilhan / yerel main | F14 kayıtlarından seçilen beş sorguda gerçek A/B/C adayları yerel HTML'de gösterildi. 532 sorgunun metrikleri kayıtlarla doğrulandı. [Önizleme rehberi](docs/demo.md) | Gösterimdeki örnekleri incele ve sonraki demo kontrollerini buna göre önceliklendir. |
+| Canlı katalog fazı kabulü | F18.01–F18.07, F18 | emiralpilhan / yerel main | Yerel Gradio kataloğu `grid-01-seed-42-attempt-01` ağırlıklarıyla 532 sorguda çalıştı. 1.596 gerçek sıra ve 7.980 aday kaydı raporlarla eşleşti. `uv run --locked --extra demo pytest` ile 57 test geçti. Chrome'da örnek seçimi, kod filtresi, klavye, dar ekran, iki oturum ve geciken yanıt doğrulandı. Sentetik iki aday ve boş galeri durumları da tarayıcıda sınandı. [Açılış ve veri kaynakları](docs/demo.md) | F14.09 incelemesinden sonra F15, ardından kilitli koşularla F19 entegrasyonu. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -710,7 +711,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 | Teknik yaklaşım | Ekran ortak sıralama fonksiyonunu çağırır. Sentetik geliştirme modu gerçek değerlendirme gibi sunulamaz. |
 | Ön koşullar | [F10](#f10) |
 | Teknolojiler | Gradio Blocks, Python, pytest |
-| Dosyalar | `app.py`, `src/nive/demo.py`, `tests/unit/test_demo.py`, `docs/demo.md` |
+| Dosyalar | `app.py`, `src/nive/demo.py`, `tools/demo/`, `tests/test_demo.py`, `docs/demo.md` |
 | Paralel işler | F11–F15 ile paralel. UI sahibi çekirdek metrikleri tekrar yazmaz. |
 | Riskler | Sorgu değişince eski işaretin kalması, renk bağımlılığı, hesaplanmamış skorların gösterilmesi. |
 | Beklenen çıktı | Gerçek çıktıları bağlamaya hazır katalog ekranı ve oturum testleri. |
@@ -719,16 +720,16 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F18 / A · Etkileşim
 
-- [ ] F18.01 — Yerel sunucuyu paylaşım kapalı başlat. Salt okunur galeri ile kullanıcıya özel durumu ayır.
-- [ ] F18.02 — Katalog seçimi, rastgele sorgu, kayıtlı örnek ve görüntü kodu denetimlerini ekle. *Önce F18.01.*
-- [ ] F18.03 — A ve C panelleri ile seçilebilir B görünümünü kur. Kartta sıra, araç, temsilci, kod ve üç ondalıklı benzerlik göster. *Önce F18.02.*
-- [ ] F18.04 — Gerçeği göster düğmesini ekle. İlk beş dışındaki eşleşmeyi ayrı alanda tam sırasıyla göster. *Önce F18.03.*
+- [x] F18.01 — Yerel sunucuyu paylaşım kapalı başlat. Salt okunur galeri ile kullanıcıya özel durumu ayır.
+- [x] F18.02 — Katalog seçimi, rastgele sorgu, kayıtlı örnek ve görüntü kodu denetimlerini ekle. *Önce F18.01.*
+- [x] F18.03 — A ve C panelleri ile seçilebilir B görünümünü kur. Kartta sıra, araç, temsilci, kod ve üç ondalıklı benzerlik göster. *Önce F18.02.*
+- [x] F18.04 — Gerçeği göster düğmesini ekle. İlk beş dışındaki eşleşmeyi ayrı alanda tam sırasıyla göster. *Önce F18.03.*
 
 ### F18 / B · Durum ve erişilebilirlik
 
-- [ ] F18.05 — Özet panelini koşu kimliğiyle doğrulanmış metrics.json verisine bağla. Uyumsuz kayıtta paneli kapat. *Önce F18.03.*
-- [ ] F18.06 — Sorgu değişimi ve geç dönen yanıt için eski sonuçları temizle. Eksik ve hatalı durumları kullanıcı diline çevir. *Önce F18.04, F18.05.*
-- [ ] F18.07 — Klavye odağı, etiket, metinle doğru işareti ve dar ekran düzenini sentetik örneklerle sına. *Önce F18.06.*
+- [x] F18.05 — Özet panelini koşu kimliğiyle doğrulanmış metrics.json verisine bağla. Uyumsuz kayıtta paneli kapat. *Önce F18.03.*
+- [x] F18.06 — Sorgu değişimi ve geç dönen yanıt için eski sonuçları temizle. Eksik ve hatalı durumları kullanıcı diline çevir. *Önce F18.04, F18.05.*
+- [x] F18.07 — Klavye odağı, etiket, metinle doğru işareti ve dar ekran düzenini sentetik örneklerle sına. *Önce F18.06.*
 
 <a id="f19"></a>
 ## F19 · Gerçek demo, haricî fotoğraf ve mahremiyet

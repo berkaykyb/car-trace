@@ -1,0 +1,35 @@
+<main class="trace" lang="tr" data-reveal="false">
+  <header class="trace-header">
+    <h1>Car Trace</h1>
+    <p>Bir gece fotoğrafı seç ve aynı aracı galeride hangi yöntemin bulduğunu gör.</p>
+  </header>
+  <div class="trace-workbench">
+    <aside class="trace-query" aria-labelledby="trace-query-title">
+      <h2 id="trace-query-title">Sorgu fotoğrafı</h2>
+      <label for="trace-view">Görüntü kodu</label>
+      <select id="trace-view"><option value="">Tüm kodlar</option>${views}</select>
+      <label for="trace-query">Katalog sorgusu</label>
+      <select id="trace-query">${queries}</select>
+      <button id="trace-random" type="button">Rastgele sorgu</button>
+      <label for="trace-example">Kayıtlı örnek</label>
+      <select id="trace-example"><option value="">Örnek seç</option>${examples}</select>
+      <div id="trace-query-photo"></div>
+      <p class="trace-note">Sorguyla aynı görüntü kodundaki kareler elenir. Her araçtan en benzer kare gösterilir.</p>
+      <label class="trace-check"><input id="trace-show-b" type="checkbox"> B yöntemini göster</label>
+      <button id="trace-reveal" type="button" aria-pressed="false">Gerçeği göster</button>
+    </aside>
+    <div>
+      <p id="trace-status" role="status"></p>
+      <div id="trace-results" aria-label="Aday sıraları" aria-busy="false"></div>
+    </div>
+  </div>
+  ${summary}
+  <footer class="trace-note">NiVe1303 v1, Ruozheng Li · Yerel geliştirme kataloğu ·
+    <a href="https://doi.org/10.17632/42wv2svztx.1">Veri kaynağı</a> ·
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+  </footer>
+  <dialog id="trace-zoom" aria-label="Fotoğrafı büyüt">
+    <form method="dialog"><button autofocus>Kapat</button></form>
+    <img alt="">
+  </dialog>
+</main>

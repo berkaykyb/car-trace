@@ -28,7 +28,14 @@ from nive.retrieval import (
     search,
 )
 from nive.splits import DEVELOPMENT_PROTOCOL, DevelopmentSplit, make_development_split
-from nive.training import TrainingConfig, TrainingState, TrainingStep, project, train_projection
+from nive.training import (
+    TrainingConfig,
+    TrainingState,
+    TrainingStep,
+    project,
+    train_projection,
+    validate_training_cache,
+)
 from nive.transforms import baseline_space, fit_center, select_rows
 
 
@@ -88,10 +95,7 @@ def run_development(
         raise CarTraceError("Feature identity and positive intervals are required")
     if resume_from is not None and config is None:
         raise CarTraceError("Resuming requires a projection training recipe")
-    if training_features.ndim != 2 or len(training_features) != len(training_records):
-        raise CarTraceError("Training cache must contain one matrix row per training record")
-    if any(record.row_index != index for index, record in enumerate(training_records)):
-        raise CarTraceError("Training cache must match the ordered training catalog")
+    validate_training_cache(training_features, training_records)
     split = make_development_split(training_records, validation_ids=validation_ids, seed=split_seed)
     center = fit_center(training_features, split.fit)
     gallery_id = catalog_sha256(split.gallery)

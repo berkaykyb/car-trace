@@ -61,28 +61,35 @@ def _parser() -> argparse.ArgumentParser:
     for command, help_text in (
         ("run-baselines", "run A and B on identity-disjoint development queries"),
         ("train-dev", "train and validate the projection on official train features"),
+        ("check-learning", "check that the projection can learn a fixed group of fit images"),
     ):
         development = commands.add_parser(command, help=help_text)
         development.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
         development.add_argument("--cache", type=Path, default=Path("artifacts/features/train.npz"))
-        development.add_argument("--output", type=Path, required=True)
+        if command != "check-learning":
+            development.add_argument("--output", type=Path, required=True)
         development.add_argument("--validation-ids", type=int, default=140)
         development.add_argument("--split-seed", type=int, default=42)
-        if command == "train-dev":
+        if command != "run-baselines":
             development.add_argument("--steps", type=int, default=300)
             development.add_argument("--identities", type=int, default=64)
-            development.add_argument("--frames", type=int, default=4)
             development.add_argument("--seed", type=int, default=42)
             development.add_argument("--threads", type=int, default=2)
-            development.add_argument("--validation-every", type=int, default=30)
-            development.add_argument("--checkpoint-every", type=int, default=30)
-            development.add_argument("--resume", type=Path, help="training state from resume.pt")
             development.add_argument("--learning-rate", type=float, default=0.001)
             development.add_argument("--weight-decay", type=float, default=0.001)
             development.add_argument("--temperature", type=float, default=0.07)
+        if command == "train-dev":
+            development.add_argument("--frames", type=int, default=4)
+            development.add_argument("--validation-every", type=int, default=30)
+            development.add_argument("--checkpoint-every", type=int, default=30)
+            development.add_argument("--resume", type=Path, help="training state from resume.pt")
             development.add_argument("--linear", action="store_true")
             development.add_argument("--no-center", action="store_true")
             development.add_argument("--avoid-repeat", action="store_true")
+        elif command == "check-learning":
+            development.set_defaults(
+                steps=40, identities=4, frames=2, linear=False, no_center=False, avoid_repeat=True
+            )
     return parser
 
 
@@ -251,13 +258,14 @@ def _features(
         return {"status": "created", **cache.manifest}
 
 
-def _run_development(args: argparse.Namespace) -> dict[str, object]:
+def _run_training_command(args: argparse.Namespace) -> dict[str, object]:
     from nive.cache import read_feature_cache, select_partition
     from nive.development import run_development
+    from nive.learning_check import check_learning
     from nive.training import TrainingConfig
 
     config = None
-    if args.command == "train-dev":
+    if args.command != "run-baselines":
         config = TrainingConfig(
             steps=args.steps,
             identities=args.identities,
@@ -278,11 +286,22 @@ def _run_development(args: argparse.Namespace) -> dict[str, object]:
         cache = read_feature_cache(
             args.cache, train_rows, archive_sha256=archive.sha256, partition="train"
         )
+    feature_id = str(cache.manifest["features_sha256"])
+    if args.command == "check-learning":
+        assert config is not None
+        return check_learning(
+            cache.features,
+            train_rows,
+            config,
+            feature_id=feature_id,
+            validation_ids=args.validation_ids,
+            split_seed=args.split_seed,
+        )
     return run_development(
         args.output,
         cache.features,
         train_rows,
-        feature_id=str(cache.manifest["features_sha256"]),
+        feature_id=feature_id,
         validation_ids=args.validation_ids,
         split_seed=args.split_seed,
         config=config,
@@ -310,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.directory, args.protocol, args.against, args.bootstrap, args.seed
             )
         else:
-            result = _run_development(args)
+            result = _run_training_command(args)
     except (CarTraceError, OSError) as exc:
         print(f"car-trace: {exc}", file=sys.stderr)
         return 1

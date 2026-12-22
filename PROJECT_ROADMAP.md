@@ -2,7 +2,7 @@
 
 ## Güncel durum
 
-**Eğitime devam ve eşzamansız özellik çıkarımı doğrulandı · Genel ilerleme %39,78**
+**F13 eğitim ve doğrulama kontrolleri · Genel ilerleme %39,78**
 
 | Gösterge | Değer |
 |---|---:|
@@ -10,13 +10,15 @@
 | Tamamlanan faz | 4 |
 | Toplam görev | 186 |
 | Tamamlanan görev | 74 |
-| Devam eden görev | 0 |
-| Bekleyen görev | 110 |
+| Devam eden görev | 2 |
+| Bekleyen görev | 108 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 7 |
-| Aktif fazlar | F02, F05 |
+| Ön koşulları sağlanmış, sahipsiz görev | 5 |
+| Aktif fazlar | F02, F05, F13 |
 
-**Sıradaki uygulanabilir işler** [F13.05, F13.09, F13.10](#f13) nihai eğitim kipi, küçük grup öğrenme testi ve protokol kilidi. [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F13.10](#f13) ortak değerlendirme ve protokol kilidi kontrolü, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi. F13.10 için CLI değişikliklerini eğitim kontrolleriyle sırala.
+
+**Devam eden işler** [F13.05 ve F13.09](#f13) kapsamında emiralpilhan tam eğitimde doğrulamayı kapatma ve küçük grupta öğrenmeyi sınama işlerini üstleniyor. İnceleyen geliştirici berkaykyb.
 
 **Son çalışmalar** Kesintili ve kesintisiz [eğitim koşuları](docs/training.md) sentetik veride birebir eşleşti. [Eşzamansız OSNet çıkarımı](docs/models.md#tam-bölüm-için-önbellek) gerçek ağırlıkla dokuz sentetik görüntüde tekil çıkarımla aynı özellikleri üretti.
 
@@ -44,6 +46,8 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
 | F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
+| F13.05 | emiralpilhan | `feat/f13-training-checks` | — | `src/nive/{training,development}.py`, `tests/test_training.py`, `docs/training.md`, `PROJECT_ROADMAP.md` | Doğrulama sırasında BatchNorm tamponlarını ve eğitime dönüşü sına. Tam eğitimde doğrulamayı kapat. |
+| F13.09 | emiralpilhan | `feat/f13-training-checks` | — | `src/nive/{training,learning_check,cli}.py`, `tests/test_training.py`, `docs/training.md`, `PROJECT_ROADMAP.md` | Yalnız eğitim örnekleriyle küçük grup kontrolünü ekle. CLI kayıtlarını emiralpilhan güncelleyecek. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -71,6 +75,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Geliştirme eğitimi | F13.01–F13.04, F13.06 | `feat/nive1303-feature-pipeline` | Sentetik ZIP ve eğitim önbelleğiyle CLI, AdamW, A/B/C raporu ve tensör checkpoint yüklemesi geçti. [Eğitim rehberi](docs/training.md) | Nihai eğitim kipi, kesintiden devam ve gerçek veri kabulü. |
 | Kesintiden devam | F13.07, F13.08 | `feat/nive1303-feature-pipeline` | Sentetik CLI koşusunda üçüncü adımdan beşinci adıma devam, kesintisiz beş adımla birebir aynı. Değiştirilmiş sıcaklıkla devam isteği reddedildi. [Sürdürme komutu](docs/training.md#kesintiden-devam) | Kilitli nihai eğitim kipi ve gerçek NiVe1303 koşusu. |
 | Eşzamansız çıkarım | F08.05 | `feat/nive1303-feature-pipeline` | Yerel OpenVINO kuyruk testi karışık sırada satır eşleşmesini doğruladı. Resmî ONNX ile dokuz sentetik görüntüde tekil ve eşzamansız çıkarım arasında en büyük fark 0. | Tam veri üzerindeki performans ve cache üretimi. |
+| Görev paylaşımı | F13.05, F13.09 | emiralpilhan / `docs/f13-05-09-coordination` | `92f4908` tabanında `PROJECT_ROADMAP.md` güncellendi. `git diff --check` ve yol haritası denetimi geçti. 186 görevin 74'ü tamamlandı. | Birleşimden sonra güncel `main` üzerinden `feat/f13-training-checks` dalını aç. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -543,14 +548,14 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F13.02 — Fit manifestini zorunlu kıl. Test anahtarları ve yanlış ortalama özetiyle eğitim başlatılamadığını sına. *Önce F13.01.*
 - [x] F13.03 — AdamW parametre gruplarını, LR, decay, sıcaklık ve adım sayısını yapılandır. Yalnız başlığı optimize et. *Önce F13.02.*
 - [x] F13.04 — Her adımda kayıp ve gradyan normunu kaydet. Sonlu olmayan değerde koşuyu geçersiz say. *Önce F13.03.*
-- [ ] F13.05 — Geliştirmede her 30 adımda doğrulamayı eval kipinde yap. BN tamponlarını ve eğitime dönüşü sına. Nihai eğitimde validation çağrısını kapat. *Önce F13.04.*
+- [ ] F13.05 — [DEVAM] Geliştirmede her 30 adımda doğrulamayı eval kipinde yap. BN tamponlarını ve eğitime dönüşü sına. Nihai eğitimde validation çağrısını kapat. *Önce F13.04.*
 
 ### F13 / B · Kayıt ve devam
 
 - [x] F13.06 — mean, state_dict, yöntem ve kaynak özetlerini güvenli kaydet. Yanlış mimari ve bozuk kayıtları reddet. *Önce F13.03.*
 - [x] F13.07 — AdamW, adım ve RNG durumunu ayrı sürdürme dosyasına yaz. Aynı örnekle devam etmeyi sına. *Önce F13.06.*
 - [x] F13.08 — CLI eğitim komutunu duman koşusuna bağla. Yeniden yükleme ve kesintisiz eğitimle tolerans karşılaştırması yap. *Önce F13.04, F13.07.*
-- [ ] F13.09 — Yalnız eğitim verisinde küçük bir grubun öğrenilebildiğini kontrol et. Geliştirme koşusu ile gerçek deneyi ayrı işaretle. *Önce F13.08.*
+- [ ] F13.09 — [DEVAM] Yalnız eğitim verisinde küçük bir grubun öğrenilebildiğini kontrol et. Geliştirme koşusu ile gerçek deneyi ayrı işaretle. *Önce F13.08.*
 - [ ] F13.10 — A/B/C için ortak sorgu ve değerlendirme komutunu ekle. Test bölümünün nihai protokol kilidini gerektirdiğini sentetik veriyle doğrula. *Önce F13.08.*
 
 <a id="f14"></a>

@@ -11,22 +11,15 @@ from pathlib import Path
 
 import torch
 
+from nive.assessment import query_truths, rank_catalog
 from nive.checkpoint import save_projection
 from nive.data import ImageRecord, catalog_sha256
 from nive.errors import CarTraceError
-from nive.evaluation import Evaluation, QueryTruth, compare_ranks, rank_query, summarize_ranks
+from nive.evaluation import Evaluation, compare_ranks, rank_query, summarize_ranks
 from nive.model import ProjectionHead
 from nive.reporting import RunMetadata, validate_comparison, write_evaluation_run
 from nive.resume import ResumeContext, load_training_state, save_training_state
-from nive.retrieval import (
-    Candidate,
-    EmbeddingSpace,
-    FloatArray,
-    GalleryIndex,
-    QueryVector,
-    normalize_embeddings,
-    search,
-)
+from nive.retrieval import EmbeddingSpace, FloatArray, normalize_embeddings
 from nive.splits import DEVELOPMENT_PROTOCOL, DevelopmentSplit, make_development_split
 from nive.training import (
     TrainingConfig,
@@ -36,7 +29,7 @@ from nive.training import (
     train_projection,
     validate_training_cache,
 )
-from nive.transforms import baseline_space, fit_center, select_rows
+from nive.transforms import baseline_space, fit_center
 
 
 def _write_json(path: Path, records: object) -> None:
@@ -45,32 +38,14 @@ def _write_json(path: Path, records: object) -> None:
         handle.write("\n")
 
 
-def _rank_development(
-    features: FloatArray,
-    development: DevelopmentSplit,
-    transform: Callable[[FloatArray], FloatArray],
-    space: EmbeddingSpace,
-) -> tuple[tuple[QueryTruth, ...], dict[str, tuple[Candidate, ...]]]:
-    gallery_vectors = transform(select_rows(features, development.gallery))
-    query_vectors = transform(select_rows(features, development.query))
-    gallery = GalleryIndex(gallery_vectors, development.gallery, space)
-    truths = tuple(
-        QueryTruth(row.image_key, row.vehicle_id, row.view_code) for row in development.query
-    )
-    rankings = {
-        row.image_key: search(QueryVector(vector, space), gallery, row.view_code, k=None)
-        for row, vector in zip(development.query, query_vectors, strict=True)
-    }
-    return truths, rankings
-
-
 def _measure(
     features: FloatArray,
     development: DevelopmentSplit,
     transform: Callable[[FloatArray], FloatArray],
     space: EmbeddingSpace,
 ) -> Evaluation:
-    truths, rankings = _rank_development(features, development, transform, space)
+    rankings = rank_catalog(features, development.query, development.gallery, transform, space)
+    truths = query_truths(development.query)
     return summarize_ranks(
         (rank_query(row, rankings[row.image_key]) for row in truths),
         expected_keys=[row.image_key for row in truths],
@@ -125,9 +100,11 @@ def run_development(
     estimates = {}
     for method, transform in (("A", normalize_embeddings), ("B", center.transform)):
         space = baseline_space(method, feature_id, center)
-        truths, rankings = _rank_development(training_features, split, transform, space)
+        rankings = rank_catalog(training_features, split.query, split.gallery, transform, space)
         metadata = RunMetadata(method, DEVELOPMENT_PROTOCOL, gallery_id, method, space.transform_id)
-        estimates[method] = write_evaluation_run(directory / method, metadata, truths, rankings)
+        estimates[method] = write_evaluation_run(
+            directory / method, metadata, query_truths(split.query), rankings
+        )
     validate_comparison(estimates["A"], estimates["B"])
     result: dict[str, object] = {
         "protocol_id": DEVELOPMENT_PROTOCOL,
@@ -199,14 +176,17 @@ def run_development(
         with checkpoint.open("rb") as handle:
             checkpoint_id = hashlib.file_digest(handle, "sha256").hexdigest()
         space = EmbeddingSpace("C", f"{model_run_id}:{checkpoint_id}")
-        truths, rankings = _rank_development(
+        rankings = rank_catalog(
             training_features,
-            split,
+            split.query,
+            split.gallery,
             lambda raw: project(model, raw, center, center_inputs=config.center_inputs),
             space,
         )
         metadata = RunMetadata("C", DEVELOPMENT_PROTOCOL, gallery_id, "C", space.transform_id)
-        estimates["C"] = write_evaluation_run(directory / "C", metadata, truths, rankings)
+        estimates["C"] = write_evaluation_run(
+            directory / "C", metadata, query_truths(split.query), rankings
+        )
         result["methods"] = {method: asdict(run.metrics) for method, run in estimates.items()}
         result["steps"] = len(trace)
         result["first_loss"] = trace[0].loss

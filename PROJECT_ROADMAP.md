@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**F13 ortak değerlendirme ve protokol kilidi · Genel ilerleme %40,86**
+**F14 doğrulama deneylerinin planlanması · Genel ilerleme %41,40**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
-| Tamamlanan faz | 4 |
+| Tamamlanan faz | 5 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 76 |
-| Devam eden görev | 1 |
+| Tamamlanan görev | 77 |
+| Devam eden görev | 0 |
 | Bekleyen görev | 107 |
 | Engellenmiş görev | 2 |
-| Ön koşulları sağlanmış, sahipsiz görev | 4 |
-| Aktif fazlar | F02, F05, F13 |
+| Ön koşulları sağlanmış, sahipsiz görev | 5 |
+| Aktif fazlar | F02, F05 |
 
-**Sıradaki uygulanabilir işler** [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F14.01](#f14) doğrulama deney planı, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
-**Devam eden işler** [F13.10](#f13) için ortak değerlendirme komutunu ve nihai test kilidini berkaykyb geliştiriyor.
+**Devam eden işler** Etkin geliştirme görevi yok.
 
-**Son çalışmalar** Geliştirme doğrulaması BatchNorm tamponlarını korudu. Tam eğitim yordamı doğrulama çağrısı yapmadı. Küçük grup kontrolü sentetik eğitim verisinde kaybın düşüşünü ve eşit olasılıklı eşleşme sınırını doğruladı. [Eğitim rehberi](docs/training.md)
+**Son çalışmalar** `evaluate` ile A/B/C araması tek sorguda ve toplu ölçümde aynı sıralayıcıyı kullanıyor. Sentetik testte kilitsiz veya uyuşmayan girdilerle test önbelleği açılamadı. [Arama ve değerlendirme rehberi](docs/retrieval.md)
 
 **Bilinen sorunlar ve teknik borçlar** Mendeley arşiv indirmesi tarayıcı doğrulaması istiyor. Tam veri kabulü bekliyor. İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -46,7 +46,6 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
 | F05.01 | berkaykyb | `feat/nive1303-feature-pipeline` | — | Mendeley toplu indirmede 502, dosya bağlantısında tarayıcı doğrulamasıyla 403 döndü. | Yayıncı arşivini edinip `validate-data --decode` ile doğrula. |
-| F13.10 | berkaykyb | `feat/f13-10-evaluation` | — | `src/nive/{cli,development,checkpoint}.py`, değerlendirme ve protokol modülleri, ilgili testler ve belgeler | A/B/C için aynı arama ve raporlama yolunu kullan. Nihai test kilidi eksikse veya girdiler uyuşmuyorsa ölçümü başlatma. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki rezervasyon ve PR akışını uygula.
 
@@ -79,6 +78,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Geliştirme ve tam eğitim kipleri | F13.05 | berkaykyb / `feat/f13-training-checks` | [PR #3](https://github.com/berkaykyb/car-trace/pull/3) ile devralındı. `uv run --locked pytest` ile 47 test geçti. Doğrulama 30. ve 31. adımlarda BatchNorm tamponlarını ve eğitim kipini korudu. Tam eğitim yalnız gradyanlı ileri geçiş yaptı ve sorgu satırını reddetti. [Eğitim rehberi](docs/training.md) | Tam eğitim yordamının kilitli koşuya bağlanması F15 kapsamında. |
 | Küçük grup öğrenme kontrolü | F13.09 | berkaykyb / `feat/f13-training-checks` | `uv run --locked pytest` ile 49 test geçti. `check-learning` sentetik fit grubunda kaybı düşürdü. Doğrulama özellikleri değişince sonuç sabit kaldı. Yalnız görüntü kodunu ayıran özellikler ve yetersiz araç sayısı reddedildi. [Kontrol kararı](docs/decisions/0006-training-check.md) | Resmî arşiv ve eğitim önbelleği hazır olduğunda tanı çalıştırılabilir. |
 | Ortak değerlendirme rezervasyonu | F13.10 | berkaykyb / `feat/f13-10-evaluation` | F13.05 ve F13.09 [PR #4](https://github.com/berkaykyb/car-trace/pull/4) ile `a30f4e1` tabanına alındı. GitHub Windows ve Ubuntu kontrolleri geçti. | Geliştirme çıktısıyla pariteyi, geçerli kilitle sentetik testi ve kilitsiz testin erken reddini sına. |
+| Eğitim fazı kabulü | F13.10, F13 | berkaykyb / `feat/f13-10-evaluation` | [PR #5](https://github.com/berkaykyb/car-trace/pull/5) ile sahiplik alındı. `uv run --locked pytest` ile 50 test geçti. A/B/C aday kayıtları ve metrikleri geliştirme çıktısıyla eşleşti. Doğru kilit sentetik testi açtı. Kilitsiz ve yanlış galeri özetli istekler önbellekten önce, yanlış C adımı çıktıdan önce reddedildi. [Kilit sözleşmesi](docs/decisions/0007-final-evaluation.md) | Doğrulama deney planı F14.01. Resmî kilit ve test sonucu F14/F15 aşamalarında üretilecek. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -559,7 +559,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F13.07 — AdamW, adım ve RNG durumunu ayrı sürdürme dosyasına yaz. Aynı örnekle devam etmeyi sına. *Önce F13.06.*
 - [x] F13.08 — CLI eğitim komutunu duman koşusuna bağla. Yeniden yükleme ve kesintisiz eğitimle tolerans karşılaştırması yap. *Önce F13.04, F13.07.*
 - [x] F13.09 — Yalnız eğitim verisinde küçük bir grubun öğrenilebildiğini kontrol et. Geliştirme koşusu ile gerçek deneyi ayrı işaretle. *Önce F13.08.*
-- [ ] F13.10 — [DEVAM] A/B/C için ortak sorgu ve değerlendirme komutunu ekle. Test bölümünün nihai protokol kilidini gerektirdiğini sentetik veriyle doğrula. *Önce F13.08.*
+- [x] F13.10 — A/B/C için ortak sorgu ve değerlendirme komutunu ekle. Test bölümünün nihai protokol kilidini gerektirdiğini sentetik veriyle doğrula. *Önce F13.08.*
 
 <a id="f14"></a>
 ## F14 · Validation deneyleri, ablasyon ve protokol kilidi

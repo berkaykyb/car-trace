@@ -2,25 +2,25 @@
 
 ## Güncel durum
 
-**F14 doğrulama ızgarasında grid-01 seçildi · Genel ilerleme %44,62**
+**F14 doğrusal başlık kontrolü tamamlandı · Genel ilerleme %45,16**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 6 |
 | Toplam görev | 186 |
-| Tamamlanan görev | 83 |
+| Tamamlanan görev | 84 |
 | Devam eden görev | 0 |
-| Bekleyen görev | 102 |
+| Bekleyen görev | 101 |
 | Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 10 |
+| Ön koşulları sağlanmış, sahipsiz görev | 9 |
 | Aktif fazlar | F02 |
 
-**Sıradaki uygulanabilir işler** [F14.05, F14.06, F14.07](#f14) seçilen ayarlarla kontrol deneyleri, [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
+**Sıradaki uygulanabilir işler** [F14.06, F14.07](#f14) seçilen ayarlarla merkezleme ve örnekleme kontrolleri, [F06.01, F06.02](#f06) veri dağılımı ve kopya denetimi, [F08.07](#f08) özellik önbellekleri, [F18.01](#f18) demo iskeleti, [F03.08](#f03) yol haritası denetimi, [F01.06](#f01) haricî fotoğraf koşulu ve [F23.01](#f23) DN-348 dosyalarının incelenmesi.
 
 **Devam eden işler** Etkin geliştirme görevi yok.
 
-**Son çalışmalar** NiVe1303 doğrulama ızgarasındaki 12 koşunun 300. adım sonuçları doğrulandı. `grid-01` ve `grid-02` ortalama Rank-5'te eşit çıktı. Ortalama Rank-1 üstünlüğüyle `grid-01` seçildi. [Doğrulama raporu](reports/validation.md)
+**Son çalışmalar** `grid-01` ayarlarıyla çalıştırılan üç doğrusal başlık koşusu tamamlandı. MLP'ye göre ortalama Rank-1 farkı +2,3183 yüzde puan, Rank-5 farkı −0,0627 yüzde puan oldu. [Doğrusal başlık sonuçları](reports/validation.md#doğrusal-128-boyutlu-başlık--f1405)
 
 **Bilinen sorunlar ve teknik borçlar** İkinci geliştiricinin GitHub erişimi ve zorunlu PR kontrolü henüz doğrulanmadı. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -86,6 +86,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Gerçek eğitim özellikleri | F08.07, F14.03 | berkaykyb / `fix/nive1303-archive-acceptance` | `extract-features --partition train --requests 4` ve `verify-features --partition train` geçti. OpenVINO CPU ile 17.070 × 512 FP32 özellik üretildi. Matris özeti `73f3a5017d48c252c7fba1b86f63f5ef1d791a75d4c79d4624bea22d4c426a0d`. | Doğrulama koşusunu eğitim önbelleğiyle yürüt. Resmî test özellikleri F08.07 kapsamında ayrı üretilecek. |
 | İlk gerçek doğrulama koşusu | F14.03 | berkaykyb / `fix/nive1303-archive-acceptance` | `plan-validation` ve `train-dev` ile `6cd7247` kaynak commit'inde 300 adım ve 10 doğrulama ölçümü tamamlandı. Yerel kayıt `runs/nive1303-v1-validation/grid-01-seed-42-attempt-01`. Plan özeti `b209f6d7b2d98477108250184159b90b050a86ba34d03b1a77a430945c56e0bc`. `report-run` ile 532 sorguda C−B Rank-5 farkı +2,26 yüzde puan, Rank-1 farkı −2,82 yüzde puan olarak doğrulandı. | Bu ilk tohumdur. Kalan 11 deney koşusunu tamamla, sonra F14.04 seçim kuralını uygula. |
 | Doğrulama ızgarasının karşılaştırılması | F14.04 | emiralpilhan / `docs/f14-04-validation-results` | `75ab962` tabanında [doğrulama raporu](reports/validation.md) ve yol haritası güncellendi. Python ile ZIP içindeki 12 koşunun plan ve manifest özetleri, 300 adımlı kayıp geçmişi, on doğrulama kaydı ve 300. adım metriklerinin ham sıralarla eşleşmesi doğrulandı. Rank-5 eşitliği ortalama Rank-1 ile çözüldü ve `grid-01` seçildi. Bağlantılar, görev sayımları ve `git diff --check` geçti. | Seçilen ayarı F14.05–F14.07 kontrol deneylerinde kullan. |
+| Doğrusal başlık kontrolü | F14.05 | emiralpilhan / `feat/f14-05-linear-control` | [PR #13](https://github.com/berkaykyb/car-trace/pull/13) sonrası `f8dac2a` tabanında özgün eğitim önbelleği doğrulandı. Doğrusal plan özeti `2cc9bae19a899b852c19ebd863c6847979caf29f2911fe8e86dcb15c2b4dc002`. Üç tohumun her birinde 300 eğitim adımı ve 10 doğrulama kaydı denetlendi. Son metrikler ham sıralarla eşleşti. [Doğrulama raporu](reports/validation.md) ve yol haritası kontrolleri geçti. | F14.06 merkezlemesiz MLP kontrolünü seçilen ayar ve aynı üç tohumla çalıştır. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -594,7 +595,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F14 / B · Kontrol deneyleri ve seçim
 
-- [ ] F14.05 — Aynı ayarlarda doğrusal 128 başlığını üç seed ile değerlendir. C ile farkı raporla. *Önce F14.04.*
+- [x] F14.05 — Aynı ayarlarda doğrusal 128 başlığını üç seed ile değerlendir. C ile farkı raporla. *Önce F14.04.*
 - [ ] F14.06 — Merkezlemesiz MLP'yi aynı seed'lerde çalıştır. İlgili tek faktörün değiştiğini doğrula. *Önce F14.04.*
 - [ ] F14.07 — Tekrarsız çekim varyantını çalıştır. Zorunlu tekrarları ve farklı kodlu pozitif oranlarını karşılaştır. *Önce F14.04.*
 - [ ] F14.08 — Validation üzerinde galeri büyüklüğü duyarlılığını ve kontrol sonuçlarını raporla. Yeni seçim turu açma. *Önce F14.05, F14.06, F14.07.*

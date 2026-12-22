@@ -154,3 +154,20 @@ Aynı 532 doğrulama sorgusunun sıralarından hesaplanan mikro sonuçlar. Rank 
 | Tekrarsız örnekleme | 75,1880 ± 2,0332 | 96,4286 ± 0,1880 | 0,843880 ± 0,010274 |
 
 Ortalama Rank-5 **%96,4286** ile tam eşit kaldı. Tekrarsız örneklemede Rank-1 **+0,8772 yüzde puan**, MRR **+0,007227** değişti. A ve B aday sıraları ve metrikleri referansla eşleşti. Başlangıçta dondurulan `grid-01` seçimi geçerliliğini koruyor. [Doğrulama protokolü](../docs/protocol/validation.md#seçim-sırası)
+
+## Galeri büyüklüğü duyarlılığı · F14.08
+
+Aynı 532 geliştirme sorgusunda 10, 35, 70 ve 140 aday araç karşılaştırıldı. Her sorguda farklı görüntü kodundan uygun eşleşmesi bulunan gerçek araç korundu. Diğer araçlar için sıralı kimlik listesini, her örnekleme tohumu (314, 159, 265) başında kurulan NumPy üreteciyle sorgu sırasına göre karıştırdım. Küçük galeriler aynı permütasyonun ilk araçlarını kullanıyor. Bu, her sorgu için pozitif eşleşmesi korunan bir duyarlılık ölçümü. Aynı aday kümeleri bütün yöntemlere uygulandı.
+
+A/B ve dört öğrenilmiş varyantın mevcut ağırlıklarıyla tam sıralar üretildi. Galeriden bir araç çıkarıldığında ona ait tüm kareler çıkarılmış sayıldı. Kimlik bazında maksimum skor kullanan mevcut sıralamayı seçilen kimliklerle filtreledim. Üç sorguda fiziksel olarak küçültülmüş galeriyle sıra paritesi doğrulandı. 14 temsilin tam galeri sıralarında kayıtlı doğru araç sırasından sapma yoktu. Ölçüm `5aa291f` tabanında yapıldı. Ağırlık özetleri, sorgu sıraları ve ayrıntılı ölçümler yerel `runs/f14-08-gallery-sensitivity/` dizininde. [Doğrulama protokolü](../docs/protocol/validation.md)
+
+Her hücre **Rank-1 (%) / Rank-5 (%) / MRR** gösterir. Öğrenilmiş yöntemler 42, 73 ve 101 eğitim tohumları ve üç galeri örneklemesi üzerinden ortalandı. A/B için yalnız galeri örneklemeleri ortalandı.
+
+| Aday araç | A | B | Merkezlemeli MLP | Doğrusal | Merkezlemesiz MLP | Tekrarsız MLP |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 94,99 / 99,69 / 0,9711 | 94,92 / 99,81 / 0,9711 | 95,91 / 99,98 / 0,9783 | 96,87 / 100,00 / 0,9830 | 95,93 / 99,98 / 0,9784 | 96,18 / 100,00 / 0,9795 |
+| 35 | 88,47 / 98,31 / 0,9295 | 88,78 / 98,50 / 0,9303 | 88,89 / 99,29 / 0,9363 | 90,39 / 99,44 / 0,9449 | 88,81 / 99,23 / 0,9359 | 89,18 / 99,14 / 0,9373 |
+| 70 | 83,83 / 96,80 / 0,8953 | 83,83 / 96,62 / 0,8956 | 82,31 / 98,35 / 0,8939 | 84,73 / 98,41 / 0,9092 | 82,56 / 98,22 / 0,8948 | 83,27 / 98,14 / 0,8988 |
+| 140 | 77,07 / 93,80 / 0,8463 | 77,07 / 93,98 / 0,8462 | 74,31 / 96,43 / 0,8367 | 76,63 / 96,37 / 0,8544 | 74,87 / 96,18 / 0,8393 | 75,19 / 96,43 / 0,8439 |
+
+Merkezlemeli MLP’nin Rank-5’i 10 araçta %99,98, 140 araçta %96,43 oldu. Tam galeride B’ye karşı Rank-5 üstünlüğü **+2,44 yüzde puan**, Rank-1 farkı **−2,76 yüzde puan**. Doğrusal ve merkezlemesiz varyant tam galeride Rank-1 ve MRR’ı artırdı, Rank-5’i düşürdü. Tekrarsız örnekleme Rank-5’i korudu ve kare tekrarlarını azalttı. Duyarlılık sonuçları ek karşılaştırmadır, F14.04’teki `grid-01` seçimi korunur.

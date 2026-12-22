@@ -30,8 +30,9 @@ def create_app() -> FastAPI:
     ):
         raise CarTraceError("Video özellikleri ve nihai ağırlık farklı. Video paketini yenile.")
     with np.load(ASSETS / "descriptors.npz", allow_pickle=False) as features:
-        left, right = features["camera_1"], features["camera_2"]
-    for matrix, camera in zip((left, right), metadata["cameras"], strict=True):
+        left, right = (features[f"camera_{camera['camera']}"] for camera in metadata["cameras"])
+    source, destination = metadata["cameras"]
+    for matrix, camera in zip((left, right), (source, destination), strict=True):
         if (
             matrix.shape != (len(camera["tracks"]), 128)
             or not len(matrix)
@@ -39,6 +40,11 @@ def create_app() -> FastAPI:
             or not np.allclose(np.linalg.norm(matrix, axis=1), 1.0, atol=1e-5)
         ):
             raise CarTraceError("Video özellikleri kutu kayıtlarıyla eşleşmiyor.")
+    fps = int(metadata["fps"])
+    exits = [source["start"] + max(map(int, track)) / fps for track in source["tracks"]]
+    arrivals = np.array(
+        [destination["start"] + min(map(int, track)) / fps for track in destination["tracks"]]
+    )
 
     app = FastAPI()
 
@@ -68,15 +74,23 @@ def create_app() -> FastAPI:
 
     @app.get("/tracks")
     def tracks() -> dict[str, object]:
-        return {"fps": metadata["fps"], "cameras": metadata["cameras"]}
+        return {
+            "fps": fps,
+            "example_time": metadata["example_time"],
+            "cameras": metadata["cameras"],
+        }
 
     @app.get("/match/{track}")
-    def match(track: int) -> dict[str, int | float]:
+    def match(track: int) -> dict[str, int | float | None]:
         if not 0 <= track < len(left):
-            raise HTTPException(status_code=404, detail="Kamera 1 araç izi bulunamadı.")
-        scores = right @ left[track]
-        best = int(np.argmax(scores))
-        return {"track": best, "similarity": float(scores[best])}
+            raise HTTPException(status_code=404, detail="Sol videodaki araç izi bulunamadı.")
+        candidates = np.flatnonzero((arrivals > exits[track]) & (arrivals <= exits[track] + 90))
+        if not len(candidates):
+            return {"track": None, "similarity": None, "arrival": None}
+        scores = right[candidates] @ left[track]
+        rank = int(np.argmax(scores))
+        best = int(candidates[rank])
+        return {"track": best, "similarity": float(scores[rank]), "arrival": float(arrivals[best])}
 
     return app
 

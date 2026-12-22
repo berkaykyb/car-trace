@@ -14,37 +14,39 @@
     <p class="intro">Birinci videoda bir araca tıkla. Eğitilmiş model, ikinci kameradaki en benzer aracı işaretlesin.</p>
     <div class="toolbar">
       <button id="example" disabled>Örnek kareye git</button>
-      <button id="handoff" disabled>İki kamerada oynat</button>
+      <button id="handoff" disabled>Geçişi oynat</button>
       <button id="reset" disabled>Seçimi temizle</button>
+      <label class="toggle"><input id="show-boxes" type="checkbox" checked> Seçilebilir araçları göster</label>
       <p id="status" role="status">Video ve araç konumları yükleniyor…</p>
     </div>
     <div class="cameras">
       <section class="camera" id="camera-1">
-        <div class="heading"><h2>Kamera 1</h2><span>Aracı seç</span></div>
+        <div class="heading"><h2>Kamera 1</h2><span>Aracı seç · Kaynak kayıt 02</span></div>
         <div class="screen selectable">
-          <video src="/cameras/1.mp4" preload="auto" playsinline muted aria-label="Kamera 1 videosu"></video>
+          <video src="/cameras/2.mp4" preload="metadata" playsinline muted aria-label="Kamera 1 videosu"></video>
+          <canvas class="selectable-boxes" width="640" height="360" aria-hidden="true"></canvas>
           <div class="box" hidden><span>Seçilen araç</span></div>
         </div>
         <div class="player">
           <button class="play" aria-label="Kamera 1 oynat">Oynat</button>
           <button class="back" aria-label="Kamera 1 beş saniye geri">−5 sn</button>
-          <input type="range" aria-label="Kamera 1 zamanı" min="0" max="14" value="0" step="0.066666667">
+          <input type="range" aria-label="Kamera 1 zamanı" min="0" max="600" value="0" step="0.066666667">
           <button class="forward" aria-label="Kamera 1 beş saniye ileri">+5 sn</button>
-          <output>00:08.0</output>
+          <output>00:00.0</output>
         </div>
       </section>
       <section class="camera" id="camera-2">
-        <div class="heading"><h2>Kamera 2</h2><span>Modelin eşleşmesi</span></div>
+        <div class="heading"><h2>Kamera 2</h2><span>Modelin eşleşmesi · Kaynak kayıt 01</span></div>
         <div class="screen">
-          <video src="/cameras/2.mp4" preload="auto" playsinline muted aria-label="Kamera 2 videosu"></video>
+          <video src="/cameras/1.mp4" preload="metadata" playsinline muted aria-label="Kamera 2 videosu"></video>
           <div class="box" hidden><span>Modelin adayı</span></div>
         </div>
         <div class="player">
           <button class="play" aria-label="Kamera 2 oynat">Oynat</button>
           <button class="back" aria-label="Kamera 2 beş saniye geri">−5 sn</button>
-          <input type="range" aria-label="Kamera 2 zamanı" min="0" max="17" value="0" step="0.066666667">
+          <input type="range" aria-label="Kamera 2 zamanı" min="0" max="600" value="0" step="0.066666667">
           <button class="forward" aria-label="Kamera 2 beş saniye ileri">+5 sn</button>
-          <output>00:44.0</output>
+          <output>00:00.0</output>
         </div>
       </section>
     </div>

@@ -7,7 +7,7 @@
 | Sıra | Prototip işi | Durum |
 |---|---|---|
 | 1 | Nihai model ve test özellikleri | Seed 42 ile 300 adım ve resmî test önbelleği tamamlandı. [F08.07](#f08), [F15.01–F15.03](#f15) |
-| 2 | Ekranda gerçek eşleşme | Video demosunda ilk kameradaki seçim bir kutuyla izleniyor. İkinci kamerada C modelinin en benzer bulduğu araç işaretleniyor. Katalog ve resmî metrikler ayrıca açılabilir. [F18.08–F18.10](#f18) |
+| 2 | Ekranda gerçek eşleşme | İki tam kayıt oynatılıyor. Kaynak Kamera 02 solda, kaynak Kamera 01 sağda. Seçilebilir araç kutuları görünür ve ikinci kamerayı C modeli sıralıyor. [F18.08–F18.11](#f18) |
 | 3 | Çıktıyı kontrol et, kısa sonuç yaz | Seed 42, 2.887 resmî sorguda %53,00 Rank-1 ve %82,65 Rank-5 aldı. Merkezlemeli OSNet %59,65 Rank-1 ve %79,46 Rank-5 aldı. Sonraki adım sunum için bir isabet ve bir kaçırma örneği seçmek. [F15](#f15) |
 
 Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek aday çıktısı yeterli. Seed 73/101 karşılaştırması, haricî yükleme, DN-348, optimizasyon, geniş test matrisi ve yayın paketi gerektiğinde ele alınır. Kilitli reçete ve deney kayıtları korunur. Yeni oturumda bu tabloyu ve üzerinde çalışılan görevin kaynaklarını incelemek yeterlidir. Ayrıntılı fazlar geçmiş kararları ve sonraki seçenekleri saklar.
@@ -15,14 +15,14 @@ Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek
 <details>
 <summary>Ayrıntılı fazlar, görev takibi ve kanıt geçmişi</summary>
 
-**Ayrıntılı planın tamamlanma oranı %53,97**
+**Ayrıntılı planın tamamlanma oranı %54,21**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 8 |
-| Toplam görev | 189 |
-| Tamamlanan görev | 102 |
+| Toplam görev | 190 |
+| Tamamlanan görev | 103 |
 | Devam eden görev | 0 |
 | Bekleyen görev | 86 |
 | Engellenmiş görev | 1 |
@@ -113,6 +113,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Arayüz düzeni ve faz kabulü | F18.08, F18 | Yerel `main` | `ec7c251` tabanında arayüz `ui/` dizinine taşındı. `app.py --final` ile açılan katalogda iki yerel oturumdan gerçek sorgular ve doğrulanmış resmî metrikler kontrol edildi. Penceresiz Chrome testinde 1.440 ve 390 piksel genişlikte sorgu, kod filtresi, örnek seçimi, yöntem görünümü, isabet işareti ve fotoğraf büyütme çalıştı. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Arayüz kararı](docs/decisions/0010-browser-ui.md) · [Başlatma](docs/demo.md#nihai-model-prototipi) | Sunum örneklerini seç. |
 | Gerçek galeri fotoğrafı | F18.09, F18 | Yerel `main` | `04209dc` tabanında doğru eşleşme kartı ve yöntem açıklaması eklendi. İlk iki resmî sorguda doğru araç kimliği ve farklı görüntü kodu HTTP üzerinden doğrulandı. İlk sorguda C doğru aracı 33. sıraya koymasına rağmen referans fotoğrafı gösterildi. Arayüz mantığı kartı başlangıçta gizledi, düğmeyle açıp kapattı ve sorgu değişiminde sıfırladı. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Demo](docs/demo.md#nihai-model-prototipi) | Sunum örneklerini seç. |
 | İki kameralı video gösterimi | F18.10, F18 | Yerel `main` | `09028b8` tabanında yerel kesitler kaynak videolardan üretildi. Kamera 1 ve 2'de 3 ve 7 araç izi hazırlandı. C modeli birinci kamerada 00:19,9'da seçilen gümüş aracın karşılığını ikinci kamerada 0,9824 kosinüs benzerliğiyle ilk sıraya koydu. Etiket, doğrulama için sonradan karşılaştırıldı. HTTP kısmi video okuması ve penceresiz Chrome'da seçim, sarma, duraklatma, kamera geçişi, ikinci kutu ve 390 piksel yerleşimi geçti. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Video demosu](docs/demo.md#iki-kameralı-video-demosu) · [Karar](docs/decisions/0011-recorded-camera-demo.md) | Sunum akışını prova et. |
+| Tam kayıt ve geniş araç seçimi | F18.11, F18 | Yerel `main` | `2b7b0fe` tabanında kaynak Kamera 02 sola, kaynak Kamera 01 sağa alındı. İki 600 saniyelik kayıtta ayrı takip etiketlerinden 244 ve 262 araç izi işlendi. Örnek araç solda 00:14,1'de seçildi ve C modeli 00:55,7'de sağdaki doğru aracı ilk sıraya koydu. Modelin sonucu ortak araç etiketiyle sonradan doğrulandı. HTTP kısmi video okuması ve penceresiz Chrome'da kutu kenarından seçim, sarma, sol görüntüden çıkışta otomatik geçiş ve 390 piksel yerleşimi geçti. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Video demosu](docs/demo.md#iki-kameralı-video-demosu) | Sunum akışını prova et. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -139,7 +140,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F15](#f15) | Tam train eğitimi ve son ölçüm | [F14](#f14) | 8 |
 | [F16](#f16) | Bilimsel çözümleme ve hata incelemesi | [F15](#f15) | 8 |
 | [F17](#f17) | Performans ve kaynak doğrulaması | [F15](#f15) | 7 |
-| [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 10 |
+| [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 11 |
 | [F19](#f19) | Gerçek demo, haricî fotoğraf ve mahremiyet | [F15](#f15), [F18](#f18) | 9 |
 | [F20](#f20) | Uçtan uca kabul ve kod kalitesi | [F16](#f16), [F17](#f17), [F19](#f19) | 9 |
 | [F21](#f21) | GitHub belgeleri, akademik rapor ve sunum | [F20](#f20) | 9 |
@@ -751,6 +752,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F18.08 — Arayüzü `ui/` altında topla. Tek komutla nihai kataloğu aç, sorgu seçimi ve yöntem karşılaştırmasını masaüstü ve dar ekranda doğrula. *Önce F18.07, F15.03, F08.07.*
 - [x] F18.09 — Doğru araç açıklandığında model sırasından bağımsız olarak aynı aracın farklı kodlu galeri fotoğrafını göster. A/B/C ve benzerlik skorunu ekranda açıkla. *Önce F18.08.*
 - [x] F18.10 — İki kayıtlı kamerayı oynatma ve zaman kontrolüyle yan yana göster. İlk kamerada tıklanan aracı yerel kutularla izle, ikinci kameranın adayını C modelinin skoruyla seç. *Önce F18.09, F15.03.*
+- [x] F18.11 — Kamera sırasını ters çevir ve tam kayıtları oynat. Tek kamera etiketleriyle seçim kapsamını artır. Ters yönde gerçek bir eşleşmeyi, zaman çubuğunu ve kutu geçişini doğrula. *Önce F18.10.*
 
 <a id="f19"></a>
 ## F19 · Gerçek demo, haricî fotoğraf ve mahremiyet

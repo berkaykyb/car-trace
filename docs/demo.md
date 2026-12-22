@@ -8,11 +8,11 @@ Proje kökünde çalıştır. [Video demosu](http://127.0.0.1:7866) açılır.
 uv run --locked --extra demo python app.py --video --open
 ```
 
-**Örnek kareye git** ile Kamera 1'i orijinal kaydın 00:19,9 anına getir. Sol taraftaki gümüş araca tıkla. **İki kamerada oynat** önce seçilen aracı yeşil kutuyla izler, sonra Kamera 2'yi başlatır. Eğitilmiş modelin en benzer bulduğu araç görüntüye girdiğinde sarı kutu belirir. Her videoyu ayrı oynatabilir, duraklatabilir ve zaman çubuğundan sarabilirsin.
+Sol panel kaynak kayıttaki Kamera 02, sağ panel kaynak kayıttaki Kamera 01 görüntüsünü oynatır. İkisi de 10 dakikadır. **Örnek kareye git** ile sol kaydın 00:14,1 anına atla. İnce yeşil çerçeve içindeki araca tıkla. **Geçişi oynat** sol araç görüntüden çıkana kadar oynatır ve sağ kaydı modelin seçtiği adayın girişinden hemen önce başlatır. Her videoyu ayrı oynatabilir, duraklatabilir ve zaman çubuğundan sarabilirsin.
 
-Demonun veri klasörü `data/demo/roundabouthd/`. Bu klasörde `camera-01.mp4`, `camera-02.mp4` ve `Multi_CAM_Ground_Turth.txt` bulunur. İlk çalıştırmada FFmpeg ile orijinal kayıtlardan 00:08–00:22 ve 00:44–01:01 kesitleri oluşturulur. Windows'taki mevcut yerel FFmpeg kopyası veya PATH üzerindeki FFmpeg kullanılabilir. Model özellikleriyle birlikte hazırlanan kesitler `player-v2/` altında yeniden kullanılır. [RoundaboutHD dosya yapısı](https://github.com/siri-rouser/RoundaboutHD#dataset-contents)
+Demonun veri klasörü `data/demo/roundabouthd/`. Bu klasörde `camera-01.mp4`, `camera-02.mp4` ve kaynak arşivdeki iki `SCT_GT.txt` dosyasının `camera-01-tracks.txt` ve `camera-02-tracks.txt` adlarıyla kaydedilen kopyaları bulunur. İlk çalıştırmada FFmpeg tam kayıtları tarayıcıda oynanabilir biçime dönüştürür. Model özellikleri ve videolar `player-v3/` altında yeniden kullanılır. [RoundaboutHD dosya yapısı](https://github.com/siri-rouser/RoundaboutHD#dataset-contents)
 
-Kutular kayıtlı araç konumlarından gelir. Araç izleri iki kamerada ayrı numaralandırılır. İkinci kameradaki aday, kutulardan çıkarılan görüntüler üzerindeki C modelinin benzerliğiyle seçilir. Gösterim aynı anda iki canlı akıştaki eşleştirmeyi ölçmez. [Uygulama kararı](decisions/0011-recorded-camera-demo.md)
+Kutular her kameranın kendi takip etiketlerinden gelir. İnce çerçeveler hangi araçların seçilebildiğini gösterir ve kapatılabilir. İkinci kameraya, seçilen aracın çıkışından sonraki 90 saniye içinde giren adaylar C modelinin benzerliğiyle sıralanır. [Uygulama kararı](decisions/0011-recorded-camera-demo.md)
 
 ## Nihai model prototipi
 

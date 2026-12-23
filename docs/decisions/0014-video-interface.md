@@ -8,6 +8,6 @@ Eşleşme isteği taramayla birlikte başlar. Hareket azaltma tercihi açıksa y
 
 Harita, RoundaboutHD kamera yerleşimindeki yaklaşık 620 metrelik bağlantıyı şematik gösterir. Çizim ve hareket tarayıcıda yerel çalışır. Konum verisi gerektirmez.
 
-Sonraki düzenlemede kullanıcı üst menünün, bağımsız harita sayfasının ve sürüm etiketinin kaldırılmasını istedi. Geçiş çizimi, eşleşme kartında kullanılıyor. Örnek düğmesi sol kaydı 00:14,1’e getirir ve araç seçim yönergesini gösterir.
+Sonraki düzenlemede kullanıcı üst menünün, bağımsız harita sayfasının ve sürüm etiketinin kaldırılmasını istedi. Geçiş çizimi, eşleşme kartında kullanılıyor. Kullanıcı isteğiyle örnek kare düğmesi de kaldırıldı. Örnek araca sol oynatıcının zaman çubuğundan ulaşılır.
 
 Görsel referanslar [Better Colors](https://www.ui-skills.com/skills/jakubkrehel/better-colors), [Nice BG](https://21st.dev/@notskyzzer/components/nice-bg), [Video Player](https://21st.dev/@chetanverma16/components/video-player) ve [Card](https://21st.dev/@kavikatiyar/components/card-8). Mevcut HTML, CSS ve JavaScript ile OKLCH renkleri, noktalı arka plan ve animasyonlu sonuç kartı uygulandı.

@@ -79,14 +79,14 @@ main { padding-inline: var(--gutter); max-width: 2100px; margin: auto; }
 .toolbar { gap: 22px; margin: clamp(16px, 3vh, 36px) 0 18px; }
 h1 { font-size: clamp(25px, 2.1vw, 36px); letter-spacing: -.045em; line-height: 1.2; font-weight: 650; }
 .toolbar h1 { margin-right: auto; }
-.toggle, #example { font-size: 14px; }
+.toggle { font-size: 14px; }
 .toggle { gap: 10px; color: var(--muted); cursor: pointer; }
 .toggle input { appearance: none; cursor: pointer; width: 34px; height: 20px; border-radius: 20px; background: var(--track); margin: 0; }
 .toggle input::after { display: block; content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--text); margin: 3px; transition: transform .2s; }
 .toggle input:checked { background: var(--accent); }
 .toggle input:checked::after { transform: translateX(14px); }
-#example { border: 1px solid var(--line); padding: 0 14px; min-height: 39px; background: var(--raised); border-radius: 11px; }
-#example:hover { background: var(--line); }
+
+
 .cameras { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(12px,1.35vw,28px); }
 .camera { position: relative; overflow: hidden; background: var(--surface); box-shadow: 0 12px 38px var(--shadow); border-radius: 17px; border: 1px solid var(--line); }
 .screen { overflow: hidden; position: relative; aspect-ratio: 16/9; user-select: none; }
@@ -183,7 +183,7 @@ h1 { font-size: clamp(25px, 2.1vw, 36px); letter-spacing: -.045em; line-height: 
 @media(max-width:550px) {
   .toolbar h1 { width: 100%; }
   .toggle { margin-right: auto; }
-  .toggle,#example { font-size: 13px; }
+  .toggle { font-size: 13px; }
   .player { padding: 7px 10px 9px; }
   .controls,.speeds { gap: 1px; }
   .controls button { min-width: 29px; padding: 0 5px; }
@@ -194,7 +194,7 @@ h1 { font-size: clamp(25px, 2.1vw, 36px); letter-spacing: -.045em; line-height: 
 }
 @media(max-width:365px) {
   .speeds button[data-rate="1.5"] { display:none; }
-  #example { padding: 0 7px; }
+
 }
 @media(prefers-reduced-motion: reduce) {
   *,*::after { animation: none !important; transition: none !important; }

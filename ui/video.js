@@ -1,6 +1,5 @@
 const handoff = document.querySelector("#handoff");
 const reset = document.querySelector("#reset");
-const example = document.querySelector("#example");
 const showBoxes = document.querySelector("#show-boxes");
 const status = document.querySelector("#status");
 let selected = null;
@@ -249,18 +248,9 @@ function cameraView(index, data, fps) {
 async function initialize() {
   const response = await fetch("/tracks");
   if (!response.ok) throw Error("Track data");
-  const {fps, cameras, example_time: exampleTime} = await response.json();
+  const {fps, cameras} = await response.json();
   const [left, right] = cameras.map((data, index) => cameraView(index, data, fps));
   idle();
-  example.disabled = false;
-  example.onclick = () => {
-    reset.click();
-    right.video.pause();
-    left.video.pause();
-    left.resetZoom();
-    left.seek(exampleTime - left.data.start);
-    idle("Örnek araç Kamera 1’de, sol alttaki yeşil kutuda. Eşleştirmek için araca tıkla.");
-  };
 
   function redraw() {
     left.draw(left.shownTime);

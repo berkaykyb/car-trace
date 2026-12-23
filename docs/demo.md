@@ -8,7 +8,7 @@ Proje kökünde çalıştır. [Video demosu](http://127.0.0.1:7866) açılır.
 uv run --locked --extra demo python app.py --video --open
 ```
 
-Sol panel kaynak kayıttaki Kamera 02, sağ panel kaynak kayıttaki Kamera 01 görüntüsünü oynatır. İkisi de 10 dakikadır. **Örnek aracın göründüğü ana git** ile sol kaydın 00:14,1 anına atla. İnce yeşil çerçeve içindeki araca tıkla. **Geçişi oynat** sol araç görüntüden çıkana kadar oynatır ve sağ kaydı modelin seçtiği adayın girişinden hemen önce başlatır. Her videoyu ayrı oynatabilir, duraklatabilir ve zaman çubuğundan sarabilirsin.
+Sol panel kaynak kayıttaki Kamera 02, sağ panel kaynak kayıttaki Kamera 01 görüntüsünü oynatır. İkisi de 10 dakikadır. Sol oynatıcının zaman çubuğunu 00:14,1 civarına getir. İnce yeşil çerçeve içindeki araca tıkla. **Geçişi oynat** sol araç görüntüden çıkana kadar oynatır ve sağ kaydı modelin seçtiği adayın girişinden hemen önce başlatır. Her videoyu ayrı oynatabilir, duraklatabilir ve zaman çubuğundan sarabilirsin.
 
 Fare tekerleği imlecin çevresini 5× büyütebilir. Yakınlaştırınca görüntüyü sürükle. Ölçek düğmesi ilk görünüme döner. İki oynatıcıda da beş saniye geri/ileri sarma, hız ve tam ekran kontrolleri var.
 

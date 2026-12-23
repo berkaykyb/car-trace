@@ -1,5 +1,7 @@
 # Model V2 · İlk sıradaki araç
 
+[Resmî test ve iki kameralı demo sonuçları](rank1-final.md)
+
 **Doğrulamada Rank-1 %74,31'den %80,89'a yükseldi (+6,58 yüzde puan).** Rank-5 %96,43'ten %96,68'e çıktı. Aynı 532 sorgu üç eğitim tohumuyla ölçüldü. Bunlar resmî test ve kamera sonuçlarından ayrı tutulmalı.
 
 [Seçilen tarif](../configs/experiments/rank1.selected.yaml) 512 OSNet özelliğini yine 512 sayıya dönüştüren doğrusal bir katman kullanıyor. Eğitim başında her değer aynen geçiyor. Eğitim ilerledikçe katman, aynı aracın en az benzeyen görüntüsü ile ona en çok benzeyen başka aracı ayırmayı öğreniyor. Yalnızca eski MLP'nin çıktısını 512'ye genişletmek %75,19 verdi. Başarı artışı tek başına boyuta bağlanamaz.

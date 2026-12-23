@@ -1,3 +1,5 @@
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +18,7 @@ from tools.rank1 import (
     CONFIG,
     Variant,
     batch_hard,
+    fit_selected,
     make_head,
     measure,
     select_winner,
@@ -88,3 +91,22 @@ def test_training_parity_and_isolation(tmp_path: Path, objective: str) -> None:
     restored = make_head(Variant(**state["variant"])).eval()
     restored.load_state_dict(state["head"])
     torch.testing.assert_close(model(inputs), restored(inputs))
+
+
+def test_demo_refit_and_no_overwrite(tmp_path: Path) -> None:
+    rows = tuple(
+        ImageRecord(f"{i}.jpg", Split.TRAIN, i // 2, ("EN", "S")[i % 2], i) for i in range(12)
+    )
+    features = np.random.default_rng(13).normal(size=(12, 512)).astype(np.float32)
+    cache = FeatureCache(features, (), {})
+    v = Variant("identity_init", 512, "batch_hard", 0.2)
+    config = TrainingConfig(steps=2, identities=3, frames=2)
+    path = tmp_path / "demo"
+    fit_selected(path, rows, cache, config, v, {})
+    manifest = json.loads((path / "manifest.json").read_bytes())
+    assert manifest["fit_vehicles"] == 6 and manifest["fit_rows"] == 12
+    assert (
+        manifest["checkpoint_sha256"] == hashlib.sha256((path / "head.pt").read_bytes()).hexdigest()
+    )
+    with pytest.raises(FileExistsError):
+        fit_selected(path, rows, cache, config, v, {})

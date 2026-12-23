@@ -1,4 +1,4 @@
-"""Compare trainable heads on the existing NiVe1303 development split only."""
+"""Compare heads on NiVe1303 development data or fit the frozen V2 demo recipe."""
 
 from __future__ import annotations
 
@@ -39,6 +39,7 @@ from nive.validation_plan import build_validation_plan
 CONFIG = Path("configs/experiments/rank1.yaml")
 GRID = Path("configs/experiments/grid.yaml")
 FINAL = Path("configs/experiments/final.yaml")
+SELECTION = Path("configs/experiments/rank1.selected.yaml")
 
 
 @dataclass(frozen=True)
@@ -158,15 +159,13 @@ def save_json(path: Path, value: object) -> None:
         json.dump(value, handle, indent=2, allow_nan=False)
 
 
-def measure(
+def save_head(
     directory: Path,
     model: nn.Module,
-    split: DevelopmentSplit,
-    cache: FeatureCache,
     center: FitCenter,
     variant: Variant,
     seed: int,
-) -> RankSummary:
+) -> str:
     checkpoint = directory / "head.pt"
     torch.save(
         {
@@ -178,7 +177,19 @@ def measure(
         },
         checkpoint,
     )
-    digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    return hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+
+
+def measure(
+    directory: Path,
+    model: nn.Module,
+    split: DevelopmentSplit,
+    cache: FeatureCache,
+    center: FitCenter,
+    variant: Variant,
+    seed: int,
+) -> RankSummary:
+    digest = save_head(directory, model, center, variant, seed)
     space = EmbeddingSpace("C", f"{center.identity}:{digest}")
 
     @torch.inference_mode()
@@ -208,7 +219,46 @@ def select_winner(results: dict[str, list[RankSummary]]) -> str:
     )
 
 
-def run(output: Path) -> None:
+def fit_selected(
+    output: Path,
+    rows: tuple[ImageRecord, ...],
+    cache: FeatureCache,
+    config: TrainingConfig,
+    variant: Variant,
+    provenance: dict[str, object],
+) -> None:
+    """Refit from scratch on all train identities and verify checkpoint parity."""
+    center = fit_center(cache.features, rows)
+    inputs = torch.from_numpy(center.transform(select_rows(cache.features, rows)))
+    output.mkdir(parents=True, exist_ok=False)
+    model, losses = train_head(inputs, rows, config, variant)
+    digest = save_head(output, model, center, variant, config.seed)
+    state = torch.load(output / "head.pt", weights_only=True, map_location="cpu")
+    restored = make_head(Variant(**state["variant"])).eval()
+    restored.load_state_dict(state["head"])
+    with torch.inference_mode():
+        if not torch.equal(state["mean"], torch.from_numpy(center.mean.copy())) or not torch.equal(
+            restored(inputs), model(inputs)
+        ):
+            raise CarTraceError("Restored V2 checkpoint differs from the trained projection")
+    save_json(output / "loss.json", losses)
+    save_json(
+        output / "manifest.json",
+        {
+            **provenance,
+            "fit_sha256": center.fit_sha256,
+            "fit_rows": len(rows),
+            "fit_vehicles": len({r.vehicle_id for r in rows}),
+            "center_id": center.identity,
+            "base_training": asdict(config),
+            "variant": asdict(variant),
+            "checkpoint_sha256": digest,
+        },
+    )
+    print(f"Verified {variant.name}, seed {config.seed}, {len(rows)} training rows")
+
+
+def run(output: Path, *, full: bool = False) -> None:
     raw = yaml.safe_load(CONFIG.read_bytes())
     grid = variants(raw)
     protocol = read_test_protocol(FINAL)
@@ -219,6 +269,7 @@ def run(output: Path) -> None:
             "--porcelain",
             "--",
             "tools/rank1.py",
+            str(SELECTION),
             str(CONFIG),
             str(GRID),
             str(FINAL),
@@ -262,10 +313,28 @@ def run(output: Path) -> None:
         or cast(dict[str, str], plan["source"])["lock_sha256"] != locked["source"]["lock_sha256"]
     ):
         raise CarTraceError("Grid settings, seeds or dependency lock differ from V1")
-    center = fit_center(cache.features, split.fit)
-    inputs = torch.from_numpy(center.transform(select_rows(cache.features, split.fit)))
     torch.set_num_threads(configs[0].threads)
     torch.use_deterministic_algorithms(True)
+    if full:
+        selection = yaml.safe_load(SELECTION.read_bytes())
+        if (
+            selection["base_recipe_sha256"] != protocol.lock_sha256
+            or selection["experiment_sha256"] != hashlib.sha256(CONFIG.read_bytes()).hexdigest()
+        ):
+            raise CarTraceError("Use the Rank-1 grid and base recipe from the selection record")
+        matches = [v for v in grid if v.name == selection["variant"]]
+        demo = [c for c in configs if c.seed == locked["demo"]["seed"]]
+        if len(matches) != 1 or len(demo) != 1:
+            raise CarTraceError("Expected one selected V2 variant and demo seed")
+        provenance = {
+            k: plan[k]
+            for k in ("archive_sha256", "features_sha256", "encoder", "source", "device", "pytorch")
+        }
+        provenance["selection"] = selection
+        fit_selected(output, rows, cache, demo[0], matches[0], provenance)
+        return
+    center = fit_center(cache.features, split.fit)
+    inputs = torch.from_numpy(center.transform(select_rows(cache.features, split.fit)))
     output.mkdir(parents=True, exist_ok=False)
     save_json(
         output / "plan.json",
@@ -305,7 +374,11 @@ def run(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--fit-selected", action="store_true", help="Fit the frozen V2 demo head on train only"
+    )
+    args = parser.parse_args()
     try:
-        run(parser.parse_args().output)
+        run(args.output, full=args.fit_selected)
     except (CarTraceError, OSError, subprocess.CalledProcessError, yaml.YAMLError) as exc:
-        parser.exit(1, f"Rank-1 validation: {exc}\n")
+        parser.exit(1, f"Rank-1 experiment: {exc}\n")

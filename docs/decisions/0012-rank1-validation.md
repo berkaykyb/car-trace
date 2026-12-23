@@ -11,3 +11,5 @@ Kullanıcı, kamerada tek araç işaretlendiği için Rank-1 önceliğini ve Mod
 - SupCon ile aynı gruptaki en düşük benzerlikli pozitif ve en yüksek benzerlikli negatifi kullanan triplet kaybını ayrı dene. Kosinüs benzerliğinde kayıp, sıfır ile negatif skor eksi pozitif skor artı 0,2 arasındaki büyük değerin grup ortalamasıdır. Kendi görüntüsü pozitif sayılmaz.
 
 Resmî test veya video üzerinden seçim yapılmaz. Deneyin galeri boyutu ve görüntü alanı farklı olduğu için doğrulama kazancı test veya video kazancı sayılmaz. Kayıtlı test reçetesi aynı kaynak ağacını gerektirdiğinden deney aracı ayrı tutulur.
+
+[Doğrulama sonucu](../../reports/rank1.md) ile seçilen tek tarifi [ayrı bir kayıtta](../../configs/experiments/rank1.selected.yaml) sabitle. Video hazırlığı için demo tohumunu V1'den al. Tüm eğitim kimlikleriyle ortalamayı yeniden hesapla, doğrulama ağırlıklarını taşımadan sıfırdan eğit ve kaydı yükleyince aynı temsilin üretildiğini kontrol et.

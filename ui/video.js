@@ -15,8 +15,169 @@ function clock(time) {
   return minutes + ":" + seconds + "." + tenths % 10;
 }
 
+const resultCard = document.querySelector("#result");
+const headline = document.querySelector("#headline");
+const actions = document.querySelector("#actions");
+const jump = document.querySelector("#jump");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function showResult(state, title, message) {
+  if (state === "scanning" && resultCard.dataset.state === state) {
+    for (const animation of resultCard.getAnimations({subtree: true})) animation.currentTime = 0;
+  }
+  resultCard.dataset.state = state;
+  headline.textContent = title;
+  status.textContent = message;
+  actions.hidden = state !== "matched";
+  reset.hidden = state === "idle";
+  if (state === "matched" && matchMedia("(max-width:780px)").matches) {
+    resultCard.scrollIntoView({block: "nearest"});
+  }
+}
+
+function idle(message = "Kamera 1’de bir araca tıkla. Tekerlekle yakınlaştırabilir, sürükleyerek gezinebilirsin.") {
+  showResult("idle", "Takip edilecek aracı seç", message);
+}
+
+function createPanel(index, data) {
+  const panel = document.querySelector("#camera-panel").content.firstElementChild.cloneNode(true);
+  const label = "Kamera " + (index + 1);
+  panel.id = "camera-" + (index + 1);
+  panel.setAttribute("aria-label", label);
+  panel.querySelector("h2 span").textContent = label;
+  const video = panel.querySelector("video");
+  video.src = "/cameras/" + data.camera + ".mp4";
+  video.setAttribute("aria-label", label + " videosu");
+  panel.querySelector("input").setAttribute("aria-label", label + " zamanı");
+  panel.querySelector(".duration").textContent = clock(data.duration).slice(0, -2);
+  panel.querySelector(".box span").textContent = index === 0 ? "Seçilen araç" : "Modelin adayı";
+  if (index === 0) {
+    panel.querySelector(".screen").classList.add("selectable");
+    const overlay = document.createElement("canvas");
+    overlay.width = 1280;
+    overlay.height = 720;
+    video.after(overlay);
+  }
+  document.querySelector(".cameras").append(panel);
+  return panel;
+}
+
+function enableZoom(panel) {
+  const screen = panel.querySelector(".screen");
+  const scene = panel.querySelector(".scene");
+  const scale = panel.querySelector(".scale");
+  let zoom = 1;
+  let x = 0;
+  let y = 0;
+  let drag = null;
+  let moved = false;
+  const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+
+  function position(left, top) {
+    x = clamp(left, 1 - zoom, 0);
+    y = clamp(top, 1 - zoom, 0);
+    scene.style.transform = `translate(${100*x}%, ${100*y}%) scale(${zoom})`;
+    scene.style.setProperty("--inverse", 1 / zoom);
+  }
+  function setZoom(next, u = .5, v = .5) {
+    const previous = zoom;
+    zoom = clamp(Math.round(next * 10) / 10, 1, 5);
+    position(u - (u-x)*zoom/previous, v - (v-y)*zoom/previous);
+    scale.textContent = zoom.toLocaleString("tr-TR") + "×";
+    screen.classList.toggle("zoomed", zoom > 1);
+    panel.querySelector(".out").disabled = zoom === 1;
+    panel.querySelector(".in").disabled = zoom === 5;
+  }
+
+  screen.addEventListener("wheel", event => {
+    if (event.ctrlKey || !event.deltaY || (zoom === 1 && event.deltaY > 0)) return;
+    event.preventDefault();
+    const rect = screen.getBoundingClientRect();
+    setZoom(zoom - Math.sign(event.deltaY) * .2,
+      (event.clientX - rect.left)/rect.width, (event.clientY - rect.top)/rect.height);
+  }, {passive:false});
+  screen.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    moved = false;
+    if (zoom === 1) return;
+    drag = {id:event.pointerId, left:x, top:y, startX:event.clientX, startY:event.clientY};
+    screen.setPointerCapture(event.pointerId);
+  });
+  screen.addEventListener("pointermove", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!moved && Math.hypot(dx,dy) < 4) return;
+    moved = true;
+    position(drag.left + dx/screen.clientWidth, drag.top + dy/screen.clientHeight);
+  });
+  screen.addEventListener("lostpointercapture", () => { drag = null; });
+  screen.addEventListener("click", event => {
+    if (moved) event.stopImmediatePropagation();
+    moved = false;
+  });
+  panel.querySelector(".in").onclick = () => setZoom(zoom + .5);
+  panel.querySelector(".out").onclick = () => setZoom(zoom - .5);
+  scale.onclick = () => setZoom(1);
+  setZoom(1);
+  return () => setZoom(1);
+}
+
+function enableControls(panel, video) {
+  const fullscreen = panel.querySelector(".fullscreen");
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.onclick = async () => {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await panel.requestFullscreen();
+  };
+  document.addEventListener("fullscreenchange", () => {
+    const label = document.fullscreenElement === panel ? "Tam ekrandan çık" : "Tam ekran";
+    fullscreen.title = label;
+    fullscreen.setAttribute("aria-label", label);
+  });
+  const rates = panel.querySelectorAll("[data-rate]");
+  for (const button of rates) {
+    button.onclick = () => {
+      video.playbackRate = Number(button.dataset.rate);
+      for (const rate of rates) rate.setAttribute("aria-pressed", rate === button);
+    };
+  }
+}
+
+function setupNavigation() {
+  const map = document.querySelector("#harita");
+  const cameras = document.querySelector("#kameralar");
+  const route = document.querySelector("#route");
+  route.querySelector(".start").dataset.label = "Kamera 1";
+  route.querySelector(".end").dataset.label = "Kamera 2";
+  function navigate() {
+    const onMap = location.hash === "#harita";
+    sequence = false;
+    document.querySelectorAll("video").forEach(video => video.pause());
+    cameras.hidden = resultCard.hidden = onMap;
+    map.hidden = !onMap;
+    if (onMap) map.append(route);
+    else resultCard.prepend(route);
+    for (const link of document.querySelectorAll("nav a")) {
+      if (link.hash === (onMap ? "#harita" : "#kameralar")) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", navigate);
+  navigate();
+  if (!reducedMotion.matches && matchMedia("(pointer:fine)").matches) {
+    const backdrop = document.querySelector(".backdrop");
+    document.addEventListener("pointermove", event => {
+      backdrop.style.setProperty("--x", 10 + 60*event.clientX/innerWidth + "%");
+      backdrop.style.setProperty("--y", 15 + 55*event.clientY/innerHeight + "%");
+    });
+  }
+}
+
 function cameraView(index, data, fps) {
-  const panel = document.querySelector("#camera-" + (index + 1));
+  const panel = createPanel(index, data);
+  const resetZoom = enableZoom(panel);
   const screen = panel.querySelector(".screen");
   const video = panel.querySelector("video");
   const indicator = panel.querySelector(".box");
@@ -25,6 +186,8 @@ function cameraView(index, data, fps) {
   const slider = panel.querySelector("input");
   const output = panel.querySelector("output");
   const play = panel.querySelector(".play");
+  enableControls(panel, video);
+  const outline = getComputedStyle(panel).getPropertyValue("--selected");
   let shownTime = 0;
 
   const frameAt = (time) => Math.floor(time * fps + 0.001);
@@ -36,6 +199,7 @@ function cameraView(index, data, fps) {
   function draw(time) {
     shownTime = time;
     slider.value = video.currentTime;
+    slider.style.setProperty("--played", 100 * video.currentTime / data.duration + "%");
     output.value = clock(data.start + video.currentTime);
     const track = index === 0 ? selected : match?.track;
     const box = track == null ? undefined : boxAt(track, time);
@@ -43,8 +207,8 @@ function cameraView(index, data, fps) {
     if (context) {
       context.clearRect(0, 0, overlay.width, overlay.height);
       if (showBoxes.checked) {
-        context.strokeStyle = "rgba(133, 255, 205, .85)";
-        context.lineWidth = 1.5;
+        context.strokeStyle = outline;
+        context.lineWidth = 2.4;
         for (const [id, [x, y, right, bottom]] of visibleVehicles(time)) {
           if (id !== track) context.strokeRect(
             x * overlay.width, y * overlay.height,
@@ -76,12 +240,12 @@ function cameraView(index, data, fps) {
     else video.pause();
   });
   video.addEventListener("play", () => {
-    play.textContent = "Duraklat";
+    play.querySelector("use").setAttribute("href", "#pause");
     play.setAttribute("aria-label", "Kamera " + (index + 1) + " duraklat");
   });
   for (const event of ["pause", "ended"]) {
     video.addEventListener(event, () => {
-      play.textContent = "Oynat";
+      play.querySelector("use").setAttribute("href", "#play");
       play.setAttribute("aria-label", "Kamera " + (index + 1) + " oynat");
     });
   }
@@ -100,7 +264,7 @@ function cameraView(index, data, fps) {
     video.requestVideoFrameCallback(onFrame);
   }
   draw(0);
-  return {video, screen, start, seek, draw, boxAt, visibleVehicles, data, get shownTime() { return shownTime; }};
+  return {video, screen, resetZoom, start, seek, draw, boxAt, visibleVehicles, data, get shownTime() { return shownTime; }};
 }
 
 async function initialize() {
@@ -108,14 +272,15 @@ async function initialize() {
   if (!response.ok) throw Error("Track data");
   const {fps, cameras, example_time: exampleTime} = await response.json();
   const [left, right] = cameras.map((data, index) => cameraView(index, data, fps));
-  status.textContent = "Kamera 1'de bir aracın üzerine tıkla. Gerekirse önce videoyu duraklat.";
+  idle();
   example.disabled = false;
   example.onclick = () => {
     reset.click();
     right.video.pause();
     left.video.pause();
+    left.resetZoom();
     left.seek(exampleTime - left.data.start);
-    status.textContent = "Sol alttaki çerçeveli araca tıkla.";
+    idle("Kamera 1’de sol alttaki çerçeveli araca tıkla.");
   };
 
   function redraw() {
@@ -127,7 +292,7 @@ async function initialize() {
   showBoxes.addEventListener("change", redraw);
 
   left.screen.addEventListener("click", async (event) => {
-    const rect = left.screen.getBoundingClientRect();
+    const rect = left.screen.querySelector(".scene").getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
     const time = left.shownTime;
@@ -138,7 +303,7 @@ async function initialize() {
       return distance <= 9 ? [[track, distance, (c - a) * (d - b)]] : [];
     });
     if (!inside.length) {
-      status.textContent = "Bu noktada iz yok. İnce çerçeveli bir araca tıkla.";
+      if (selected === null) idle("Bu noktada iz yok. İnce çerçeveli bir araca tıkla.");
       return;
     }
     left.video.pause();
@@ -148,9 +313,14 @@ async function initialize() {
     selected = inside.sort((a, b) => a[1] - b[1] || a[2] - b[2])[0][0];
     match = null;
     redraw();
-    status.textContent = "Araç seçildi. İkinci kamera eşleşmesi hesaplanıyor…";
+    if (document.fullscreenElement) document.exitFullscreen();
+    showResult("scanning", "Araç aranıyor", "Kamera 2’deki araçlar karşılaştırılıyor…");
+    resultCard.scrollIntoView({block: "nearest", behavior: reducedMotion.matches ? "instant" : "smooth"});
     try {
-      const response = await fetch("/match/" + selected);
+      const [response] = await Promise.all([
+        fetch("/match/" + selected),
+        new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 3000)),
+      ]);
       if (!response.ok) throw Error("Match");
       const result = await response.json();
       if (current !== revision) return;
@@ -161,12 +331,16 @@ async function initialize() {
         weak: "Benzerlik düşük. Model bu araç için eşleşme öneremedi.",
         close: "İki aday çok benzer. Model tek bir araç seçemedi.",
       };
-      status.textContent = match
-        ? "Kamera 2 · " + clock(match.arrival) + " · Kosinüs benzerliği " +
-          match.similarity.toFixed(3).replace(".", ",")
-        : reasons[result.reason];
+      const similarity = result.similarity === null ? "" :
+        "Kosinüs benzerliği %" + (result.similarity * 100).toLocaleString("tr-TR", {maximumFractionDigits: 1});
+      if (match) {
+        jump.querySelector("span").textContent = clock(match.arrival);
+        showResult("matched", "Kamera 2’deki aday", similarity);
+      } else {
+        showResult("uncertain", "Eşleşme bulunamadı", [reasons[result.reason], similarity].filter(Boolean).join(" "));
+      }
     } catch {
-      if (current === revision) status.textContent = "Eşleştirme tamamlanamadı. Aracı tekrar seç.";
+      if (current === revision) showResult("error", "Bağlantı hatası", "Eşleştirme tamamlanamadı. Aracı tekrar seç.");
     }
   });
 
@@ -175,12 +349,24 @@ async function initialize() {
     sequence = false;
     selected = match = null;
     redraw();
-    status.textContent = "Kamera 1'de bir araca tıkla.";
+    idle();
+  };
+  jump.onclick = () => {
+    if (!match) return;
+    sequence = false;
+    left.video.pause();
+    right.video.pause();
+    right.resetZoom();
+    right.seek(match.arrival - right.data.start);
+    right.screen.scrollIntoView({block: "nearest"});
   };
   handoff.onclick = () => {
     if (match === null) return;
     sequence = true;
     right.video.pause();
+    left.resetZoom();
+    right.resetZoom();
+    left.screen.scrollIntoView({block: "nearest"});
     right.seek(match.arrival - right.data.start - 2);
     const firstFrame = Number(Object.keys(left.data.tracks[selected])[0]);
     if (!left.boxAt(selected, left.shownTime)) left.seek(firstFrame / fps);
@@ -194,6 +380,7 @@ async function initialize() {
     sequence = false;
     left.video.pause();
     left.seek(exitFrame / fps);
+    right.screen.scrollIntoView({block: "nearest"});
     right.start();
   }
   if ("requestVideoFrameCallback" in left.video) {
@@ -208,4 +395,5 @@ async function initialize() {
   left.video.addEventListener("ended", () => checkHandoff(left.video.currentTime));
 }
 
+setupNavigation();
 initialize().catch(() => { status.textContent = "Video verisi yüklenemedi. Sunucuyu yeniden başlat."; });

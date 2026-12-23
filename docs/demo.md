@@ -10,6 +10,10 @@ uv run --locked --extra demo python app.py --video --open
 
 Sol panel kaynak kayıttaki Kamera 02, sağ panel kaynak kayıttaki Kamera 01 görüntüsünü oynatır. İkisi de 10 dakikadır. **Örnek kareye git** ile sol kaydın 00:14,1 anına atla. İnce yeşil çerçeve içindeki araca tıkla. **Geçişi oynat** sol araç görüntüden çıkana kadar oynatır ve sağ kaydı modelin seçtiği adayın girişinden hemen önce başlatır. Her videoyu ayrı oynatabilir, duraklatabilir ve zaman çubuğundan sarabilirsin.
 
+Fare tekerleği imlecin çevresini 5× büyütebilir. Yakınlaştırınca görüntüyü sürükle. Ölçek düğmesi ilk görünüme döner. İki oynatıcıda da beş saniye geri/ileri sarma, hız ve tam ekran kontrolleri var.
+
+Seçimden sonra kameraların altındaki kart yaklaşık üç saniye boyunca geçişi canlandırır. **O ana git** sağ videoyu adayın ilk göründüğü karede durdurur. Örnekte 00:55,7 ve %95,4 görünür. Yüzde, görsel benzerliği ifade eder. **Harita** sekmesi iki kamera arasındaki yaklaşık 620 metrelik bağlantının şemasıdır. [Arayüz kararı](decisions/0014-video-interface.md)
+
 Demonun veri klasörü `data/demo/roundabouthd/`. Bu klasörde `camera-01.mp4`, `camera-02.mp4` ve kaynak arşivdeki iki `SCT_GT.txt` dosyasının `camera-01-tracks.txt` ve `camera-02-tracks.txt` adlarıyla kaydedilen kopyaları bulunur. İlk çalıştırmada FFmpeg tam kayıtları tarayıcıda oynanabilir biçime dönüştürür. Model özellikleri ve videolar `player-v4/` altında yeniden kullanılır. [RoundaboutHD dosya yapısı](https://github.com/siri-rouser/RoundaboutHD#dataset-contents)
 
 Kutular her kameranın kendi takip etiketlerinden gelir. Model V2, çıkıştan 20–65 saniye sonra diğer kameraya giren araçları karşılaştırır. Zayıf veya birbirine çok yakın sonuçlarda kutu göstermez. [Eşleştirme kuralları](decisions/0013-video-v2.md)

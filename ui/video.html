@@ -3,54 +3,120 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Car Trace · İki kamera</title>
+  <title>Car Trace · Araç takibi</title>
   <link rel="stylesheet" href="/video.css">
   <script src="/video.js" defer></script>
 </head>
 <body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7 7V5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="skip" viewBox="0 0 24 24"><path d="M12 4a9 9 0 1 0 8.6 6M12 4 9 1m3 3L9 7"/></symbol>
+    <symbol id="five" viewBox="0 0 24 24"><path d="M14.2 9.4h-4v3.3h2.2a2.1 2.1 0 1 1-2 3.1"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="car" viewBox="0 0 24 24"><path d="m4 10 2-5h12l2 5M3 17v-5l2-2h14l2 2v5H3zm2 0v2m14-2v2M6 14h2m8 0h2"/></symbol>
+  </svg>
+  <div class="backdrop" aria-hidden="true"></div>
+  <header>
+    <a class="brand" href="#kameralar" aria-label="Car Trace">
+      <svg viewBox="0 0 38 38" aria-hidden="true"><path d="M3 25 14 7h10L13 25zm12 6L26 13h9L24 31z" fill="currentColor" stroke="none"/></svg>
+      Car Trace
+    </a>
+    <nav aria-label="Ana menü">
+      <a href="#kameralar" aria-current="page"><svg><use href="#camera"/></svg>Kameralar</a>
+      <a href="#harita"><svg><use href="#map"/></svg>Harita</a>
+    </nav>
+    <span class="source">RoundaboutHD <b>Model V2</b></span>
+  </header>
   <main>
-    <header><span class="brand"><b>CT</b> Car Trace</span><span class="source">Model V2 · RoundaboutHD</span></header>
-    <h1>İki kamerada aynı araç</h1>
-    <p class="intro">Soldan bir araç seç. Model ikinci kamerada bir eşleşme bulursa “Geçişi oynat” ile izle.</p>
-    <div class="toolbar">
-      <button id="example" disabled>Örnek kareye git</button>
-      <button id="handoff" disabled>Geçişi oynat</button>
-      <button id="reset" disabled>Seçimi temizle</button>
-      <label class="toggle"><input id="show-boxes" type="checkbox" checked> Seçilebilir araçları göster</label>
-      <p id="status" role="status">Video ve araç konumları yükleniyor…</p>
-    </div>
-    <div class="cameras">
-      <section class="camera" id="camera-1">
-        <div class="heading"><h2>Kamera 1</h2><span>Aracı seç · Kaynak kayıt 02</span></div>
-        <div class="screen selectable">
-          <video src="/cameras/2.mp4" preload="metadata" playsinline muted aria-label="Kamera 1 videosu"></video>
-          <canvas class="selectable-boxes" width="640" height="360" aria-hidden="true"></canvas>
-          <div class="box" hidden><span>Seçilen araç</span></div>
-        </div>
-        <div class="player">
-          <button class="play" aria-label="Kamera 1 oynat">Oynat</button>
-          <button class="back" aria-label="Kamera 1 beş saniye geri">−5 sn</button>
-          <input type="range" aria-label="Kamera 1 zamanı" min="0" max="600" value="0" step="0.066666667">
-          <button class="forward" aria-label="Kamera 1 beş saniye ileri">+5 sn</button>
-          <output>00:00.0</output>
-        </div>
-      </section>
-      <section class="camera" id="camera-2">
-        <div class="heading"><h2>Kamera 2</h2><span>Modelin eşleşmesi · Kaynak kayıt 01</span></div>
-        <div class="screen">
-          <video src="/cameras/1.mp4" preload="metadata" playsinline muted aria-label="Kamera 2 videosu"></video>
-          <div class="box" hidden><span>Modelin adayı</span></div>
-        </div>
-        <div class="player">
-          <button class="play" aria-label="Kamera 2 oynat">Oynat</button>
-          <button class="back" aria-label="Kamera 2 beş saniye geri">−5 sn</button>
-          <input type="range" aria-label="Kamera 2 zamanı" min="0" max="600" value="0" step="0.066666667">
-          <button class="forward" aria-label="Kamera 2 beş saniye ileri">+5 sn</button>
-          <output>00:00.0</output>
-        </div>
-      </section>
-    </div>
-    <p class="note">Kutular kayıt etiketlerinden gelir. Model, aracın çıkışından 20–65 saniye sonra sağdaki kameraya giren araçları karşılaştırır.</p>
+    <section id="kameralar" aria-labelledby="title">
+      <div class="toolbar">
+        <h1 id="title">Araç takibi</h1>
+        <label class="toggle"><input type="checkbox" id="show-boxes" checked> Araç kutuları</label>
+        <button id="example" disabled><svg><use href="#target"/></svg>Örnek kareye git</button>
+      </div>
+      <div class="cameras"></div>
+      <template id="camera-panel">
+        <section class="camera">
+          <div class="screen">
+            <div class="scene">
+              <video preload="auto" playsinline muted></video>
+              <div class="box" hidden><span></span></div>
+            </div>
+          </div>
+          <div class="heading">
+            <h2><svg><use href="#camera"/></svg><span></span></h2>
+            <div class="zoom">
+              <button class="out" aria-label="Uzaklaştır"><svg><use href="#minus"/></svg></button>
+              <button class="scale" title="Yakınlaştırmayı sıfırla">1×</button>
+              <button class="in" aria-label="Yakınlaştır"><svg><use href="#plus"/></svg></button>
+            </div>
+          </div>
+          <div class="player">
+            <div class="timeline">
+              <output>00:00.0</output>
+              <input type="range" min="0" max="600" value="0" step="0.066666667">
+              <span class="duration"></span>
+            </div>
+            <div class="controls">
+              <button class="play" aria-label="Oynat"><svg><use href="#play"/></svg></button>
+              <button class="back" title="5 saniye geri" aria-label="5 saniye geri"><svg viewBox="0 0 24 24"><use href="#skip" transform="translate(24 0) scale(-1 1)"/><use href="#five"/></svg></button>
+              <button class="forward" title="5 saniye ileri" aria-label="5 saniye ileri"><svg viewBox="0 0 24 24"><use href="#skip"/><use href="#five"/></svg></button>
+              <div class="speeds" role="group" aria-label="Oynatma hızı">
+                <button data-rate="0.5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button>
+                <button data-rate="1.5">1.5×</button><button data-rate="2">2×</button>
+              </div>
+              <button class="fullscreen" aria-label="Tam ekran" title="Tam ekran"><svg><use href="#expand"/></svg></button>
+            </div>
+          </div>
+        </section>
+      </template>
+    </section>
+    <section id="harita" hidden aria-labelledby="map-title">
+      <h1 id="map-title">Kamera konumları</h1>
+      <p>Kaynak kayıt 02’den 01’e · 620 m · Şematik görünüm</p>
+    </section>
+    <section id="result" data-state="idle" aria-label="Araç eşleştirme">
+      <div id="route" aria-hidden="true">
+        <svg viewBox="0 0 420 150" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <pattern id="streets" width="118" height="78" patternUnits="userSpaceOnUse">
+              <rect width="118" height="78" class="land"/>
+              <path class="blocks" stroke-dasharray="9 2 5 4 15 2" stroke-width="12" d="M0 10H118M0 28H118M0 50H118M0 66H118"/>
+              <path class="streets" stroke-width="2" d="M1 0v78m72 0V0M0 1h118M0 39h118"/>
+            </pattern>
+          </defs>
+          <g transform="rotate(-11 210 75)">
+            <rect x="-120" y="-120" width="700" height="420" fill="url(#streets)"/>
+            <path class="water" d="M90 10q-16-20-41-3L-5 47q-6 16 26 14l61-4q19-3 8-47M335 124l72-1 4 50H283z"/>
+            <path class="avenues" d="M-50 155 96 89V-40M-50 75H490M331-50v270M236 200V20h192"/>
+            <circle cx="96" cy="75" r="12" class="avenues"/>
+            <circle cx="331" cy="75" r="12" class="avenues"/>
+            <path class="road" d="M96 75H331"/>
+            <path class="progress" pathLength="1" d="M96 75H331"/>
+          </g>
+        </svg>
+        <span class="pin start"><svg><use href="#camera"/></svg></span>
+        <span class="pin end"><svg><use href="#camera"/></svg></span>
+        <span class="pin vehicle"><svg><use href="#car"/></svg></span>
+      </div>
+      <div class="details" role="status" aria-live="polite" aria-atomic="true">
+        <h2 id="headline">Araç seçimi</h2>
+        <p id="status">Kameralar hazırlanıyor…</p>
+      </div>
+      <div id="actions" hidden>
+        <button id="jump" title="Kamera 2’yi aracın giriş anına götür"><span></span> O ana git <svg><use href="#arrow"/></svg></button>
+        <button id="handoff" disabled><svg><use href="#play"/></svg>Geçişi oynat</button>
+      </div>
+      <button id="reset" aria-label="Seçimi temizle" title="Seçimi temizle" hidden><svg><use href="#close"/></svg></button>
+    </section>
   </main>
 </body>
 </html>

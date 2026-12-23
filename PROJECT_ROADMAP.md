@@ -15,14 +15,14 @@ Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek
 <details>
 <summary>Ayrıntılı fazlar, görev takibi ve kanıt geçmişi</summary>
 
-**Ayrıntılı planın tamamlanma oranı %54,92**
+**Ayrıntılı planın tamamlanma oranı %55,15**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 8 |
-| Toplam görev | 193 |
-| Tamamlanan görev | 106 |
+| Toplam görev | 194 |
+| Tamamlanan görev | 107 |
 | Devam eden görev | 0 |
 | Bekleyen görev | 86 |
 | Engellenmiş görev | 1 |
@@ -33,7 +33,7 @@ Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek
 
 **Devam eden işler** Çalışılan görev yok.
 
-**Son çalışmalar** V2, 2.887 resmî sorgunun 1.843'ünde ilk sırada doğru aracı buldu. İki kamerada 244 sol iz için 96 öneri gösterildi.
+**Son çalışmalar** [F18.12](#f18) ile kamera yakınlaştırması, şematik harita ve giriş anına giden sonuç kartı eklendi. V2, 2.887 resmî sorgunun 1.843'ünde ilk sırada doğru aracı buldu. İki kamerada 244 sol iz için 96 öneri gösterildi.
 
 **Bilinen sorunlar ve teknik borçlar** Video kaydındaki kutular hazır etiketlerden geliyor. Sağ kamerada daha önce görülen araçlar için ileri zaman aralığı yanlış öneri üretebiliyor. Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor.
 
@@ -120,6 +120,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Model V2 ağırlığı | F15.09 | Yerel `main` | `ea3547d` ile `uv run --locked --extra demo python tools/rank1.py --fit-selected --output runs/rank1-v2-demo-42` geçti. 703 araç, 17.070 görüntü, 300 sonlu kayıp. Yeniden yüklemede bütün satırlar aynı çıktıyı verdi. Ağırlık, özet ve [rapor](reports/rank1.md) sayıları bağımsız kontrol edildi. Yol haritası ve bağlantılar doğrulandı. V1, resmî test ve video paketi korundu. | F15.10 ile video eşleştirmesini ölç. |
 | Video V2 | F15.10 | Yerel `main` | `324eb59` tabanında [V2 geçişi](docs/decisions/0013-video-v2.md) ve [oynatıcı](docs/demo.md) güncellendi. `python -m tools.evaluate_video --output runs/video-v2-01` ile 244 izde 96 öneri, 90 doğru, 4 yanlış ve 2 doğrulanamayan sonuç. Tüm HTTP yanıtları, Chrome'da 00:14,1 → 00:55,7, geri/ileri sarma, zayıf sonuç, sıfırlama ve 390 piksel genişlik geçti. `uv lock --check`, Ruff, mypy ve 69 pytest testi geçti. | Resmî sorguları değerlendir. |
 | Son değerlendirme | F15.11 | Yerel `main` | `37dd240` tabanında `python -m tools.evaluate_v2 --output runs/official-v2-42` ile kilitli V2 ve seed 42 için Rank-1 %63,84 ve Rank-5 %85,94. İlk beş adaydan isabetler yeniden sayıldı. `uv lock --check`, Ruff, mypy, 69 pytest testi, bağlantılar ve görev sayımı geçti. [Rapor ve sunum](reports/rank1-final.md) | Üç adımlı prototip tamamlandı. Geniş deney planı ayrı izleniyor. |
+| Kamera arayüzü ve F18 kabulü | F18.12 | Yerel `main` | `c989cd3` tabanında [oynatıcı](docs/demo.md) ve [karar](docs/decisions/0014-video-interface.md). Yerel Chrome ile `app.py --video` üzerinde 320, 390, 800, 1366 ve 1440 piksel görünüm, tekerlek, sürükleme, hız, tam ekran, sarma, harita, eski sonuç iptali ve hareket azaltma doğrulandı. Tarama 3,1 sn. Örnekte %95,4 ve 00:55,7'de doğru kutu, düşük benzerlikte %42,7 ve kapalı geçiş eylemleri görüldü. Önceki F18 kabulü korundu. | Sunumda örnek geçişi kullan. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -146,7 +147,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F15](#f15) | Tam train eğitimi ve son ölçüm | [F14](#f14) | 11 |
 | [F16](#f16) | Bilimsel çözümleme ve hata incelemesi | [F15](#f15) | 8 |
 | [F17](#f17) | Performans ve kaynak doğrulaması | [F15](#f15) | 7 |
-| [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 11 |
+| [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 12 |
 | [F19](#f19) | Gerçek demo, haricî fotoğraf ve mahremiyet | [F15](#f15), [F18](#f18) | 9 |
 | [F20](#f20) | Uçtan uca kabul ve kod kalitesi | [F16](#f16), [F17](#f17), [F19](#f19) | 9 |
 | [F21](#f21) | GitHub belgeleri, akademik rapor ve sunum | [F20](#f20) | 9 |
@@ -765,6 +766,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [x] F18.09 — Doğru araç açıklandığında model sırasından bağımsız olarak aynı aracın farklı kodlu galeri fotoğrafını göster. A/B/C ve benzerlik skorunu ekranda açıkla. *Önce F18.08.*
 - [x] F18.10 — İki kayıtlı kamerayı oynatma ve zaman kontrolüyle yan yana göster. İlk kamerada tıklanan aracı yerel kutularla izle, ikinci kameranın adayını C modelinin skoruyla seç. *Önce F18.09, F15.03.*
 - [x] F18.11 — Kamera sırasını ters çevir ve tam kayıtları oynat. Tek kamera etiketleriyle seçim kapsamını artır. Ters yönde gerçek bir eşleşmeyi, zaman çubuğunu ve kutu geçişini doğrula. *Önce F18.10.*
+- [x] F18.12 — Büyük video panellerini, yakınlaştırmayı, harita görünümünü ve tarama kartını ekle. Beş saniye sarma, seçim, sonuç anına gitme ve belirsiz yanıtları masaüstünde ve dar ekranda doğrula. *Önce F18.11, F15.10.*
 
 <a id="f19"></a>
 ## F19 · Gerçek demo, haricî fotoğraf ve mahremiyet

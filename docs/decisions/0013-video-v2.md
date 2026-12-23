@@ -13,3 +13,5 @@ Kamera başına bağımsız izlerin her birinden en çok sekiz kare seçilir. Al
 ## NiVe1303
 
 [Seçilen V2 tarifi](../../configs/experiments/rank1.selected.yaml) ve tam eğitimdeki seed 42 ağırlığı hem videoda hem resmî sorgularda kullanılır. Testte [kilitli kataloglar](0007-final-evaluation.md), farklı görüntü kodu filtresi ve araç başına en yüksek benzerlik kuralı geçerlidir. V2 ölçümü ayrı bir koşu dizinine yazılır. Test sıralamasına süre ve video eşikleri uygulanmaz. Sonuçlar üzerinden yeniden ayar yapılmaz.
+
+[Oynatıcı ve sonuç kartı](0014-video-interface.md) bu sonuçları iki kamera ile birlikte gösterir.

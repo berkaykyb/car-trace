@@ -21,4 +21,4 @@ Car Trace, gece çekilmiş bir fotoğraftan aynı fiziksel aracı galeride bulma
 | A, B ve C yöntemleri nasıl çalıştırılıyor? | [Doğrulama ve eğitim rehberi](docs/training.md) |
 | Yeni geliştirici veya yapay zekâ oturumu nasıl devralır? | [Çalışma kuralları](AGENTS.md) |
 
-Metin dosyaları UTF-8 ve LF kullanır. Windows toplu iş dosyaları CRLF kullanır. Veri, model ve koşu çıktıları yerel dizinlerde tutulur. Bunların kaynak ve sürüm bilgileri envanterde kayıtlıdır.
+Metin dosyaları UTF-8 ve LF kullanır. Windows toplu iş dosyaları CRLF kullanır. Veri, model ve koşu çıktıları yerel dizinlerde tutulur. Bunların kaynak ve sürüm bilgileri envanterde kayıtlıdır. 

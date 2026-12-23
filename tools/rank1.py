@@ -258,6 +258,67 @@ def fit_selected(
     print(f"Verified {variant.name}, seed {config.seed}, {len(rows)} training rows")
 
 
+@dataclass(frozen=True)
+class DemoProjection:
+    model: nn.Module
+    center: FitCenter
+    checkpoint_id: str
+    encoder: dict[str, object]
+
+    @torch.inference_mode()
+    def __call__(self, raw: FloatArray) -> FloatArray:
+        z = self.model(torch.from_numpy(self.center.transform(raw)))
+        return normalize_embeddings(F.normalize(z, dim=1).numpy())
+
+
+def load_demo(root: Path) -> DemoProjection:
+    """Load the selected V2 checkpoint with its full-training mean and input binding."""
+    directory = root / "runs/rank1-v2-demo-42"
+    checkpoint = directory / "head.pt"
+    protocol = read_test_protocol(root / FINAL)
+    selection = yaml.safe_load((root / SELECTION).read_bytes())
+    grid = variants(yaml.safe_load((root / CONFIG).read_bytes()))
+    seed = yaml.safe_load((root / FINAL).read_bytes())["demo"]["seed"]
+    try:
+        meta = json.loads((directory / "manifest.json").read_bytes())
+        digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+        if (
+            meta["selection"] != selection
+            or meta["checkpoint_sha256"] != digest
+            or selection["base_recipe_sha256"] != protocol.lock_sha256
+            or selection["experiment_sha256"]
+            != hashlib.sha256((root / CONFIG).read_bytes()).hexdigest()
+            or meta["fit_sha256"] != protocol.inputs["fit_sha256"]
+            or meta["archive_sha256"] != protocol.inputs["archive_sha256"]
+            or meta["features_sha256"] != protocol.inputs["train_features_sha256"]
+            or meta["base_training"]["seed"] != seed
+        ):
+            raise CarTraceError("V2 inputs or checkpoint differ from the selected recipe")
+        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        v = Variant(**state["variant"])
+        mean = state["mean"]
+        center = FitCenter(mean.numpy(), meta["fit_sha256"])
+        if (
+            v not in grid
+            or v.name != selection["variant"]
+            or state["variant"] != meta["variant"]
+            or state["seed"] != seed
+            or mean.shape != (INPUT_FEATURES,)
+            or mean.dtype != torch.float32
+            or not torch.isfinite(mean).all()
+            or center.identity != state["center_id"]
+            or center.identity != meta["center_id"]
+        ):
+            raise CarTraceError("V2 head or mean does not match the training manifest")
+        model = make_head(v).eval()
+        model.load_state_dict(state["head"])
+        return DemoProjection(model, center, digest, meta["encoder"])
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError, AttributeError) as exc:
+        raise CarTraceError(
+            "Check runs/rank1-v2-demo-42 or run tools/rank1.py --fit-selected"
+        ) from exc
+
+
 def run(output: Path, *, full: bool = False) -> None:
     raw = yaml.safe_load(CONFIG.read_bytes())
     grid = variants(raw)

@@ -7,3 +7,5 @@ Canlı akış ve bağımsız bir araç algılayıcısı eklemek yerine Roundabou
 Bu kayıtlar NiVe1303 eğitiminin ve resmî test ölçümünün dışında kalan nitel bir demodur. [RoundaboutHD](https://researchdata.bath.ac.uk/1574/)
 
 Uzun gösterim, iki tam kaydı ters sırada oynatır ve kameralar arası ortak etiketler yerine her kameranın kendi `SCT_GT.txt` izlerini kullanır. İlk kameradan çıkışın ardından 90 saniye içinde ikinci kameraya giren adaylar sıralanır. Bu pencere gösterimde adayları aynı zaman aralığına sınırlar. Kamera içi kutular etiketlerden, kameralar arası karar yalnız C temsillerinden gelir.
+
+Güncel [Video V2 kararı](0013-video-v2.md) kare seçimini, geçiş aralığını ve belirsiz sonuçları düzenler.

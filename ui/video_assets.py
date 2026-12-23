@@ -14,19 +14,15 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from PIL import Image
 
-from nive.assessment import load_method
-from nive.cache import read_feature_cache, select_partition
-from nive.data import catalog_sha256, open_nive_archive
 from nive.encoder import FloatArray, OsnetEncoder
 from nive.errors import CarTraceError
 from nive.protocol import read_test_protocol
 from nive.retrieval import normalize_embeddings
-from nive.transforms import fit_center
+from tools.rank1 import load_demo
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data/demo/roundabouthd"
-ASSETS = DATA / "player-v3"
-CHECKPOINT = ROOT / "runs/final-seed-42/nive_mlp.pt"
+ASSETS = DATA / "player-v4"
 FPS = 15
 WIDTH, HEIGHT = 1280, 720
 WINDOWS = ((2, 0, 600), (1, 0, 600))
@@ -66,24 +62,27 @@ def load_tracks(camera: int, start: int, duration: int) -> list[Track]:
     return sorted(tracks.values(), key=lambda track: (min(track), track[min(track)]))
 
 
+def sample_frames(track: Track) -> list[int]:
+    """Sample large, unclipped crops across the path, up to eight per vehicle."""
+
+    def quality(frame: int) -> float:
+        x, y, right, bottom = track[frame]
+        clipped = min(x, y, 1 - right, 1 - bottom) < 0.005
+        return (right - x) * (bottom - y) * (0.25 if clipped else 1.0)
+
+    peak = max(map(quality, track))
+    frames = sorted(frame for frame in track if quality(frame) >= peak * 0.25)
+    groups = np.array_split(frames, min(8, len(frames)))
+    return [max(map(int, group), key=quality) for group in groups]
+
+
 def sample_crops(
     ffmpeg: str, video: Path, tracks: list[Track]
 ) -> Iterator[tuple[int, str, Image.Image]]:
     samples: dict[int, list[tuple[int, Box]]] = defaultdict(list)
     for track_id, track in enumerate(tracks):
-
-        def area(frame: int) -> float:
-            x, y, right, bottom = track[frame]
-            return (right - x) * (bottom - y)
-
-        eligible = sorted(track, key=area, reverse=True)
-        chosen: list[int] = []
-        for frame in eligible:
-            if all(abs(frame - other) >= 6 for other in chosen):
-                chosen.append(frame)
-                samples[frame].append((track_id, track[frame]))
-            if len(chosen) == 8:
-                break
+        for frame in sample_frames(track):
+            samples[frame].append((track_id, track[frame]))
     size = WIDTH * HEIGHT * 3
     wanted_frames = sorted(samples)
     filters = video.with_suffix(".filters")
@@ -133,7 +132,7 @@ def sample_crops(
     filters.unlink()
 
 
-def prepare_assets() -> None:
+def prepare_assets(media: Path | None = None) -> None:
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
         executables = ROOT / ".cache/roundabout-tools/imageio_ffmpeg/binaries"
@@ -141,32 +140,13 @@ def prepare_assets() -> None:
     if ffmpeg is None:
         raise CarTraceError("FFmpeg gerekli. PATH'e ekleyip video demosunu yeniden aç.")
     protocol = read_test_protocol(ROOT / "configs/experiments/final.yaml")
-    with open_nive_archive(ROOT / "data/raw/NiVe1303.zip") as archive:
-        catalog = select_partition(archive.catalog(), "train")
-        cache = read_feature_cache(
-            ROOT / "artifacts/features/train.npz",
-            catalog,
-            archive_sha256=archive.sha256,
-            partition="train",
-        )
-        feature_id = str(cache.manifest["features_sha256"])
-        if (
-            archive.sha256 != protocol.inputs["archive_sha256"]
-            or feature_id != protocol.inputs["train_features_sha256"]
-            or catalog_sha256(catalog) != protocol.inputs["fit_sha256"]
-        ):
-            raise CarTraceError("Eğitim verisi nihai protokolle eşleşmiyor.")
+    project = load_demo(ROOT)
     encoder = OsnetEncoder(ROOT / "artifacts/models/osnet_ain_x1_0_vehicle_reid.onnx")
-    center = fit_center(cache.features, catalog)
-    project, space = load_method(
-        center,
-        feature_id=feature_id,
-        method="C",
-        checkpoint=CHECKPOINT,
-        expected_step=protocol.projection_steps,
-        linear=protocol.projection_linear,
-        center_inputs=protocol.projection_center_inputs,
-    )
+    if (
+        encoder.profile.model_sha384 != project.encoder["model_sha384"]
+        or encoder.profile.preprocess != project.encoder["preprocess"]
+    ):
+        raise CarTraceError("Video encoder differs from V2 training")
     descriptors: dict[str, FloatArray] = {}
     metadata = []
     with TemporaryDirectory(dir=DATA) as workdir:
@@ -177,36 +157,39 @@ def prepare_assets() -> None:
             if not tracks:
                 raise CarTraceError(f"Kamera {camera} için kutu kaydı yok.")
             video = staging / f"camera-{camera}.mp4"
-            subprocess.run(
-                [
-                    ffmpeg,
-                    "-v",
-                    "error",
-                    "-ss",
-                    str(start),
-                    "-threads",
-                    "3",
-                    "-i",
-                    str(DATA / f"camera-{camera:02}.mp4"),
-                    "-t",
-                    str(duration),
-                    "-an",
-                    "-vf",
-                    f"scale={WIDTH}:{HEIGHT}",
-                    "-c:v",
-                    "libx264",
-                    "-threads",
-                    "3",
-                    "-preset",
-                    "veryfast",
-                    "-pix_fmt",
-                    "yuv420p",
-                    "-movflags",
-                    "+faststart",
-                    str(video),
-                ],
-                check=True,
-            )
+            if media is not None:
+                shutil.copyfile(media / video.name, video)
+            else:
+                subprocess.run(
+                    [
+                        ffmpeg,
+                        "-v",
+                        "error",
+                        "-ss",
+                        str(start),
+                        "-threads",
+                        "3",
+                        "-i",
+                        str(DATA / f"camera-{camera:02}.mp4"),
+                        "-t",
+                        str(duration),
+                        "-an",
+                        "-vf",
+                        f"scale={WIDTH}:{HEIGHT}",
+                        "-c:v",
+                        "libx264",
+                        "-threads",
+                        "3",
+                        "-preset",
+                        "veryfast",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-movflags",
+                        "+faststart",
+                        str(video),
+                    ],
+                    check=True,
+                )
             features: dict[int, list[FloatArray]] = defaultdict(list)
             for track, vector in encoder.encode_many(sample_crops(ffmpeg, video, tracks)):
                 features[track].append(vector)
@@ -230,8 +213,8 @@ def prepare_assets() -> None:
                     "example_time": EXAMPLE_FRAME / FPS,
                     "cameras": metadata,
                     "protocol": protocol.identity,
-                    "transform": space.transform_id,
-                    "checkpoint_sha256": file_sha256(CHECKPOINT),
+                    "descriptors_sha256": file_sha256(staging / "descriptors.npz"),
+                    "checkpoint_sha256": project.checkpoint_id,
                     "labels_sha256": [file_sha256(label_path(camera)) for camera, _, _ in WINDOWS],
                 },
                 separators=(",", ":"),

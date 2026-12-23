@@ -10,9 +10,11 @@ uv run --locked --extra demo python app.py --video --open
 
 Sol panel kaynak kayıttaki Kamera 02, sağ panel kaynak kayıttaki Kamera 01 görüntüsünü oynatır. İkisi de 10 dakikadır. **Örnek kareye git** ile sol kaydın 00:14,1 anına atla. İnce yeşil çerçeve içindeki araca tıkla. **Geçişi oynat** sol araç görüntüden çıkana kadar oynatır ve sağ kaydı modelin seçtiği adayın girişinden hemen önce başlatır. Her videoyu ayrı oynatabilir, duraklatabilir ve zaman çubuğundan sarabilirsin.
 
-Demonun veri klasörü `data/demo/roundabouthd/`. Bu klasörde `camera-01.mp4`, `camera-02.mp4` ve kaynak arşivdeki iki `SCT_GT.txt` dosyasının `camera-01-tracks.txt` ve `camera-02-tracks.txt` adlarıyla kaydedilen kopyaları bulunur. İlk çalıştırmada FFmpeg tam kayıtları tarayıcıda oynanabilir biçime dönüştürür. Model özellikleri ve videolar `player-v3/` altında yeniden kullanılır. [RoundaboutHD dosya yapısı](https://github.com/siri-rouser/RoundaboutHD#dataset-contents)
+Demonun veri klasörü `data/demo/roundabouthd/`. Bu klasörde `camera-01.mp4`, `camera-02.mp4` ve kaynak arşivdeki iki `SCT_GT.txt` dosyasının `camera-01-tracks.txt` ve `camera-02-tracks.txt` adlarıyla kaydedilen kopyaları bulunur. İlk çalıştırmada FFmpeg tam kayıtları tarayıcıda oynanabilir biçime dönüştürür. Model özellikleri ve videolar `player-v4/` altında yeniden kullanılır. [RoundaboutHD dosya yapısı](https://github.com/siri-rouser/RoundaboutHD#dataset-contents)
 
-Kutular her kameranın kendi takip etiketlerinden gelir. İnce çerçeveler hangi araçların seçilebildiğini gösterir ve kapatılabilir. İkinci kameraya, seçilen aracın çıkışından sonraki 90 saniye içinde giren adaylar C modelinin benzerliğiyle sıralanır. [Uygulama kararı](decisions/0011-recorded-camera-demo.md)
+Kutular her kameranın kendi takip etiketlerinden gelir. Model V2, çıkıştan 20–65 saniye sonra diğer kameraya giren araçları karşılaştırır. Zayıf veya birbirine çok yakın sonuçlarda kutu göstermez. [Eşleştirme kuralları](decisions/0013-video-v2.md)
+
+Video için `runs/rank1-v2-demo-42/head.pt` ve aynı klasördeki `manifest.json` gerekir. Ağırlığı üretme komutu [Model V2 raporunda](../reports/rank1.md#demo-ağırlığı) yer alır. Windows'ta hazır sanal ortam ile `.venv\Scripts\python.exe app.py --video --open` çalışır. Fotoğraf kataloğundaki `--final` seçeneği V1 deneylerini açar.
 
 ## Nihai model prototipi
 

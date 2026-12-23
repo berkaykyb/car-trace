@@ -111,7 +111,8 @@ async function initialize() {
   status.textContent = "Kamera 1'de bir aracın üzerine tıkla. Gerekirse önce videoyu duraklat.";
   example.disabled = false;
   example.onclick = () => {
-    sequence = false;
+    reset.click();
+    right.video.pause();
     left.video.pause();
     left.seek(exampleTime - left.data.start);
     status.textContent = "Sol alttaki çerçeveli araca tıkla.";
@@ -141,6 +142,7 @@ async function initialize() {
       return;
     }
     left.video.pause();
+    right.video.pause();
     sequence = false;
     const current = ++revision;
     selected = inside.sort((a, b) => a[1] - b[1] || a[2] - b[2])[0][0];
@@ -154,9 +156,15 @@ async function initialize() {
       if (current !== revision) return;
       match = result.track === null ? null : result;
       redraw();
+      const reasons = {
+        empty: "Geçiş aralığında ikinci kamerada aday yok.",
+        weak: "Benzerlik düşük. Model bu araç için eşleşme öneremedi.",
+        close: "İki aday çok benzer. Model tek bir araç seçemedi.",
+      };
       status.textContent = match
-        ? "Modelin adayı Kamera 2'de " + clock(match.arrival) + " anında görünüyor."
-        : "Bu aracın çıkışından sonraki 90 saniyede Kamera 2'de aday bulunamadı.";
+        ? "Kamera 2 · " + clock(match.arrival) + " · Kosinüs benzerliği " +
+          match.similarity.toFixed(3).replace(".", ",")
+        : reasons[result.reason];
     } catch {
       if (current === revision) status.textContent = "Eşleştirme tamamlanamadı. Aracı tekrar seç.";
     }

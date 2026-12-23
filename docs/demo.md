@@ -2,7 +2,7 @@
 
 ## İki kameralı video demosu
 
-Proje kökünde çalıştır. [Video demosu](http://127.0.0.1:7866) açılır.
+İlk kurulumda [README'deki ortak kurulumu ve iki kameralı demo adımlarını](../README.md#iki-kameralı-demo) tamamla. Hazır bir kurulumda proje kökünden aşağıdaki komutu çalıştır. [Video demosu](http://127.0.0.1:7866) açılır.
 
 ```sh
 uv run --locked --extra demo python app.py --video --open
@@ -14,7 +14,19 @@ Fare tekerleği imlecin çevresini 5× büyütebilir. Yakınlaştırınca görü
 
 Seçimden sonra kameraların altındaki kart yaklaşık üç saniye boyunca geçişi canlandırır. **O ana git** sağ videoyu adayın ilk göründüğü karede durdurur. Örnekte 00:55,7 ve %95,4 görünür. Yüzde, görsel benzerliği ifade eder. [Arayüz kararı](decisions/0014-video-interface.md)
 
-Demonun veri klasörü `data/demo/roundabouthd/`. Bu klasörde `camera-01.mp4`, `camera-02.mp4` ve kaynak arşivdeki iki `SCT_GT.txt` dosyasının `camera-01-tracks.txt` ve `camera-02-tracks.txt` adlarıyla kaydedilen kopyaları bulunur. İlk çalıştırmada FFmpeg tam kayıtları tarayıcıda oynanabilir biçime dönüştürür. Model özellikleri ve videolar `player-v4/` altında yeniden kullanılır. [RoundaboutHD dosya yapısı](https://github.com/siri-rouser/RoundaboutHD#dataset-contents)
+Demonun veri klasörü `data/demo/roundabouthd/`. `tools.import_roundabout` aşağıdaki dosyaları doğrudan yayıncı ZIP'inden çıkarır. Daha önce elle hazırladığın bir veri klasörün varsa içeriğini bu tabloyla kontrol edebilirsin. [RoundaboutHD dosya yapısı](https://github.com/siri-rouser/RoundaboutHD#dataset-contents)
+
+| Arşivdeki yol | `data/demo/roundabouthd/` içindeki dosya |
+| --- | --- |
+| `imagesc001/video.mp4` | `camera-01.mp4` |
+| `imagesc002/video.mp4` | `camera-02.mp4` |
+| `imagesc001/SCT/SCT_GT.txt` | `camera-01-tracks.txt` |
+| `imagesc002/SCT/SCT_GT.txt` | `camera-02-tracks.txt` |
+| `Multi_CAM_Ground_Turth.txt` | `Multi_CAM_Ground_Turth.txt` (video değerlendirmesi için) |
+
+Doğrulanan [Aralık 2026 arşivi](https://huggingface.co/datasets/yl4300/RoundaboutHD/blob/c359eb9138359a6194e022764fd144c3ef8a2f23/RoundaboutHD.zip) 8.075.397.921 bayt. Yayıncının SHA-256 değeri `5ee8b3d46ad71e1623d83042c55e590200d33a569021adb91bc97a3db1c9b6e7`. İçe aktarma, çıkarılan dosyaları ZIP'in CRC kayıtlarına göre doğrular.
+
+İlk çalıştırmada FFmpeg tam kayıtları tarayıcıda oynanabilir biçime dönüştürür. Model özellikleri ve videolar `player-v4/` altında yeniden kullanılır. 7866 kullanımda ise komuta `--port 7867` ekleyebilirsin.
 
 Kutular her kameranın kendi takip etiketlerinden gelir. Model V2, çıkıştan 20–65 saniye sonra diğer kameraya giren araçları karşılaştırır. Zayıf veya birbirine çok yakın sonuçlarda kutu göstermez. [Eşleştirme kuralları](decisions/0013-video-v2.md)
 

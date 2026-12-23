@@ -13,7 +13,7 @@ Model seçimi için 140 araçlık geliştirme galerisinde üç eğitim tohumunun
 
 ## Sınıfta gösterim
 
-1. [Yerel oynatıcıyı](http://127.0.0.1:7866) aç. **Örnek kareye git** ile soldaki 00:14,1 anında sol alttaki büyük araca tıkla. **Geçişi oynat** ile aracın çıkışını ve 00:55,7'de sağ kameraya girişini izle. İki kutu aynı araca ait. Kosinüs benzerliği 0,954.
+1. [Yerel oynatıcıyı](http://127.0.0.1:7866) aç. **Örnek aracın göründüğü ana git** ile soldaki 00:14,1 anında sol alttaki büyük araca tıkla. **Geçişi oynat** ile aracın çıkışını ve 00:55,7'de sağ kameraya girişini izle. İki kutu aynı araca ait. Kosinüs benzerliği 0,954.
 2. Hata örneği için solda 05:19,7 civarında görüntünün sol kenarından çıkan aracı seç. Model 06:07,3'te giren farklı bir araç öneriyor. Seçilen aracın sağ kameradaki geçişi aslında daha önce, 04:23,0'da başlamış. Bu örnek, sürüş yönü değiştiğinde yalnız sonraki geçişlere bakmanın sınırını gösteriyor.
 
 Sunumda şöyle anlatabilirsin. “Her araç için birkaç kare alıyoruz. OSNet görüntüyü 512 sayıyla ifade ediyor. Eğittiğimiz katman, birbirine benzeyen farklı araçları ayırmak için bu sayıları yeniden ağırlıklandırıp birleştiriyor. İkinci kamerada uygun zamanda görünen araçlarla karşılaştırıyoruz. İlk iki sonuç çok yakınsa sistem seçim yapmıyor.”

@@ -144,28 +144,7 @@ function enableControls(panel, video) {
   }
 }
 
-function setupNavigation() {
-  const map = document.querySelector("#harita");
-  const cameras = document.querySelector("#kameralar");
-  const route = document.querySelector("#route");
-  route.querySelector(".start").dataset.label = "Kamera 1";
-  route.querySelector(".end").dataset.label = "Kamera 2";
-  function navigate() {
-    const onMap = location.hash === "#harita";
-    sequence = false;
-    document.querySelectorAll("video").forEach(video => video.pause());
-    cameras.hidden = resultCard.hidden = onMap;
-    map.hidden = !onMap;
-    if (onMap) map.append(route);
-    else resultCard.prepend(route);
-    for (const link of document.querySelectorAll("nav a")) {
-      if (link.hash === (onMap ? "#harita" : "#kameralar")) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    }
-    window.scrollTo(0,0);
-  }
-  window.addEventListener("hashchange", navigate);
-  navigate();
+function setupBackdrop() {
   if (!reducedMotion.matches && matchMedia("(pointer:fine)").matches) {
     const backdrop = document.querySelector(".backdrop");
     document.addEventListener("pointermove", event => {
@@ -280,7 +259,7 @@ async function initialize() {
     left.video.pause();
     left.resetZoom();
     left.seek(exampleTime - left.data.start);
-    idle("Kamera 1’de sol alttaki çerçeveli araca tıkla.");
+    idle("Örnek araç Kamera 1’de, sol alttaki yeşil kutuda. Eşleştirmek için araca tıkla.");
   };
 
   function redraw() {
@@ -395,5 +374,5 @@ async function initialize() {
   left.video.addEventListener("ended", () => checkHandoff(left.video.currentTime));
 }
 
-setupNavigation();
+setupBackdrop();
 initialize().catch(() => { status.textContent = "Video verisi yüklenemedi. Sunucuyu yeniden başlat."; });

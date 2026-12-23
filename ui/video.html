@@ -10,7 +10,6 @@
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
-    <symbol id="map" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></symbol>
     <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7 7V5"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
@@ -24,23 +23,12 @@
     <symbol id="car" viewBox="0 0 24 24"><path d="m4 10 2-5h12l2 5M3 17v-5l2-2h14l2 2v5H3zm2 0v2m14-2v2M6 14h2m8 0h2"/></symbol>
   </svg>
   <div class="backdrop" aria-hidden="true"></div>
-  <header>
-    <a class="brand" href="#kameralar" aria-label="Car Trace">
-      <svg viewBox="0 0 38 38" aria-hidden="true"><path d="M3 25 14 7h10L13 25zm12 6L26 13h9L24 31z" fill="currentColor" stroke="none"/></svg>
-      Car Trace
-    </a>
-    <nav aria-label="Ana menü">
-      <a href="#kameralar" aria-current="page"><svg><use href="#camera"/></svg>Kameralar</a>
-      <a href="#harita"><svg><use href="#map"/></svg>Harita</a>
-    </nav>
-    <span class="source">RoundaboutHD <b>Model V2</b></span>
-  </header>
   <main>
     <section id="kameralar" aria-labelledby="title">
       <div class="toolbar">
         <h1 id="title">Araç takibi</h1>
         <label class="toggle"><input type="checkbox" id="show-boxes" checked> Araç kutuları</label>
-        <button id="example" disabled><svg><use href="#target"/></svg>Örnek kareye git</button>
+        <button id="example" title="Kamera 1’i 00:14,1’e götürür. Yeşil kutudaki aracı seçebilirsin." disabled><svg><use href="#target"/></svg>Örnek aracın göründüğü ana git</button>
       </div>
       <div class="cameras"></div>
       <template id="camera-panel">
@@ -78,10 +66,6 @@
           </div>
         </section>
       </template>
-    </section>
-    <section id="harita" hidden aria-labelledby="map-title">
-      <h1 id="map-title">Kamera konumları</h1>
-      <p>Kaynak kayıt 02’den 01’e · 620 m · Şematik görünüm</p>
     </section>
     <section id="result" data-state="idle" aria-label="Araç eşleştirme">
       <div id="route" aria-hidden="true">

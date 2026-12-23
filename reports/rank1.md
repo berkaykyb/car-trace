@@ -36,3 +36,13 @@ uv run --locked python tools/rank1.py --output runs/rank1-v2-01
 ```
 
 Her yeni deneme için boşta olan bir çıktı yolu kullan. `plan.json` SHA-256 özeti `19a9ad10606a56e5aa9702aea4814f7be66800407cf3b40889fd9ab3fc03678c`. [Seçim kaydı](../configs/experiments/rank1.selected.yaml) özgün `summary.json` özetini içerir. Koşu klasörlerindeki `C/ranks.csv`, `C/predictions.csv` ve `head.pt` yerelde kalır. 14 seçenek aynı doğrulama ayrımında karşılaştırıldığı için sonuç bağımsız bir genelleme ölçümü değildir.
+
+## Demo ağırlığı
+
+`ea3547d` sürümünde aşağıdaki komut 703 aracın 17.070 eğitim görüntüsünü kullandı. Seed 42 ile 300 adım sıfırdan eğitilen 512 × 512 katman yeniden yüklendi. Tüm eğitim satırlarındaki çıktılar birebir eşleşti. Ağırlık dosyasının SHA-256 özeti `f05b8fe3c663bc95c1e16e076737b32370de4a1a1bd899ecc2697987843427e5`.
+
+```sh
+uv run --locked python tools/rank1.py --fit-selected --output runs/rank1-v2-demo-42
+```
+
+`manifest.json` içinde `base_training` V1'den alınan başlangıç ayarlarıdır. Etkin katmanı ve kaybı `variant` belirler. Bu tarifte SupCon sıcaklığı kullanılmaz. `head.pt` dosyası yeni katmanı ve tam eğitim ortalamasını birlikte içerir. Eski 128 boyutlu video özellikleriyle doğrudan kullanılamaz.

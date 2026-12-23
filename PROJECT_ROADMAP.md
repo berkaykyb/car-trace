@@ -6,7 +6,7 @@
 
 | Sıra | Prototip işi | Durum |
 |---|---|---|
-| 1 | Model V2 | [F15.09](#f15) · [Doğrulama sonucunda](reports/rank1.md) Rank-1 %74,31'den %80,89'a yükseldi. |
+| 1 | Model V2 | [F15.09](#f15) tamamlandı. [Doğrulamada](reports/rank1.md) Rank-1 %74,31'den %80,89'a yükseldi. Seed 42 ağırlığı hazır. |
 | 2 | Video V2 | [F15.10](#f15) · İki kayıtta açı, kalite, geçiş süresi ve belirsiz eşleşmeleri değerlendir. |
 | 3 | Son değerlendirme | [F15.11](#f15) · Sonuçları ve örnek hataları sunuma hazırla. |
 
@@ -15,27 +15,27 @@ Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek
 <details>
 <summary>Ayrıntılı fazlar, görev takibi ve kanıt geçmişi</summary>
 
-**Ayrıntılı planın tamamlanma oranı %53,37**
+**Ayrıntılı planın tamamlanma oranı %53,89**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 8 |
 | Toplam görev | 193 |
-| Tamamlanan görev | 103 |
-| Devam eden görev | 1 |
+| Tamamlanan görev | 104 |
+| Devam eden görev | 0 |
 | Bekleyen görev | 88 |
 | Engellenmiş görev | 1 |
-| Ön koşulları sağlanmış, sahipsiz görev | 7 |
-| Aktif fazlar | F02, F15 |
+| Ön koşulları sağlanmış, sahipsiz görev | 8 |
+| Aktif fazlar | F02 |
 
-**Sıradaki prototip işi** Seçilen V2 tarifini demo tohumu ile ayrı eğit. V1 ve test kayıtlarını koru.
+**Sıradaki prototip işi** F15.10 · Video V2 için iki kaydın araç özelliklerini 512 boyutta yeniden üret. Mevcut oynatıcı V1 kullanıyor.
 
-**Devam eden işler** F15.09 · Model V2.
+**Devam eden işler** Çalışılan görev yok.
 
 **Son çalışmalar** [14 tarif ve 42 eğitim](reports/rank1.md) karşılaştırıldı. V1 seed 42, 2.887 resmî sorguda %53,00 Rank-1 ve %82,65 Rank-5 aldı. V2 için henüz resmî test sonucu yok.
 
-**Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
+**Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. V2 doğrulama kazancının video ve resmî teste aktarımı henüz ölçülmedi.
 
 ## Nasıl takip edilir?
 
@@ -58,7 +58,6 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
-| F15.09 | berkaykyb | `main` | — | Model V2 | Tam eğitim ve kayıt paritesini doğrula. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki yerel commit akışını uygula.
 
@@ -118,6 +117,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | Elle demo doğrulaması | F18.11 | Kullanıcı / yerel `main` | Kullanıcı `cab6272` sürümünü sol ve sağ yönden gelen araçlarla denedi ve her iki yönde de eşleşmenin çalıştığını bildirdi. [Video demosu](docs/demo.md#iki-kameralı-video-demosu) | Sunum akışını prova et. |
 | Tek araç önceliği | F15.09 | Yerel `main` | `4fa773f` üzerine kullanıcı onayıyla prototip akışı Model V2, Video V2 ve son değerlendirme olarak sadeleştirildi. V1 korunuyor. [Karar](docs/decisions/0012-rank1-validation.md) ve [ayarlar](configs/experiments/rank1.yaml) · `tools/rank1.py` için sentetik parite, ayrım ve zor eşleştirme dahil 62 test geçti. `uv lock --check`, Ruff, `mypy src tools/rank1.py`, CLI yardımı ve yol haritası denetimi geçti. | Temiz kaynak sürümüyle 14 tarifi karşılaştır. |
 | Model V2 seçimi | F15.09 | Yerel `main` | `d8dd5f9` ile [42 gerçek koşu](reports/rank1.md) tamamlandı. `runs/rank1-v2-01/summary.json` içindeki 14 aday için Rank-1 ve Rank-5 yeniden sayıldı. 1.596 V1 sırası birebir eşleşti. [Seçim](configs/experiments/rank1.selected.yaml) sabitlendi. Demo ağırlığını ayrı üretme işi Video V2 hazırlığından Model V2 sonuna alındı. `uv lock --check`, Ruff, `mypy src tools/rank1.py`, CLI yardımı ve 63 yerel test geçti. | Temiz kaynak sürümüyle `--fit-selected` çalıştır. |
+| Model V2 ağırlığı | F15.09 | Yerel `main` | `ea3547d` ile `uv run --locked --extra demo python tools/rank1.py --fit-selected --output runs/rank1-v2-demo-42` geçti. 703 araç, 17.070 görüntü, 300 sonlu kayıp. Yeniden yüklemede bütün satırlar aynı çıktıyı verdi. Ağırlık, özet ve [rapor](reports/rank1.md) sayıları bağımsız kontrol edildi. Yol haritası ve bağlantılar doğrulandı. V1, resmî test ve video paketi korundu. | F15.10 ile video eşleştirmesini ölç. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -665,7 +665,7 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 
 ### F15 / C · Tek araç seçen prototip
 
-- [ ] F15.09 — [DEVAM] Model V2 için boyut, mimari ve zor negatifli triplet eğitimini aynı doğrulama ayrımında karşılaştır. Üç tohumda Rank-1 ortalamasıyla seç, Rank-5'i de kaydet. Seçilen tarifin demo ağırlığını ayrı eğit ve yeniden yükle. *Önce F15.03, F18.11.*
+- [x] F15.09 — Model V2 için boyut, mimari ve zor negatifli triplet eğitimini aynı doğrulama ayrımında karşılaştır. Üç tohumda Rank-1 ortalamasıyla seç, Rank-5'i de kaydet. Seçilen tarifin demo ağırlığını ayrı eğit ve yeniden yükle. *Önce F15.03, F18.11.*
 - [ ] F15.10 — Video V2 için seçilen ağırlığı kullan. Kare açısı ve kalitesi, geçiş süresi ve belirsizlik kontrolünü iki kayıtta sına. İlk sıra isabeti, yanlış eşleşme ve kapsama oranını ayır. *Önce F15.09.*
 - [ ] F15.11 — Seçimi dondurup son değerlendirmeyi yap. Fotoğraf ve video sonuçlarını ayır, bir isabet ve bir hatayı sunuma hazırla. *Önce F15.10.*
 

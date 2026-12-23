@@ -7,3 +7,5 @@
 - **Sonuç.** Çıktı dizini oluşturulmadan önce farklı girdiler ve yanlış koşu ayarları reddedilir. Başlayan deneme, `validation_run.json` ile plan özetine bağlanır. Her yeni deneme pozitif ve benzersiz bir numara taşır.
 - **Yürütme.** `run-validation` dondurulmuş planı tek seferde doğrular ve her tarifi ayrı bir deneme dizininde sırayla yürütür. Tamamlanan koşuların kayıp ve doğrulama adımları denetlenir, çıkış durumları ayrı JSON dosyalarına yazılır. Böylece bir koşunun hatası diğer koşuların sonucunu gizlemez. Sonradan tekil yeniden deneme için mevcut `train-dev` akışı kullanılır.
 - **Onay.** Deney ayarları [doğrulama planına](../protocol/validation.md) dayanır. Model seçimine yalnız geçerli koşular ve gerçek NiVe1303 ölçümleri girer.
+
+Tek araç seçimi için sonraki [Rank-1 deneyi](0012-rank1-validation.md) bu seçimin geçmişini korur.

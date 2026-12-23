@@ -6,34 +6,34 @@
 
 | Sıra | Prototip işi | Durum |
 |---|---|---|
-| 1 | Nihai model ve test özellikleri | Seed 42 ile 300 adım ve resmî test önbelleği tamamlandı. [F08.07](#f08), [F15.01–F15.03](#f15) |
-| 2 | Ekranda gerçek eşleşme | İki tam kayıt oynatılıyor. Kaynak Kamera 02 solda, kaynak Kamera 01 sağda. Seçilebilir araç kutuları görünür ve ikinci kamerayı C modeli sıralıyor. [F18.08–F18.11](#f18) |
-| 3 | Çıktıyı kontrol et, kısa sonuç yaz | Seed 42, 2.887 resmî sorguda %53,00 Rank-1 ve %82,65 Rank-5 aldı. Merkezlemeli OSNet %59,65 Rank-1 ve %79,46 Rank-5 aldı. Sonraki adım sunum için bir isabet ve bir kaçırma örneği seçmek. [F15](#f15) |
+| 1 | Model V2 | [F15.09](#f15) · Doğrulamada ilk sırayı iyileştir. Mevcut model ve test raporu korunuyor. |
+| 2 | Video V2 | [F15.10](#f15) · İki kayıtta açı, kalite, geçiş süresi ve belirsiz eşleşmeleri değerlendir. |
+| 3 | Son değerlendirme | [F15.11](#f15) · Sonuçları ve örnek hataları sunuma hazırla. |
 
 Prototipin kabulü için bir nihai checkpoint, açılan yerel arayüz ve gerçek aday çıktısı yeterli. Seed 73/101 karşılaştırması, haricî yükleme, DN-348, optimizasyon, geniş test matrisi ve yayın paketi gerektiğinde ele alınır. Kilitli reçete ve deney kayıtları korunur. Yeni oturumda bu tabloyu ve üzerinde çalışılan görevin kaynaklarını incelemek yeterlidir. Ayrıntılı fazlar geçmiş kararları ve sonraki seçenekleri saklar.
 
 <details>
 <summary>Ayrıntılı fazlar, görev takibi ve kanıt geçmişi</summary>
 
-**Ayrıntılı planın tamamlanma oranı %54,21**
+**Ayrıntılı planın tamamlanma oranı %53,37**
 
 | Gösterge | Değer |
 |---|---:|
 | Toplam faz | 23 |
 | Tamamlanan faz | 8 |
-| Toplam görev | 190 |
+| Toplam görev | 193 |
 | Tamamlanan görev | 103 |
-| Devam eden görev | 0 |
-| Bekleyen görev | 86 |
+| Devam eden görev | 1 |
+| Bekleyen görev | 88 |
 | Engellenmiş görev | 1 |
 | Ön koşulları sağlanmış, sahipsiz görev | 7 |
-| Aktif fazlar | F02 |
+| Aktif fazlar | F02, F15 |
 
-**Sıradaki prototip işi** Sunum için bir isabet ve bir kaçırma örneği seç. Rank-1 iyileştirmesi istenirse F16.06–F16.07'nin hata inceleme yöntemini doğrulama kayıtlarına uygula. F14.07'de Rank-5'i koruyan tekrarsız örneklemeyi ilk aday olarak değerlendir. Deney onaylanırsa doğrulamada Rank-1 ve Rank-5'i birlikte izle. [Doğrulama sonuçları](reports/validation.md#tekrarsız-örnekleme--f1407)
+**Sıradaki prototip işi** F15.09 için aynı 532 sorguda üç tohumla Rank-1 karşılaştırması yap.
 
-**Devam eden işler** Çalışılan görev yok.
+**Devam eden işler** F15.09 · Model V2.
 
-**Son çalışmalar** A, B ve `grid-01` seed 42 aynı resmî test kataloğunda karşılaştırıldı. [Nihai reçete](configs/experiments/final.yaml)
+**Son çalışmalar** F15.09 için [Rank-1 deney planı](docs/decisions/0012-rank1-validation.md) ve yerel çalıştırıcı hazır. V1 seed 42, 2.887 resmî sorguda %53,00 Rank-1 ve %82,65 Rank-5 aldı.
 
 **Bilinen sorunlar ve teknik borçlar** Özgün deney defteri, MLP ağırlıkları ve ham tahminler bulunmuyor. PyTorch 2.16.0 CPU farkı deney kayıtlarına girecek.
 
@@ -58,6 +58,7 @@ Bu dosya görev ve durum için tek kaynaktır. [Teknik değerlendirme](TEKNIK_DE
 | Görev | GitHub sahibi | Dal | PR | Paylaşılan dosya veya engel | Sonraki adım / açılma koşulu |
 |---|---|---|---|---|---|
 | F02.05 | berkaykyb | `main` | — | Private depo ve `origin/main` hazır. İkinci geliştiricinin hesabı belirtilmedi. | Hesap adını teyit et, ardından depo erişimini doğrula. |
+| F15.09 | berkaykyb | `main` | — | Model V2 | Doğrulama sonuçlarını ve kontrolleri kaydet. |
 
 Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş işlerin devir bilgisi tutulur. İlk Git tabanını tek kişi başlatır. Ortak main oluşana kadar aynı görevi iki kişinin üstlenmemesi için ilk sahipliğin tek paylaşılan kopyada kayda geçmesi gerekir. Sonrasında [AGENTS.md](AGENTS.md) içindeki yerel commit akışını uygula.
 
@@ -115,6 +116,7 @@ Durum etiketi görev satırında kalır. Burada yalnız aktif veya engellenmiş 
 | İki kameralı video gösterimi | F18.10, F18 | Yerel `main` | `09028b8` tabanında yerel kesitler kaynak videolardan üretildi. Kamera 1 ve 2'de 3 ve 7 araç izi hazırlandı. C modeli birinci kamerada 00:19,9'da seçilen gümüş aracın karşılığını ikinci kamerada 0,9824 kosinüs benzerliğiyle ilk sıraya koydu. Etiket, doğrulama için sonradan karşılaştırıldı. HTTP kısmi video okuması ve penceresiz Chrome'da seçim, sarma, duraklatma, kamera geçişi, ikinci kutu ve 390 piksel yerleşimi geçti. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Video demosu](docs/demo.md#iki-kameralı-video-demosu) · [Karar](docs/decisions/0011-recorded-camera-demo.md) | Sunum akışını prova et. |
 | Tam kayıt ve geniş araç seçimi | F18.11, F18 | Yerel `main` | `2b7b0fe` tabanında kaynak Kamera 02 sola, kaynak Kamera 01 sağa alındı. İki 600 saniyelik kayıtta ayrı takip etiketlerinden 244 ve 262 araç izi işlendi. Örnek araç solda 00:14,1'de seçildi ve C modeli 00:55,7'de sağdaki doğru aracı ilk sıraya koydu. Modelin sonucu ortak araç etiketiyle sonradan doğrulandı. HTTP kısmi video okuması ve penceresiz Chrome'da kutu kenarından seçim, sarma, sol görüntüden çıkışta otomatik geçiş ve 390 piksel yerleşimi geçti. Kilit, Ruff, mypy ve 57 pytest testi geçti. [Video demosu](docs/demo.md#iki-kameralı-video-demosu) | Sunum akışını prova et. |
 | Elle demo doğrulaması | F18.11 | Kullanıcı / yerel `main` | Kullanıcı `cab6272` sürümünü sol ve sağ yönden gelen araçlarla denedi ve her iki yönde de eşleşmenin çalıştığını bildirdi. [Video demosu](docs/demo.md#iki-kameralı-video-demosu) | Sunum akışını prova et. |
+| Tek araç önceliği | F15.09 | Yerel `main` | `4fa773f` üzerine kullanıcı onayıyla prototip akışı Model V2, Video V2 ve son değerlendirme olarak sadeleştirildi. V1 korunuyor. [Karar](docs/decisions/0012-rank1-validation.md) ve [ayarlar](configs/experiments/rank1.yaml) · `tools/rank1.py` için sentetik parite, ayrım ve zor eşleştirme dahil 62 test geçti. `uv lock --check`, Ruff, `mypy src tools/rank1.py`, CLI yardımı ve yol haritası denetimi geçti. | Temiz kaynak sürümüyle 14 tarifi karşılaştır. |
 
 Her devirde tabloya satır ekle. PR veya önceki commit, değişen yol, çalıştırılan kontrol ve sonucu, varsa run/manifest ve karar bağlantısını yaz. Aynı kanıtı paylaşan görevler kimlikleri tek tek belirtilerek gruplanabilir. Yerel bir dosya yolu tek başına diğer kişi için kanıt sayılmaz. Gizli dosya yerine paylaşılabilir özet ve üretim yolunu kaydet. Kapanan sahiplik satırını geçmişe aktar. Faz kapanışında DoD kanıtını ayrıca belirt. Bu tablo ve aşağıdaki faz dizini yeni iş listesi oluşturmaz.
 
@@ -138,7 +140,7 @@ Ana akış, doğrulama için bağımsız kimlik ayrımı hazırlandıktan sonra 
 | [F12](#f12) | Öğrencilerin eğiteceği metrik öğrenme modeli | F03.06, F05.03 | 8 |
 | [F13](#f13) | Eğitim döngüsü ve checkpoint yönetimi | F11.05, F12.08, F10.09 | 10 |
 | [F14](#f14) | Validation deneyleri, ablasyon ve protokol kilidi | [F13](#f13) | 9 |
-| [F15](#f15) | Tam train eğitimi ve son ölçüm | [F14](#f14) | 8 |
+| [F15](#f15) | Tam train eğitimi ve son ölçüm | [F14](#f14) | 11 |
 | [F16](#f16) | Bilimsel çözümleme ve hata incelemesi | [F15](#f15) | 8 |
 | [F17](#f17) | Performans ve kaynak doğrulaması | [F15](#f15) | 7 |
 | [F18](#f18) | Katalog demosu ve kullanıcı deneyimi | [F10](#f10) | 11 |
@@ -659,6 +661,12 @@ Ayrı bir API sunucusu, dağıtık eğitim, yaklaşık arama, canlı takip, plak
 - [ ] F15.06 — A, B ve tüm C koşularını aynı query/gallery manifestinde topluca değerlendir. Her yöntemin aday ve gerçek sıralarını sakla. *Önce F15.05.*
 - [ ] F15.07 — Sorgu sayısı, pozitif kapsamı, kod toplamları, ilk beş kimlik tekilliği ve filtreyi tam çıktıda denetle. *Önce F15.06.*
 - [ ] F15.08 — Kayıtlardan metrikleri yeniden hesapla. Kaynak özetleri ve paylaşılabilir nihai manifesti ikinci kişiyle doğrula. *Önce F15.07.*
+
+### F15 / C · Tek araç seçen prototip
+
+- [ ] F15.09 — [DEVAM] Model V2 için boyut, mimari ve zor negatifli triplet eğitimini aynı doğrulama ayrımında karşılaştır. Üç tohumda Rank-1 ortalamasıyla seç, Rank-5'i de kaydet. *Önce F15.03, F18.11.*
+- [ ] F15.10 — Video V2 için seçilen tarifi tam eğitimde ayrı üret. Kare açısı ve kalitesi, geçiş süresi ve belirsizlik kontrolünü iki kayıtta sına. İlk sıra isabeti, yanlış eşleşme ve kapsama oranını ayır. *Önce F15.09.*
+- [ ] F15.11 — Seçimi dondurup son değerlendirmeyi yap. Fotoğraf ve video sonuçlarını ayır, bir isabet ve bir hatayı sunuma hazırla. *Önce F15.10.*
 
 <a id="f16"></a>
 ## F16 · Bilimsel çözümleme ve hata incelemesi

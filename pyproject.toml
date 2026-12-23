@@ -62,6 +62,7 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers"
 markers = [
     "smoke: checks the local CPU runtime without project data or model files",

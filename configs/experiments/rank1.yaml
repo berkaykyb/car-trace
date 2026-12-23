@@ -1,0 +1,5 @@
+base_cell: grid-01
+heads: [mlp, linear, identity_init]
+widths: [128, 256, 512]
+objectives: [supcon, batch_hard]
+cosine_margin: 0.2

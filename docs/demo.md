@@ -33,5 +33,3 @@ Kutular her kameranın kendi takip etiketlerinden gelir. Model V2, çıkıştan 
 Doğrulanan [Aralık 2026 arşivi](https://huggingface.co/datasets/yl4300/RoundaboutHD/blob/c359eb9138359a6194e022764fd144c3ef8a2f23/RoundaboutHD.zip) 8.075.397.921 bayt. Yayıncının SHA-256 değeri `5ee8b3d46ad71e1623d83042c55e590200d33a569021adb91bc97a3db1c9b6e7`. İçe aktarma, çıkarılan dosyaları ZIP'in CRC kayıtlarına göre doğrular.
 
 Video için `runs/rank1-v2-demo-42/head.pt` ve aynı klasördeki `manifest.json` gerekir. Ağırlığı sıfırdan üretme komutu [Model V2 raporunda](../reports/rank1.md#demo-ağırlığı) yer alır.
-
-> Eski fotoğraf kataloğu ve statik HTML doğrulama önizlemesi projeden kaldırılmıştır.

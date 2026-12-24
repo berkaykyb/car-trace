@@ -46,8 +46,6 @@
 /uploads/
 /tmp/
 /temp/
-/gradio_cached_examples/
-flagged/
 __pycache__/
 *.py[cod]
 .pytest_cache/

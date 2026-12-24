@@ -48,7 +48,7 @@ OSNet, her araç görüntüsünü 512 boyutlu bir vektöre dönüştürür. NiVe
 | `data/demo/roundabouthd/camera-01-tracks.txt` & `camera-02-tracks.txt` | Özet doğrulaması için kamera bazlı takip etiketleri |
 | `runs/rank1-v2-demo-42/head.pt` & `manifest.json` | Eğitilmiş Model V2 ağırlığı ve üretim manifesti |
 
-Eski fotoğraf kataloğu arayüzü kaldırılmıştır. `pyproject.toml`, `uv.lock` ve `configs/experiments/final.yaml` dosyaları mevcut model ve video manifest özetlerini korumak için değiştirilmemiştir.
+`pyproject.toml`, `uv.lock` ve `configs/experiments/final.yaml` dosyaları mevcut model ve video manifest özetlerini korumak için değiştirilmemiştir.
 
 ## Sıfırdan yeniden üretim (isteğe bağlı)
 

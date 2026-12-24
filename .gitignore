@@ -1,7 +1,26 @@
 # Veri, ağırlıklar ve deney çıktıları
-/data/
+# Yalnızca iki kameralı demonun doğrudan çalışması için gereken dosyalar izlenir.
+/data/*
+!/data/demo/
+/data/demo/*
+!/data/demo/roundabouthd/
+/data/demo/roundabouthd/*
+!/data/demo/roundabouthd/camera-01-tracks.txt
+!/data/demo/roundabouthd/camera-02-tracks.txt
+!/data/demo/roundabouthd/player-v4/
+/data/demo/roundabouthd/player-v4/*
+!/data/demo/roundabouthd/player-v4/camera-1.mp4
+!/data/demo/roundabouthd/player-v4/camera-2.mp4
+!/data/demo/roundabouthd/player-v4/descriptors.npz
+!/data/demo/roundabouthd/player-v4/tracks.json
+
 /artifacts/
-/runs/
+/runs/*
+!/runs/rank1-v2-demo-42/
+/runs/rank1-v2-demo-42/*
+!/runs/rank1-v2-demo-42/head.pt
+!/runs/rank1-v2-demo-42/manifest.json
+
 /checkpoints/
 *.onnx
 *.pt
@@ -14,6 +33,10 @@
 *.tar
 *.tar.gz
 *.7z
+
+# Yukarıdaki istisnaları uzantı kurallarından koru
+!/data/demo/roundabouthd/player-v4/descriptors.npz
+!/runs/rank1-v2-demo-42/head.pt
 
 # Yerel çalışma ortamı ve geçici dosyalar
 /.venv/

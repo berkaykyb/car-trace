@@ -1,0 +1,50 @@
+{
+  "archive_sha256": "98b98075cff50055a7577d64633eeb6f21678deba12e79d6bf198c73a507c954",
+  "features_sha256": "73f3a5017d48c252c7fba1b86f63f5ef1d791a75d4c79d4624bea22d4c426a0d",
+  "encoder": {
+    "device": "CPU",
+    "input_consumers": [
+      "MVN"
+    ],
+    "model_sha384": "0515ce72f653c39780d5b87dfed7255d396dd2b1e8b6e91fbaacdfad1da189166343157273c02f3b0fede3050ef7abb7",
+    "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+    "precision": "f32",
+    "preprocess": "pillow-rgb-bilinear-208-f32-nchw-0-255-v1"
+  },
+  "source": {
+    "commit": "ea3547d439ec31461ffd665beeb701b88476b3f4",
+    "lock_sha256": "e6cc7209f7b3c04ea98d492befd139c361a58aa5d6de9cc8fcf8e7f707420ccc"
+  },
+  "device": "cpu",
+  "pytorch": "2.16.0+cpu",
+  "selection": {
+    "variant": "identity_init-512-batch_hard",
+    "validation_summary_sha256": "65983879fd608a81154e5aa5d946b719d9a0bc2ed000ad78949f36ed6cd69beb",
+    "experiment_sha256": "48d5e886ddb615eded40c7e65ea9e39a118df48e1809c29a8347d1250791c89c",
+    "base_recipe_sha256": "32b9b79451dcd2458bfaf165ec081c0ca7266e33f5734d258ee9b4b44c679d3b"
+  },
+  "fit_sha256": "18f8fb8dd4d4cdbdb30b1aef795d3adc040d446f5ef6ffcc5c6112cec8bf5e38",
+  "fit_rows": 17070,
+  "fit_vehicles": 703,
+  "center_id": "19838e2ec4e2b0dc6a9dda8c300b60423912489dbb90b8929c8c3404c518e7ea",
+  "base_training": {
+    "steps": 300,
+    "identities": 64,
+    "frames": 4,
+    "seed": 42,
+    "learning_rate": 0.001,
+    "weight_decay": 0.001,
+    "temperature": 0.07,
+    "threads": 2,
+    "linear": false,
+    "center_inputs": true,
+    "avoid_repeat": false
+  },
+  "variant": {
+    "head": "identity_init",
+    "width": 512,
+    "objective": "batch_hard",
+    "margin": 0.2
+  },
+  "checkpoint_sha256": "f05b8fe3c663bc95c1e16e076737b32370de4a1a1bd899ecc2697987843427e5"
+}

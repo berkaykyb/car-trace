@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+data/demo/roundabouthd/** -text
+runs/rank1-v2-demo-42/** -text
